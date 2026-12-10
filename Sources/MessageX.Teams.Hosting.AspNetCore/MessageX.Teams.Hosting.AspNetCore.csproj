@@ -10,6 +10,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <PackageReference Include="Microsoft.Identity.Web.AgentIdentities" />
+    <PackageReference Include="Microsoft.Identity.Web.UI" />
     <PackageReference Include="Microsoft.Teams.Apps" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <PackageReference Include="System.Security.Cryptography.Xml" />
