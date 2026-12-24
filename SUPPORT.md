@@ -2,20 +2,21 @@
 
 ## Candidate support matrix
 
-| Surface | Supported in the current source candidate |
+| Surface | Supported in the current source |
 | --- | --- |
 | Windows PowerShell | 5.1 through .NET Framework 4.7.2 binary cmdlets |
 | PowerShell | Supported PowerShell 7 runtimes on Windows, Linux, and macOS through modern binaries |
 | .NET | .NET Framework 4.7.2, .NET 8, and .NET 10 where declared by the package |
-| Trimming / Native AOT | Not supported in the `0.1.0` candidate; use the standard JIT runtime |
+| Trimming / Native AOT | Not supported in `0.x`; use the standard JIT runtime |
 | Teams notification | Power Automate / Teams Workflow URLs, send-only Adaptive Cards with `Action.OpenUrl` |
+| Shared card | `Send-Message` and `MessageCard` through every supported Teams, Slack, and Discord send route |
 | Teams application receive | Verified ASP.NET Core activity/card-action endpoint |
 | Slack notification | Official incoming webhook and bot Web API |
 | Slack receive | Signed HTTP Events API and Interactivity requests |
 | Discord notification | Official incoming webhook and bot REST API v10 |
 | Discord receive | Signed HTTP interactions |
 
-The source candidate is not a promise that the same features exist in the currently published PSTeams module.
+Published packages can lag behind the source. See the release status in [README.md](README.md).
 
 Native AOT toolchain smoke tests pass, but a provider-serialization consumer emits trim/AOT warnings and fails when reflection-based JSON serialization is disabled. MessageX will not set `IsTrimmable` or `IsAotCompatible` until source-generated JSON metadata and an executable consumer test pass.
 

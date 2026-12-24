@@ -6,7 +6,7 @@ MessageX is a set of provider-native libraries connected by a small shared opera
 
 | Owner | Responsibility | Does not own |
 | --- | --- | --- |
-| `MessageX.Core` | Product notification shape, results, references, capabilities, errors, bounded data, HTTP policy | Provider payloads or routing |
+| `MessageX.Core` | Shared message card, destination contract, broadcast, results, references, capabilities, errors, bounded data, HTTP policy | Provider payloads or routing |
 | `MessageX.Teams` | Workflow messages and Teams Adaptive Cards with URL actions | Microsoft Graph administration and connector delivery |
 | `MessageX.Slack` | Webhooks, Web API, Block Kit, files, interaction continuation | OAuth installation hosting or Socket Mode |
 | `MessageX.Discord` | Webhooks, bot REST, embeds, attachments, components, interaction continuation | Gateway sessions |
@@ -62,7 +62,11 @@ provider-native event + shared route/envelope
 
 ## Rich-content rule
 
-Adaptive Cards, Slack Block Kit, and Discord components evolve independently. Shared abstractions cover operational semantics only; they do not pretend that provider documents are interchangeable. Product adapters map domain notifications into the selected provider model.
+`MessageCard` in `MessageX.Core` is the one shared content model. It covers what every provider can show well: severity, title, text, facts, links, an image, a footer, and a time. `MessageCard.Prepare` applies one set of limits, and each provider package owns a renderer that turns the prepared card into its native message. All shared text is literal; renderers escape provider markup.
+
+Adaptive Cards, Slack Block Kit, and Discord components evolve independently, so layout and interaction stay in the provider-native types. Add a property to `MessageCard` only when all providers can render it well.
+
+`IMessageDestination` is the extension point for products and for new providers. A provider that implements it works with `MessageBroadcaster` and `Send-Message` without changes to either.
 
 ## Runtime rule
 
