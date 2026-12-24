@@ -1,8 +1,10 @@
 namespace MessageX.Teams;
 
-public sealed class TeamsAdaptiveOpenUrlAction {
-    public string Type => "Action.OpenUrl";
-    public string? Id { get; set; }
-    public string Title { get; set; } = string.Empty;
-    public string Url { get; set; } = string.Empty;
+/// <summary>Opens a web page.</summary>
+public sealed class TeamsAdaptiveOpenUrlAction : TeamsAdaptiveAction {
+    /// <inheritdoc />
+    public override string Type => "Action.OpenUrl";
+
+    /// <summary>Absolute HTTPS address.</summary>
+    public Uri? Url { get; set; }
 }

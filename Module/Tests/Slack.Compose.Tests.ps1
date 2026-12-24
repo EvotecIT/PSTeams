@@ -72,9 +72,9 @@ Describe 'MessageX Slack PowerShell surface' {
         $secureToken = ConvertTo-SecureString 'xoxb-secret-token' -AsPlainText -Force
         $connection = New-SlackConnection -BotToken $secureToken
 
-        { Send-SlackMessage -WebhookText 'hello' -WebhookUri 'https://hooks.slack.com/services/T/B/secret' -WhatIf } |
+        { Send-SlackMessage -Text 'hello' -WebhookUri 'https://hooks.slack.com/services/T/B/secret' -WhatIf } |
             Should -Not -Throw
-        { Send-SlackMessage -ConversationText 'hello' -ConversationId 'C0123456789' -Connection $connection -WhatIf } |
+        { Send-SlackMessage -Text 'hello' -ConversationId 'C0123456789' -Connection $connection -WhatIf } |
             Should -Not -Throw
     }
 

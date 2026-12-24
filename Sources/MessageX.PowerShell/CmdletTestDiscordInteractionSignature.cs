@@ -6,6 +6,10 @@ namespace MessageX.PowerShell;
 /// Verifies a Discord interaction signature and bounds its age. The hosting service must separately
 /// reject duplicate signatures because an age window alone does not prevent replay.
 /// </summary>
+/// <example>
+/// <summary>Check a received request</summary>
+/// <code>Test-DiscordInteractionSignature -PublicKey $publicKey -Signature $signature -Timestamp $timestamp -Body $bodyBytes</code>
+/// </example>
 [Cmdlet(VerbsDiagnostic.Test, "DiscordInteractionSignature")]
 [OutputType(typeof(bool))]
 public sealed class CmdletTestDiscordInteractionSignature : PSCmdlet {

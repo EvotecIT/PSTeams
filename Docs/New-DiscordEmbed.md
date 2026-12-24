@@ -21,7 +21,7 @@ Creates a rich Discord embed.
 
 ### EXAMPLE 1
 ```powershell
-New-DiscordEmbed -Author 'Value'
+New-DiscordEmbed 'Release 1.4' 'The deployment finished.' -Color 0x2EB886 -Fields (New-DiscordField 'Environment' 'Production' -Inline)
 ```
 
 

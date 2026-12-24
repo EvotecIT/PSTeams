@@ -1,69 +1,64 @@
+using System.Net;
+using System.Text;
 using MessageX.Discord;
 
 namespace MessageX.Tests;
 
 public sealed class DiscordClientTests {
-    [Fact]
-    public void DefaultClientsReuseSharedHttpTransport() {
-        using var first = new DiscordClient();
-        using var second = new DiscordClient();
-        using var botLifecycle = new DiscordBotLifecycleClient(
-            DiscordConnection.ForBotToken("discord-super-secret-token-value"));
-        using var webhookLifecycle = new DiscordWebhookLifecycleClient(
-            DiscordMessageTarget.ForIncomingWebhook(new Uri(
-                "https://discord.com/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwxyz123456")));
+    private const string Channel = "123456789012345678";
+    private const string Message = "223456789012345678";
+    private static readonly DiscordConnection Connection = DiscordConnection.ForBotToken("discord-super-secret-token-value");
+    private static readonly DiscordMessageTarget Webhook = DiscordMessageTarget.ForIncomingWebhook(
+        new Uri("https://discord.com/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwxyz123456"));
 
-        var httpClient = ReadWebhookHttpClient(first);
-        Assert.Same(httpClient, ReadWebhookHttpClient(second));
-        Assert.Same(httpClient, ReadOwnedHttpClient(botLifecycle));
-        Assert.Same(httpClient, ReadOwnedHttpClient(webhookLifecycle));
-        Assert.Equal(DiscordHttpClientFactory.DefaultUserAgent, httpClient.DefaultRequestHeaders.UserAgent.ToString());
+    [Fact]
+    public async Task OneClientHandlesTheWholeLifeOfABotMessage() {
+        var handler = new DiscordHandler();
+        using var client = new DiscordClient(Connection, new HttpClient(handler));
+        var token = TestContext.Current.CancellationToken;
+
+        var sent = await client.SendAsync(
+            new DiscordMessageRequest { Content = "hello" }, DiscordMessageTarget.ForChannel(Channel), token);
+        await client.UpdateAsync(new DiscordMessageRequest { Content = "changed" }, sent.Reference!, token);
+        await client.DeleteAsync(sent.Reference!, token);
+
+        Assert.Equal(new[] { "POST", "PATCH", "DELETE" }, handler.Changes.Select(request => request.Method));
+        Assert.All(handler.Changes, request => Assert.Contains($"/channels/{Channel}/messages", request.Path));
     }
 
     [Fact]
-    public void ConfiguredClientUsesProviderDefaultOrExplicitUserAgent() {
-        using var defaulted = new DiscordClient(new MessageHttpTransportOptions { Timeout = TimeSpan.FromSeconds(30) });
-        using var explicitAgent = new DiscordClient(new MessageHttpTransportOptions {
-            UserAgent = "MessageX.Tests/1.0"
-        });
+    public async Task WebhookDestinationChangesAndDeletesItsOwnMessages() {
+        var handler = new DiscordHandler();
+        using var client = new DiscordClient(new HttpClient(handler));
+        var destination = new DiscordDestination(Webhook, "Ops", client);
+        var token = TestContext.Current.CancellationToken;
 
-        Assert.Equal(
-            DiscordHttpClientFactory.DefaultUserAgent,
-            ReadWebhookHttpClient(defaulted).DefaultRequestHeaders.UserAgent.ToString());
-        Assert.Equal("MessageX.Tests/1.0", ReadWebhookHttpClient(explicitAgent).DefaultRequestHeaders.UserAgent.ToString());
+        var sent = await destination.SendAsync(new MessageCard { Title = "Down" }, token);
+        await destination.UpdateAsync(new MessageCard { Title = "Back" }, sent.Reference!, token);
+        await destination.DeleteAsync(sent.Reference!, token);
+
+        Assert.Equal(new[] { "POST", "PATCH", "DELETE" }, handler.Changes.Select(request => request.Method));
+        Assert.EndsWith($"/messages/{Message}", handler.Changes[2].Path);
+        await Assert.ThrowsAsync<MessageDeliveryException>(() =>
+            destination.ReplyAsync(new MessageCard { Title = "Reply" }, sent.Reference!, token));
     }
 
     [Fact]
-    public void DefaultBotSenderUsesProviderUserAgent() {
-        using var sender = new DiscordBotMessageSender(DiscordConnection.ForBotToken("discord-super-secret-token-value"));
-        var httpClient = Assert.IsType<HttpClient>(
-            typeof(DiscordBotMessageSender)
-                .GetField("_httpClient", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-                .GetValue(sender));
+    public async Task BotDestinationRepliesToTheOriginalMessage() {
+        var handler = new DiscordHandler();
+        using var client = new DiscordClient(Connection, new HttpClient(handler));
+        var destination = new DiscordDestination(DiscordMessageTarget.ForChannel(Channel), "Ops", client);
+        var token = TestContext.Current.CancellationToken;
 
-        Assert.Equal(DiscordHttpClientFactory.DefaultUserAgent, httpClient.DefaultRequestHeaders.UserAgent.ToString());
+        var sent = await destination.SendAsync(new MessageCard { Title = "Down" }, token);
+        await destination.ReplyAsync(new MessageCard { Title = "Restarting" }, sent.Reference!, token);
+
+        Assert.Contains($"\"message_id\":\"{Message}\"", handler.Changes[1].Body);
     }
 
     [Fact]
-    public async Task ClientRoutesToMatchingSender() {
-        var webhook = new RecordingSender(DiscordDeliveryMethod.IncomingWebhook);
-        var bot = new RecordingSender(DiscordDeliveryMethod.BotChannel);
-        using var client = new DiscordClient(new IDiscordMessageSender[] { webhook, bot });
-
-        await client.SendAsync(
-            new DiscordMessageRequest { Content = "hello" },
-            DiscordMessageTarget.ForChannel("123456789012345678"),
-            TestContext.Current.CancellationToken);
-
-        Assert.False(webhook.WasCalled);
-        Assert.True(bot.WasCalled);
-    }
-
-    [Fact]
-    public async Task WebhookOnlyClientExplainsMissingBotConnection() {
-        using var client = new DiscordClient(new IDiscordMessageSender[] {
-            new RecordingSender(DiscordDeliveryMethod.IncomingWebhook)
-        });
+    public async Task ChannelsRequireABotConnection() {
+        using var client = new DiscordClient();
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => client.SendAsync(
             new DiscordMessageRequest { Content = "hello" },
@@ -73,46 +68,31 @@ public sealed class DiscordClientTests {
         Assert.Contains("DiscordConnection", exception.Message, StringComparison.Ordinal);
     }
 
-    private static HttpClient ReadWebhookHttpClient(DiscordClient client) {
-        var senders = Assert.IsAssignableFrom<IReadOnlyList<IDiscordMessageSender>>(
-            typeof(DiscordClient)
-                .GetField("_senders", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-                .GetValue(client));
-        var sender = Assert.IsType<DiscordIncomingWebhookSender>(senders[0]);
-        return Assert.IsType<HttpClient>(
-            typeof(DiscordIncomingWebhookSender)
-                .GetField("_httpClient", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-                .GetValue(sender));
+    [Theory]
+    [InlineData(null)]
+    [InlineData("MessageX.Tests/1.0")]
+    public void UserAgentIsTheDiscordDefaultUnlessItIsSet(string? userAgent) {
+        using var client = DiscordHttpClientFactory.CreateClient(new MessageHttpTransportOptions { UserAgent = userAgent });
+        Assert.Equal(
+            userAgent ?? DiscordHttpClientFactory.DefaultUserAgent,
+            client.DefaultRequestHeaders.UserAgent.ToString());
     }
 
-    private static HttpClient ReadOwnedHttpClient(object owner) {
-        return Assert.IsType<HttpClient>(
-            owner.GetType()
-                .GetField("_httpClient", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-                .GetValue(owner));
-    }
+    private sealed class DiscordHandler : HttpMessageHandler {
+        // Reads that check who owns the message are left out.
+        public List<(string Method, string Path, string Body)> Changes { get; } = new();
 
-    private sealed class RecordingSender : IDiscordMessageSender {
-        private readonly DiscordDeliveryMethod _method;
-
-        public RecordingSender(DiscordDeliveryMethod method) {
-            _method = method;
-        }
-
-        public bool WasCalled { get; private set; }
-        public bool CanSend(DiscordDeliveryMethod deliveryMethod) => deliveryMethod == _method;
-
-        public Task<DiscordDeliveryResult> SendAsync(
-            DiscordMessageRequest message,
-            DiscordMessageTarget target,
-            CancellationToken cancellationToken = default) {
-            WasCalled = true;
-            return Task.FromResult(new DiscordDeliveryResult {
-                DeliveryMethod = target.DeliveryMethod,
-                IsSuccess = true,
-                StatusCode = 200,
-                Target = target.ToString()
-            });
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) {
+            var body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
+            if (request.Method != HttpMethod.Get) {
+                Changes.Add((request.Method.Method, request.RequestUri!.AbsolutePath, body));
+            }
+            return request.Method == HttpMethod.Delete
+                ? new HttpResponseMessage(HttpStatusCode.NoContent)
+                : new HttpResponseMessage(HttpStatusCode.OK) {
+                    Content = new StringContent(
+                        $"{{\"id\":\"{Message}\",\"channel_id\":\"{Channel}\",\"author\":{{\"id\":\"{Message}\"}}}}", Encoding.UTF8, "application/json")
+                };
         }
     }
 }

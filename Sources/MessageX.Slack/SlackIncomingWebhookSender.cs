@@ -5,7 +5,9 @@ using System.Text;
 namespace MessageX.Slack;
 
 /// <summary>Sends messages through Slack incoming webhooks.</summary>
-public sealed class SlackIncomingWebhookSender : ISlackMessageSender, IDisposable {
+internal sealed class SlackIncomingWebhookSender :
+    IMessageSender<SlackMessageRequest, SlackMessageTarget, SlackDeliveryResult>,
+    IDisposable {
     private readonly HttpClient _httpClient;
     private readonly bool _disposeHttpClient;
 
@@ -25,7 +27,7 @@ public sealed class SlackIncomingWebhookSender : ISlackMessageSender, IDisposabl
         _disposeHttpClient = disposeHttpClient;
     }
 
-    /// <inheritdoc />
+    /// <summary>Whether this sender handles the delivery method.</summary>
     public bool CanSend(SlackDeliveryMethod deliveryMethod) => deliveryMethod == SlackDeliveryMethod.IncomingWebhook;
 
     /// <inheritdoc />

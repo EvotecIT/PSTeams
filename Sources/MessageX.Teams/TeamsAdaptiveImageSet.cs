@@ -1,14 +1,13 @@
 namespace MessageX.Teams;
 
+/// <summary>Shows several images as a gallery.</summary>
 public sealed class TeamsAdaptiveImageSet : TeamsAdaptiveCardElement {
+    /// <inheritdoc />
     public override string Type => "ImageSet";
 
-    public string? Id { get; set; }
-    public string? ImageSize { get; set; }
-    public string? HorizontalAlignment { get; set; }
-    public string? Height { get; set; }
-    public string? Spacing { get; set; }
-    public bool? Separator { get; set; }
-    public bool? IsVisible { get; set; }
+    /// <summary>Size of every image.</summary>
+    public TeamsImageSize? ImageSize { get; set; }
+
+    /// <summary>Images.</summary>
     public List<TeamsAdaptiveImage> Images { get; } = new();
 }

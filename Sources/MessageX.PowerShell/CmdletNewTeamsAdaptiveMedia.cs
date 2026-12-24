@@ -1,62 +1,28 @@
 using System.Management.Automation;
-using MessageX.Teams;
 
 namespace MessageX.PowerShell;
 
+/// <summary>Creates an audio or video player.</summary>
+/// <example><summary>Add a video</summary><code>New-TeamsAdaptiveMedia -Sources { New-TeamsAdaptiveMediaSource 'video/mp4' 'https://example.com/demo.mp4' } -AltText 'Demo'</code></example>
 [Cmdlet(VerbsCommon.New, "TeamsAdaptiveMedia")]
 [OutputType(typeof(TeamsAdaptiveMedia))]
-public sealed class CmdletNewTeamsAdaptiveMedia : PSCmdlet {
-    [Parameter(Mandatory = true)]
-    public TeamsAdaptiveMediaSource[] Sources { get; set; } = Array.Empty<TeamsAdaptiveMediaSource>();
+public sealed class CmdletNewTeamsAdaptiveMedia : TeamsAdaptiveElementCmdletBase {
+    /// <summary>Commands that create the media sources.</summary>
+    [Parameter(Mandatory = true, Position = 0)]
+    public ScriptBlock Sources { get; set; } = null!;
 
-    [Parameter(Mandatory = false)]
-    public string? PosterUrl { get; set; }
+    /// <summary>HTTPS address of the image shown before playback.</summary>
+    [Parameter]
+    public Uri? PosterUrl { get; set; }
 
-    [Parameter(Mandatory = false)]
-    public string? AlternateText { get; set; }
+    /// <summary>Description for screen readers.</summary>
+    [Parameter]
+    public string? AltText { get; set; }
 
-    [Parameter(Mandatory = false)]
-    public string? Spacing { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public SwitchParameter Separator { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? HorizontalAlignment { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? Height { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? Id { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public SwitchParameter Hidden { get; set; }
-
+    /// <inheritdoc />
     protected override void ProcessRecord() {
-        var media = new TeamsAdaptiveMedia {
-            Poster = PosterUrl,
-            AltText = AlternateText,
-            Spacing = Spacing,
-            HorizontalAlignment = HorizontalAlignment,
-            Height = Height,
-            Id = Id
-        };
-
-        if (MyInvocation.BoundParameters.ContainsKey(nameof(Separator))) {
-            media.Separator = Separator.IsPresent;
-        }
-
-        if (Hidden.IsPresent) {
-            media.IsVisible = false;
-        }
-
-        foreach (var source in Sources ?? Array.Empty<TeamsAdaptiveMediaSource>()) {
-            if (source is not null) {
-                media.Sources.Add(source);
-            }
-        }
-
-        WriteObject(media);
+        var media = new TeamsAdaptiveMedia { PosterUrl = PosterUrl, AltText = AltText };
+        media.Sources.AddRange(TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveMediaSource>(Sources));
+        WriteElement(media);
     }
 }

@@ -28,7 +28,7 @@ $connection = New-DiscordConnection -BotToken (Read-Host -AsSecureString); $targ
 ## PARAMETERS
 
 ### -Connection
-Authenticated Discord bot connection.
+Discord bot connection.
 
 ```yaml
 Type: DiscordConnection

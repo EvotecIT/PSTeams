@@ -3,7 +3,7 @@ using System.Net.Http;
 namespace MessageX.Discord;
 
 /// <summary>Retrieves, updates, and deletes messages owned by one Discord incoming webhook.</summary>
-public sealed class DiscordWebhookLifecycleClient :
+internal sealed class DiscordWebhookLifecycleClient :
     IMessageLifecycleClient<DiscordMessageRequest, DiscordDeliveryResult>,
     IMessageReader<DiscordRetrievedMessage>,
     IDisposable {

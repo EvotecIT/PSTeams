@@ -12,14 +12,7 @@ public abstract class SlackMessageCmdletBase : MessageHttpCmdletBase {
 
     /// <summary>Creates one transport client after parameter binding is complete.</summary>
     protected override Task BeginProcessingAsync() {
-        var options = CreateTransportOptions();
-        var useSharedTransport = UsesDefaultTransport(options);
-        _client = (Connection, useSharedTransport) switch {
-            (null, true) => new SlackClient(),
-            (null, false) => new SlackClient(options),
-            (not null, true) => new SlackClient(Connection),
-            _ => new SlackClient(Connection!, options)
-        };
+        _client = CreateSlackClient(Connection);
         return Task.CompletedTask;
     }
 

@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Creates a provider-native Discord message.</summary>
+/// <example>
+/// <summary>Create a message with an embed</summary>
+/// <code>New-DiscordMessage 'Build finished' -Embeds (New-DiscordEmbed 'Release 1.4' 'The deployment finished.')</code>
+/// </example>
 [Cmdlet(VerbsCommon.New, "DiscordMessage")]
 [OutputType(typeof(DiscordMessageRequest))]
 public sealed class CmdletNewDiscordMessage : PSCmdlet {

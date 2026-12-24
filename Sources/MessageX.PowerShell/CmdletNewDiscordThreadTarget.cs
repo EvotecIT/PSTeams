@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Creates a Discord bot thread-channel target.</summary>
+/// <example>
+/// <summary>Create a thread target</summary>
+/// <code>New-DiscordThreadTarget '323456789012345678'</code>
+/// </example>
 [Cmdlet(VerbsCommon.New, "DiscordThreadTarget")]
 [OutputType(typeof(DiscordMessageTarget))]
 public sealed class CmdletNewDiscordThreadTarget : PSCmdlet {

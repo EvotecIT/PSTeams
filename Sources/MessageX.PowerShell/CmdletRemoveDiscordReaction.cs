@@ -27,7 +27,7 @@ public sealed class CmdletRemoveDiscordReaction : DiscordBotLifecycleCmdletBase 
         if (!ShouldProcess(Reference.ConversationId, $"Remove Discord reaction {Reaction}")) {
             return;
         }
-        var result = await LifecycleClient
+        var result = await Client
             .RemoveReactionAsync(Reference, Reaction, CancelToken)
             .ConfigureAwait(false);
         if (!result.IsSuccess) {

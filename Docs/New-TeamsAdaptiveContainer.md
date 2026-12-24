@@ -6,32 +6,32 @@ schema: 2.0.0
 ---
 # New-TeamsAdaptiveContainer
 ## SYNOPSIS
-New-TeamsAdaptiveContainer [[-Items] <scriptblock>] [-Spacing <string>] [-Separator] [-HorizontalAlignment <string>] [-Height <string>] [-Style <string>] [-MinimumHeight <int>] [-Bleed] [-VerticalContentAlignment <string>] [-Id <string>] [-Hidden] [-BackgroundUrl <string>] [-BackgroundFillMode <string>] [-BackgroundHorizontalAlignment <string>] [-BackgroundVerticalAlignment <string>] [-SelectActionId <string>] [-SelectActionUrl <string>] [-SelectActionTitle <string>] [<CommonParameters>]
+Groups elements and can give them a background.
 
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-TeamsAdaptiveContainer [[-Items] <scriptblock>] [-Spacing <string>] [-Separator] [-HorizontalAlignment <string>] [-Height <string>] [-Style <string>] [-MinimumHeight <int>] [-Bleed] [-VerticalContentAlignment <string>] [-Id <string>] [-Hidden] [-BackgroundUrl <string>] [-BackgroundFillMode <string>] [-BackgroundHorizontalAlignment <string>] [-BackgroundVerticalAlignment <string>] [-SelectActionId <string>] [-SelectActionUrl <string>] [-SelectActionTitle <string>] [<CommonParameters>]
+New-TeamsAdaptiveContainer [[-Items] <scriptblock>] [-Style <TeamsContainerStyle>] [-Bleed] [-MinimumHeight <Int32>] [-VerticalContentAlignment <TeamsVerticalAlignment>] [-BackgroundUrl <uri>] [-BackgroundFillMode <TeamsImageFillMode>] [-BackgroundHorizontalAlignment <TeamsHorizontalAlignment>] [-BackgroundVerticalAlignment <TeamsVerticalAlignment>] [-SelectAction <TeamsAdaptiveAction>] [-Id <string>] [-Spacing <TeamsSpacing>] [-Separator] [-Height <TeamsElementHeight>] [-Hidden] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
-New-TeamsAdaptiveContainer [[-Items] <scriptblock>] [-Spacing <string>] [-Separator] [-HorizontalAlignment <string>] [-Height <string>] [-Style <string>] [-MinimumHeight <int>] [-Bleed] [-VerticalContentAlignment <string>] [-Id <string>] [-Hidden] [-BackgroundUrl <string>] [-BackgroundFillMode <string>] [-BackgroundHorizontalAlignment <string>] [-BackgroundVerticalAlignment <string>] [-SelectActionId <string>] [-SelectActionUrl <string>] [-SelectActionTitle <string>] [<CommonParameters>]
+New-TeamsAdaptiveContainer [[-Items] <scriptblock>] [-Spacing <TeamsSpacing>] [-Separator] [-HorizontalAlignment <string>] [-Height <TeamsElementHeight>] [-Style <TeamsContainerStyle>] [-MinimumHeight <Int32>] [-Bleed] [-VerticalContentAlignment <TeamsVerticalAlignment>] [-Id <string>] [-Hidden] [-BackgroundUrl <string>] [-BackgroundFillMode <TeamsImageFillMode>] [-BackgroundHorizontalAlignment <TeamsHorizontalAlignment>] [-BackgroundVerticalAlignment <TeamsVerticalAlignment>] [-SelectActionId <string>] [-SelectActionUrl <string>] [-SelectActionTitle <string>] [<CommonParameters>]
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 ```powershell
-New-TeamsAdaptiveContainer -BackgroundFillMode 'Value'
+New-TeamsAdaptiveContainer -Style Warning -Bleed { New-TeamsAdaptiveTextBlock 'Disk is almost full' }
 ```
 
 
 ## PARAMETERS
 
 ### -BackgroundFillMode
-Specifies a value for background fill mode.
+How the background image fills the area.
 
 ```yaml
-Type: String
+Type: TeamsImageFillMode
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values: Cover, RepeatHorizontally, RepeatVertically, Repeat
@@ -44,13 +44,13 @@ Accept wildcard characters: False
 ```
 
 ### -BackgroundHorizontalAlignment
-Specifies a value for background horizontal alignment.
+Horizontal alignment of the background image.
 
 ```yaml
-Type: String
+Type: TeamsHorizontalAlignment
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values: left, center, right
+Possible values: Left, Center, Right
 
 Required: False
 Position: named
@@ -60,10 +60,10 @@ Accept wildcard characters: False
 ```
 
 ### -BackgroundUrl
-Specifies a value for background url.
+HTTPS address of a background image.
 
 ```yaml
-Type: String
+Type: Uri
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
@@ -76,13 +76,13 @@ Accept wildcard characters: False
 ```
 
 ### -BackgroundVerticalAlignment
-Specifies a value for background vertical alignment.
+Vertical alignment of the background image.
 
 ```yaml
-Type: String
+Type: TeamsVerticalAlignment
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values: top, center, bottom
+Possible values: Top, Center, Bottom
 
 Required: False
 Position: named
@@ -92,7 +92,7 @@ Accept wildcard characters: False
 ```
 
 ### -Bleed
-Specifies the bleed switch.
+Extends the background to the edge of the parent.
 
 ```yaml
 Type: SwitchParameter
@@ -108,13 +108,13 @@ Accept wildcard characters: False
 ```
 
 ### -Height
-Specifies a value for height.
+Height behavior.
 
 ```yaml
-Type: String
+Type: TeamsElementHeight
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values: Stretch, Automatic
+Possible values: Auto, Stretch
 
 Required: False
 Position: named
@@ -124,7 +124,7 @@ Accept wildcard characters: False
 ```
 
 ### -Hidden
-Specifies the hidden switch.
+Hides the element until an action shows it.
 
 ```yaml
 Type: SwitchParameter
@@ -139,24 +139,8 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -HorizontalAlignment
-Specifies a value for horizontal alignment.
-
-```yaml
-Type: String
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values: Left, Center, Right
-
-Required: False
-Position: named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
 ### -Id
-Specifies a value for id.
+Identifier used to show or hide the element.
 
 ```yaml
 Type: String
@@ -172,7 +156,7 @@ Accept wildcard characters: False
 ```
 
 ### -Items
-Specifies a value for items.
+Commands that create the content.
 
 ```yaml
 Type: ScriptBlock
@@ -188,7 +172,7 @@ Accept wildcard characters: False
 ```
 
 ### -MinimumHeight
-Specifies a value for minimum height.
+Minimum height in pixels.
 
 ```yaml
 Type: Int32
@@ -203,43 +187,11 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -SelectActionId
-Specifies a value for select action id.
+### -SelectAction
+Action that runs when the area is selected.
 
 ```yaml
-Type: String
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values:
-
-Required: False
-Position: named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -SelectActionTitle
-Specifies a value for select action title.
-
-```yaml
-Type: String
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values:
-
-Required: False
-Position: named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -SelectActionUrl
-Specifies a value for select action url.
-
-```yaml
-Type: String
+Type: TeamsAdaptiveAction
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
@@ -252,7 +204,7 @@ Accept wildcard characters: False
 ```
 
 ### -Separator
-Specifies the separator switch.
+Draws a line above the element.
 
 ```yaml
 Type: SwitchParameter
@@ -268,13 +220,13 @@ Accept wildcard characters: False
 ```
 
 ### -Spacing
-Specifies a value for spacing.
+Space above the element.
 
 ```yaml
-Type: String
+Type: TeamsSpacing
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values: None, Small, Default, Medium, Large, ExtraLarge, Padding
+Possible values: Default, None, Small, Medium, Large, ExtraLarge, Padding
 
 Required: False
 Position: named
@@ -284,13 +236,13 @@ Accept wildcard characters: False
 ```
 
 ### -Style
-Specifies a value for style.
+Background style.
 
 ```yaml
-Type: String
+Type: TeamsContainerStyle
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values: Accent, Default, Emphasis, Good, Warning, Attention
+Possible values: Default, Emphasis, Accent, Good, Warning, Attention
 
 Required: False
 Position: named
@@ -300,13 +252,13 @@ Accept wildcard characters: False
 ```
 
 ### -VerticalContentAlignment
-Specifies a value for vertical content alignment.
+Vertical alignment of the content.
 
 ```yaml
-Type: String
+Type: TeamsVerticalAlignment
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values: top, center, bottom
+Possible values: Top, Center, Bottom
 
 Required: False
 Position: named

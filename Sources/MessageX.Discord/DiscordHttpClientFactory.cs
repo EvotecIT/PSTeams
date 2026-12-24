@@ -17,6 +17,7 @@ internal static class DiscordHttpClientFactory {
         return MessageHttpClientFactory.CreateClient(new MessageHttpTransportOptions {
             ProxyUri = options.ProxyUri,
             Timeout = options.Timeout,
+            MaximumRetries = options.MaximumRetries,
             UserAgent = string.IsNullOrWhiteSpace(options.UserAgent)
                 ? DefaultUserAgent
                 : options.UserAgent

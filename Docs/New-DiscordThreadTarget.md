@@ -21,7 +21,7 @@ Creates a Discord bot thread-channel target.
 
 ### EXAMPLE 1
 ```powershell
-New-DiscordThreadTarget -ThreadId 'Value'
+New-DiscordThreadTarget '323456789012345678'
 ```
 
 

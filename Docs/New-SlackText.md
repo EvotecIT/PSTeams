@@ -26,13 +26,7 @@ Creates typed Slack plain-text or mrkdwn content.
 
 ### EXAMPLE 1
 ```powershell
-New-SlackText -Markdown 'Value'
-```
-
-
-### EXAMPLE 2
-```powershell
-New-SlackText -PlainText 'Value'
+New-SlackText '*Environment*'
 ```
 
 

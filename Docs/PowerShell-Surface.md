@@ -9,7 +9,7 @@
 | `MessageX.PowerShell` | PowerShell parameters and pipeline output |
 | `Module/MessageX` | Manifest and runtime-specific assembly loading |
 
-See the [generated command reference](Readme.md) for the exported commands and their parameters. Teams commands retain their provider-specific names. MessageX does not provide PSTeams or PSDiscord module aliases or compatibility wrappers; scripts should import `MessageX` explicitly.
+See the [generated command reference](Readme.md) for the exported commands and their parameters. `Send-Message`, `Send-MessageReply`, `Update-Message`, `Remove-Message`, `New-MessageCard`, `ConvertTo-MessageJson`, and the `*-MessageDestination` commands work with every provider. The other commands keep their provider-specific names. MessageX does not provide PSTeams or PSDiscord module aliases or compatibility wrappers; scripts should import `MessageX` explicitly.
 
 ## Installed module
 

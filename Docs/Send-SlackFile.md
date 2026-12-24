@@ -11,7 +11,7 @@ Uploads a file through Slack's external upload workflow.
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-Send-SlackFile [-Path] <string> -Connection <SlackConnection> [-ConversationId <string>] [-ThreadTimestamp <string>] [-Title <string>] [-InitialComment <string>] [-AlternativeText <string>] [-SnippetType <string>] [-PassThru] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-SlackFile [-Path] <string> -Connection <SlackConnection> [-ConversationId <string>] [-ThreadTimestamp <string>] [-Title <string>] [-InitialComment <string>] [-AltText <string>] [-SnippetType <string>] [-PassThru] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -27,7 +27,7 @@ Send-SlackFile -Path .\build.log -ConversationId C0123456789 -Connection $connec
 
 ## PARAMETERS
 
-### -AlternativeText
+### -AltText
 Optional screen-reader description for an image.
 
 ```yaml

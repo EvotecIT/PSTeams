@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Creates Discord embed footer metadata.</summary>
+/// <example>
+/// <summary>Add a footer to an embed</summary>
+/// <code>New-DiscordEmbed 'Release 1.4' -Footer (New-DiscordFooter 'Release pipeline')</code>
+/// </example>
 [Cmdlet(VerbsCommon.New, "DiscordFooter")]
 [OutputType(typeof(DiscordEmbedFooter))]
 public sealed class CmdletNewDiscordFooter : PSCmdlet {

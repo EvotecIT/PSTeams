@@ -71,7 +71,7 @@ public sealed class CoreContractTests {
     public void TeamsDeliveryResult_UsesSharedProviderContract() {
         MessageDeliveryResult result = new TeamsDeliveryResult {
             DeliveryMethod = TeamsDeliveryMethod.WorkflowWebhook,
-            IsSuccessStatusCode = true,
+            IsSuccess = true,
             StatusCode = 202
         };
 

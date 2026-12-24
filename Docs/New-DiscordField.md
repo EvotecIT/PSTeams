@@ -21,7 +21,7 @@ Creates a Discord embed field.
 
 ### EXAMPLE 1
 ```powershell
-New-DiscordField -Name 'Name' -Value 'Value'
+New-DiscordField 'Environment' 'Production' -Inline
 ```
 
 

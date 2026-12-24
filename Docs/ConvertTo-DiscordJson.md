@@ -21,7 +21,7 @@ Serializes a typed Discord message using the exact provider payload contract.
 
 ### EXAMPLE 1
 ```powershell
-ConvertTo-DiscordJson -Message 'Value' -Target 'Value'
+New-DiscordMessage 'Build finished' | ConvertTo-DiscordJson -Target (New-DiscordChannelTarget '123456789012345678')
 ```
 
 

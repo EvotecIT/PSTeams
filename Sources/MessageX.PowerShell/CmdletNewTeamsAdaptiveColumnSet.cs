@@ -1,52 +1,44 @@
 using System.Management.Automation;
-using MessageX.Teams;
 
 namespace MessageX.PowerShell;
 
+/// <summary>Places columns side by side.</summary>
+/// <example><summary>Place an icon next to text</summary><code>New-TeamsAdaptiveColumnSet { New-TeamsAdaptiveColumn -Width Auto { New-TeamsAdaptiveImage 'https://example.com/icon.png' }; New-TeamsAdaptiveColumn { New-TeamsAdaptiveTextBlock 'Ready' } }</code></example>
 [Cmdlet(VerbsCommon.New, "TeamsAdaptiveColumnSet")]
 [OutputType(typeof(TeamsAdaptiveColumnSet))]
-public sealed class CmdletNewTeamsAdaptiveColumnSet : PSCmdlet {
-    [Parameter(Mandatory = false, Position = 0)]
+public sealed class CmdletNewTeamsAdaptiveColumnSet : TeamsAdaptiveElementCmdletBase {
+    /// <summary>Commands that create the columns.</summary>
+    [Parameter(Position = 0)]
     public ScriptBlock? Columns { get; set; }
 
-    [Parameter(Mandatory = false)]
-    [ValidateSet("Accent", "Default", "Emphasis", "Good", "Warning", "Attention")]
-    public string? Style { get; set; }
+    /// <summary>Background style.</summary>
+    [Parameter]
+    public TeamsContainerStyle? Style { get; set; }
 
-    [Parameter(Mandatory = false)]
-    public int MinimumHeight { get; set; }
-
-    [Parameter(Mandatory = false)]
+    /// <summary>Extends the background to the edge of the parent.</summary>
+    [Parameter]
     public SwitchParameter Bleed { get; set; }
 
-    [Parameter(Mandatory = false)]
-    [ValidateSet("None", "Small", "Default", "Medium", "Large", "ExtraLarge", "Padding")]
-    public string? Spacing { get; set; }
+    /// <summary>Minimum height in pixels.</summary>
+    [Parameter]
+    [ValidateRange(1, 10000)]
+    public int? MinimumHeight { get; set; }
 
-    [Parameter(Mandatory = false)]
-    public SwitchParameter Separator { get; set; }
+    /// <summary>Horizontal alignment.</summary>
+    [Parameter]
+    public TeamsHorizontalAlignment? HorizontalAlignment { get; set; }
 
-    [Parameter(Mandatory = false)]
-    [ValidateSet("Left", "Center", "Right")]
-    public string? HorizontalAlignment { get; set; }
+    /// <summary>Action that runs when the area is selected.</summary>
+    [Parameter]
+    public TeamsAdaptiveAction? SelectAction { get; set; }
 
-    [Parameter(Mandatory = false)]
-    [ValidateSet("Stretch", "Automatic")]
-    public string? Height { get; set; }
-
+    /// <inheritdoc />
     protected override void ProcessRecord() {
         var columnSet = new TeamsAdaptiveColumnSet {
-            Style = Style,
-            MinimumHeight = MinimumHeight > 0 ? $"{MinimumHeight}px" : null,
-            Bleed = Bleed.IsPresent ? true : null,
-            Spacing = Spacing,
-            Separator = Separator.IsPresent ? true : null,
-            HorizontalAlignment = HorizontalAlignment,
-            Height = Height
+            Style = Style, Bleed = Bleed, MinimumHeight = MinimumHeight,
+            HorizontalAlignment = HorizontalAlignment, SelectAction = SelectAction
         };
-
-        foreach (var column in TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveColumn>(Columns)) columnSet.Columns.Add(column);
-
-        WriteObject(columnSet);
+        columnSet.Columns.AddRange(TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveColumn>(Columns));
+        WriteElement(columnSet);
     }
 }

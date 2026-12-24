@@ -6,45 +6,29 @@ schema: 2.0.0
 ---
 # New-TeamsAdaptiveColumn
 ## SYNOPSIS
-New-TeamsAdaptiveColumn [[-Items] <scriptblock>] [-Width <string>] [-WidthInWeight <int>] [-WidthInPixels <int>] [-Height <string>] [-MinimumHeight <int>] [-HorizontalAlignment <string>] [-VerticalContentAlignment <string>] [-Spacing <string>] [-Style <string>] [-Hidden] [-Separator] [-SelectActionId <string>] [-SelectActionUrl <string>] [-SelectActionTitle <string>] [<CommonParameters>]
+Creates one column of a column set.
 
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-TeamsAdaptiveColumn [[-Items] <scriptblock>] [-Width <string>] [-WidthInWeight <int>] [-WidthInPixels <int>] [-Height <string>] [-MinimumHeight <int>] [-HorizontalAlignment <string>] [-VerticalContentAlignment <string>] [-Spacing <string>] [-Style <string>] [-Hidden] [-Separator] [-SelectActionId <string>] [-SelectActionUrl <string>] [-SelectActionTitle <string>] [<CommonParameters>]
+New-TeamsAdaptiveColumn [[-Items] <scriptblock>] [-Width <string>] [-Style <TeamsContainerStyle>] [-Bleed] [-MinimumHeight <Int32>] [-VerticalContentAlignment <TeamsVerticalAlignment>] [-SelectAction <TeamsAdaptiveAction>] [-Id <string>] [-Spacing <TeamsSpacing>] [-Separator] [-Height <TeamsElementHeight>] [-Hidden] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
-New-TeamsAdaptiveColumn [[-Items] <scriptblock>] [-Width <string>] [-WidthInWeight <int>] [-WidthInPixels <int>] [-Height <string>] [-MinimumHeight <int>] [-HorizontalAlignment <string>] [-VerticalContentAlignment <string>] [-Spacing <string>] [-Style <string>] [-Hidden] [-Separator] [-SelectActionId <string>] [-SelectActionUrl <string>] [-SelectActionTitle <string>] [<CommonParameters>]
+New-TeamsAdaptiveColumn [[-Items] <scriptblock>] [-Width <string>] [-WidthInWeight <int>] [-WidthInPixels <int>] [-Height <TeamsElementHeight>] [-MinimumHeight <Int32>] [-HorizontalAlignment <string>] [-VerticalContentAlignment <TeamsVerticalAlignment>] [-Spacing <TeamsSpacing>] [-Style <TeamsContainerStyle>] [-Hidden] [-Separator] [-SelectActionId <string>] [-SelectActionUrl <string>] [-SelectActionTitle <string>] [<CommonParameters>]
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 ```powershell
-New-TeamsAdaptiveColumn -Height 'Value'
+New-TeamsAdaptiveColumn -Width Auto { New-TeamsAdaptiveImage 'https://example.com/icon.png' -Size Small }
 ```
 
 
 ## PARAMETERS
 
-### -Height
-Specifies a value for height.
-
-```yaml
-Type: String
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values: Stretch, Automatic
-
-Required: False
-Position: named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Hidden
-Specifies the hidden switch.
+### -Bleed
+Extends the background to the edge of the parent.
 
 ```yaml
 Type: SwitchParameter
@@ -59,14 +43,46 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -HorizontalAlignment
-Specifies a value for horizontal alignment.
+### -Height
+Height behavior.
+
+```yaml
+Type: TeamsElementHeight
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values: Auto, Stretch
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Hidden
+Hides the element until an action shows it.
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Id
+Identifier used to show or hide the element.
 
 ```yaml
 Type: String
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values: Left, Center, Right
+Possible values:
 
 Required: False
 Position: named
@@ -76,7 +92,7 @@ Accept wildcard characters: False
 ```
 
 ### -Items
-Specifies a value for items.
+Commands that create the content.
 
 ```yaml
 Type: ScriptBlock
@@ -92,7 +108,7 @@ Accept wildcard characters: False
 ```
 
 ### -MinimumHeight
-Specifies a value for minimum height.
+Minimum height in pixels.
 
 ```yaml
 Type: Int32
@@ -107,43 +123,11 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -SelectActionId
-Specifies a value for select action id.
+### -SelectAction
+Action that runs when the area is selected.
 
 ```yaml
-Type: String
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values:
-
-Required: False
-Position: named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -SelectActionTitle
-Specifies a value for select action title.
-
-```yaml
-Type: String
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values:
-
-Required: False
-Position: named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -SelectActionUrl
-Specifies a value for select action url.
-
-```yaml
-Type: String
+Type: TeamsAdaptiveAction
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
@@ -156,7 +140,7 @@ Accept wildcard characters: False
 ```
 
 ### -Separator
-Specifies the separator switch.
+Draws a line above the element.
 
 ```yaml
 Type: SwitchParameter
@@ -172,13 +156,13 @@ Accept wildcard characters: False
 ```
 
 ### -Spacing
-Specifies a value for spacing.
+Space above the element.
 
 ```yaml
-Type: String
+Type: TeamsSpacing
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values: None, Small, Default, Medium, Large, ExtraLarge, Padding
+Possible values: Default, None, Small, Medium, Large, ExtraLarge, Padding
 
 Required: False
 Position: named
@@ -188,13 +172,13 @@ Accept wildcard characters: False
 ```
 
 ### -Style
-Specifies a value for style.
+Background style.
 
 ```yaml
-Type: String
+Type: TeamsContainerStyle
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values: Accent, Default, Emphasis, Good, Warning, Attention
+Possible values: Default, Emphasis, Accent, Good, Warning, Attention
 
 Required: False
 Position: named
@@ -204,10 +188,10 @@ Accept wildcard characters: False
 ```
 
 ### -VerticalContentAlignment
-Specifies a value for vertical content alignment.
+Vertical alignment of the content.
 
 ```yaml
-Type: String
+Type: TeamsVerticalAlignment
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values: Top, Center, Bottom
@@ -220,42 +204,10 @@ Accept wildcard characters: False
 ```
 
 ### -Width
-Specifies a value for width.
+Auto, Stretch, a relative weight such as 2, or pixels such as 50px.
 
 ```yaml
 Type: String
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values:
-
-Required: False
-Position: named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -WidthInPixels
-Specifies a value for width in pixels.
-
-```yaml
-Type: Int32
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values:
-
-Required: False
-Position: named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -WidthInWeight
-Specifies a value for width in weight.
-
-```yaml
-Type: Int32
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:

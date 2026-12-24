@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Serializes a typed Discord message using the exact provider payload contract.</summary>
+/// <example>
+/// <summary>Preview a message</summary>
+/// <code>New-DiscordMessage 'Build finished' | ConvertTo-DiscordJson -Target (New-DiscordChannelTarget '123456789012345678')</code>
+/// </example>
 [Cmdlet(VerbsData.ConvertTo, "DiscordJson")]
 [OutputType(typeof(string))]
 public sealed class CmdletConvertToDiscordJson : PSCmdlet {

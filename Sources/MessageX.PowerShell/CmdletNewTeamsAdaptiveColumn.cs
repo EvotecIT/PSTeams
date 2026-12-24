@@ -1,92 +1,48 @@
 using System.Management.Automation;
-using MessageX.Teams;
 
 namespace MessageX.PowerShell;
 
+/// <summary>Creates one column of a column set.</summary>
+/// <example><summary>Create a narrow column</summary><code>New-TeamsAdaptiveColumn -Width Auto { New-TeamsAdaptiveImage 'https://example.com/icon.png' -Size Small }</code></example>
 [Cmdlet(VerbsCommon.New, "TeamsAdaptiveColumn")]
 [OutputType(typeof(TeamsAdaptiveColumn))]
-public sealed class CmdletNewTeamsAdaptiveColumn : PSCmdlet {
-    [Parameter(Mandatory = false)]
-    public string? Width { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public int WidthInWeight { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public int WidthInPixels { get; set; }
-
-    [Parameter(Mandatory = false)]
-    [ValidateSet("Stretch", "Automatic")]
-    public string? Height { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public int MinimumHeight { get; set; }
-
-    [Parameter(Mandatory = false)]
-    [ValidateSet("Left", "Center", "Right")]
-    public string? HorizontalAlignment { get; set; }
-
-    [Parameter(Mandatory = false)]
-    [ValidateSet("Top", "Center", "Bottom")]
-    public string? VerticalContentAlignment { get; set; }
-
-    [Parameter(Mandatory = false)]
-    [ValidateSet("None", "Small", "Default", "Medium", "Large", "ExtraLarge", "Padding")]
-    public string? Spacing { get; set; }
-
-    [Parameter(Mandatory = false)]
-    [ValidateSet("Accent", "Default", "Emphasis", "Good", "Warning", "Attention")]
-    public string? Style { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public SwitchParameter Hidden { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public SwitchParameter Separator { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? SelectActionId { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? SelectActionUrl { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? SelectActionTitle { get; set; }
-
-    [Parameter(Mandatory = false, Position = 0)]
+public sealed class CmdletNewTeamsAdaptiveColumn : TeamsAdaptiveElementCmdletBase {
+    /// <summary>Commands that create the content.</summary>
+    [Parameter(Position = 0)]
     public ScriptBlock? Items { get; set; }
 
+    /// <summary>Auto, Stretch, a relative weight such as 2, or pixels such as 50px.</summary>
+    [Parameter]
+    public string? Width { get; set; }
+
+    /// <summary>Background style.</summary>
+    [Parameter]
+    public TeamsContainerStyle? Style { get; set; }
+
+    /// <summary>Extends the background to the edge of the parent.</summary>
+    [Parameter]
+    public SwitchParameter Bleed { get; set; }
+
+    /// <summary>Minimum height in pixels.</summary>
+    [Parameter]
+    [ValidateRange(1, 10000)]
+    public int? MinimumHeight { get; set; }
+
+    /// <summary>Vertical alignment of the content.</summary>
+    [Parameter]
+    public TeamsVerticalAlignment? VerticalContentAlignment { get; set; }
+
+    /// <summary>Action that runs when the area is selected.</summary>
+    [Parameter]
+    public TeamsAdaptiveAction? SelectAction { get; set; }
+
+    /// <inheritdoc />
     protected override void ProcessRecord() {
         var column = new TeamsAdaptiveColumn {
-            Width = ResolveWidth(),
-            Height = Height,
-            MinimumHeight = MinimumHeight > 0 ? $"{MinimumHeight}px" : null,
-            HorizontalAlignment = HorizontalAlignment,
-            VerticalContentAlignment = VerticalContentAlignment,
-            Spacing = Spacing,
-            Style = Style,
-            IsVisible = Hidden.IsPresent ? false : null,
-            Separator = Separator.IsPresent ? true : null,
-            SelectAction = TeamsAdaptiveActionSupport.CreateSelectAction(
-                SelectActionId,
-                SelectActionUrl,
-                SelectActionTitle)
+            Width = Width?.ToLowerInvariant(), Style = Style, Bleed = Bleed, MinimumHeight = MinimumHeight,
+            VerticalContentAlignment = VerticalContentAlignment, SelectAction = SelectAction
         };
-
-        foreach (var item in TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveCardElement>(Items)) column.Items.Add(item);
-
-        WriteObject(column);
-    }
-
-    private string? ResolveWidth() {
-        if (WidthInWeight > 0) {
-            return WidthInWeight.ToString();
-        }
-
-        if (WidthInPixels > 0) {
-            return $"{WidthInPixels}px";
-        }
-
-        return Width;
+        column.Items.AddRange(TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveCardElement>(Items));
+        WriteElement(column);
     }
 }

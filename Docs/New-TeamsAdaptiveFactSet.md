@@ -6,12 +6,12 @@ schema: 2.0.0
 ---
 # New-TeamsAdaptiveFactSet
 ## SYNOPSIS
-Groups label/value facts in a Teams Adaptive Card.
+Groups label and value facts in a Teams Adaptive Card.
 
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-TeamsAdaptiveFactSet [[-Facts] <scriptblock>] [<CommonParameters>]
+New-TeamsAdaptiveFactSet [[-Facts] <scriptblock>] [-Id <string>] [-Spacing <TeamsSpacing>] [-Separator] [-Height <TeamsElementHeight>] [-Hidden] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -28,7 +28,7 @@ New-TeamsAdaptiveFactSet -Facts { New-TeamsAdaptiveFact -Title 'Incident ID' -Va
 ## PARAMETERS
 
 ### -Facts
-Specifies a value for facts.
+Commands that create the facts.
 
 ```yaml
 Type: ScriptBlock
@@ -38,6 +38,86 @@ Possible values:
 
 Required: False
 Position: 0
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Height
+Height behavior.
+
+```yaml
+Type: TeamsElementHeight
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values: Auto, Stretch
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Hidden
+Hides the element until an action shows it.
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Id
+Identifier used to show or hide the element.
+
+```yaml
+Type: String
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Separator
+Draws a line above the element.
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Spacing
+Space above the element.
+
+```yaml
+Type: TeamsSpacing
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values: Default, None, Small, Medium, Large, ExtraLarge, Padding
+
+Required: False
+Position: named
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False

@@ -27,7 +27,7 @@ public sealed class CmdletRemoveSlackReaction : SlackLifecycleCmdletBase {
         if (!ShouldProcess(Reference.ConversationId, $"Remove Slack reaction {Reaction}")) {
             return;
         }
-        var result = await LifecycleClient
+        var result = await Client
             .RemoveReactionAsync(Reference, Reaction, CancelToken)
             .ConfigureAwait(false);
         if (!result.IsSuccess) {

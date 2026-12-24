@@ -2,6 +2,9 @@ namespace MessageX.Slack;
 
 /// <summary>A typed Slack webhook or conversation target.</summary>
 public sealed class SlackMessageTarget : IProviderCapabilities {
+    internal SlackMessageTarget() {
+    }
+
     /// <summary>Delivery transport.</summary>
     public SlackDeliveryMethod DeliveryMethod { get; private set; }
 

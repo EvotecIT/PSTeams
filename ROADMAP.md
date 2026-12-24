@@ -1,15 +1,29 @@
 # MessageX roadmap
 
-This roadmap tracks the release candidate, not the history of the migration. Completed migration notes belong in Git and pull requests rather than an ever-growing checklist.
+This roadmap tracks the next release, not the history of the migration. Completed migration notes belong in Git and pull requests rather than an ever-growing checklist.
 
 ## Release objective
 
-Produce an unpublished, reproducible MessageX package set and MessageX PowerShell module that can be consumed from clean environments and proven against the supported providers. No NuGet package, PowerShell module, tag, or GitHub release is published until every mandatory pre-publication gate below passes.
+Release `0.2.0` of the MessageX package set together with the first MessageX PowerShell module, proven against the supported providers from clean environments.
 
-## Implemented candidate
+The `0.1.0` NuGet packages were published on 10 December 2026, before the live checks below were completed. The PowerShell module, tag, and GitHub release were not published. The gates below apply to `0.2.0`.
 
+## Next steps
+
+- [x] One shared card, named destinations, and `Send-Message` for Teams, Slack, and Discord.
+- [x] One client per provider, typed Teams options, and replies, updates, and deletion for shared cards.
+- [x] Teams tables and show/toggle actions, and a retry when a provider limits the rate.
+- [ ] Modern provider content: Teams charts and badges; current Slack blocks; Discord Components V2.
+- [ ] Ready-made card templates (alert, report, approval, release, digest) with reference images.
+- [ ] Live verification and the coordinated `0.2.0` release.
+- [ ] Use MessageX in DomainDetective, then TestimoX, through `IMessageDestination`.
+- [ ] Final PSTeams and PSDiscord releases that point to MessageX.
+
+## Implemented
+
+- Shared `MessageCard` with a renderer in each provider package, `IMessageDestination`, and `MessageBroadcaster`.
 - Provider-neutral delivery results, references, capabilities, error classification, HTTP configuration, and bounded provider data.
-- Teams Workflow delivery and typed Adaptive Card composition with `Action.OpenUrl` only.
+- Teams Workflow delivery and typed Adaptive Card composition with tables, links, show/hide, and nested cards.
 - Verified Teams app HTTP activities and Adaptive Card action dispatch through durable hosting contracts.
 - Slack incoming-webhook and bot Web API send, reply, update, delete, reactions, and conversation resolution.
 - Slack Block Kit sections, dividers, headers, context, actions, buttons, modal inputs, and `views.open`.
@@ -49,7 +63,7 @@ Complete the release decisions and freeze the exact candidate before mandatory v
 
 - [x] Use `MessageX.*` provider packages and a separate `MessageX` PowerShell module; do not add PSTeams or PSDiscord compatibility wrappers.
 - [ ] Confirm repository identity; do not rename the GitHub repository as an incidental build change.
-- [x] Use `0.1.0` as the initial local candidate version; reconfirm its availability before publication.
+- [ ] Set the version to `0.2.0` and confirm that it is available on NuGet.org and PowerShell Gallery.
 - [ ] Freeze accepted exact MessageX and selected pilot commits for the complete verification and release operation.
 - [ ] Rebuild the complete NuGet and PowerShell candidate from the frozen MessageX commit using the intended public three-part PowerForge/PSPublishModule version.
 - [ ] Enable signing only with the intended release certificate; verify signatures, package contents, repository metadata, and SHA-256 hashes.
@@ -120,7 +134,7 @@ GitHub Releases and generated release notes are the release-history source of tr
 
 ## Deferred platform work
 
-The first package candidate intentionally uses verified HTTP receive paths. These items require their own transport lifecycle and operational evidence:
+The packages intentionally use verified HTTP receive paths. These items require their own transport lifecycle and operational evidence:
 
 - [ ] Slack Socket Mode: rotating URLs, envelope acknowledgement, reconnect overlap, health, and backpressure.
 - [ ] Discord Gateway: discovery, intents, identify, heartbeat, sequence tracking, resume, invalid sessions, and graceful shutdown.

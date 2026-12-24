@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Creates a Discord incoming-webhook target, optionally within an existing thread.</summary>
+/// <example>
+/// <summary>Create a webhook target</summary>
+/// <code>New-DiscordWebhookTarget $Env:DISCORD_WEBHOOK_URL -DisplayName 'Community'</code>
+/// </example>
 [Cmdlet(VerbsCommon.New, "DiscordWebhookTarget")]
 [OutputType(typeof(DiscordMessageTarget))]
 public sealed class CmdletNewDiscordWebhookTarget : PSCmdlet {

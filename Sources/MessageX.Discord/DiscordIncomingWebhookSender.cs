@@ -4,7 +4,9 @@ using System.Net.Http;
 namespace MessageX.Discord;
 
 /// <summary>Sends messages through Discord incoming webhooks.</summary>
-public sealed class DiscordIncomingWebhookSender : IDiscordMessageSender, IDisposable {
+internal sealed class DiscordIncomingWebhookSender :
+    IMessageSender<DiscordMessageRequest, DiscordMessageTarget, DiscordDeliveryResult>,
+    IDisposable {
     private readonly HttpClient _httpClient;
     private readonly bool _disposeHttpClient;
 
@@ -24,7 +26,7 @@ public sealed class DiscordIncomingWebhookSender : IDiscordMessageSender, IDispo
         _disposeHttpClient = disposeHttpClient;
     }
 
-    /// <inheritdoc />
+    /// <summary>Whether this sender handles the delivery method.</summary>
     public bool CanSend(DiscordDeliveryMethod deliveryMethod) =>
         deliveryMethod == DiscordDeliveryMethod.IncomingWebhook;
 

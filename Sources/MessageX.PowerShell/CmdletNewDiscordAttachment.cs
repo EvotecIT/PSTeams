@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Creates an in-memory Discord attachment from a file or byte array.</summary>
+/// <example>
+/// <summary>Attach a log file</summary>
+/// <code>New-DiscordMessage 'Build log' -Attachments (New-DiscordAttachment './build.log' -Description 'Build output')</code>
+/// </example>
 [Cmdlet(VerbsCommon.New, "DiscordAttachment", DefaultParameterSetName = "Path")]
 [OutputType(typeof(DiscordAttachment))]
 public sealed class CmdletNewDiscordAttachment : PSCmdlet {

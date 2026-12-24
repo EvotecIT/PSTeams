@@ -27,7 +27,7 @@ public sealed class CmdletResolveSlackConversation : SlackLifecycleCmdletBase {
         if (!PreventCreation && !ShouldProcess(target, "Open Slack conversation")) {
             return;
         }
-        var result = await ConversationDirectory
+        var result = await Client
             .OpenDirectMessageAsync(UserId, PreventCreation, CancelToken)
             .ConfigureAwait(false);
         if (!result.IsSuccess) {

@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace MessageX.Slack;
 
 /// <summary>Opens or resolves explicitly addressed Slack direct-message conversations.</summary>
-public sealed class SlackConversationDirectory : IDisposable {
+internal sealed class SlackConversationDirectory : IDisposable {
     private readonly SlackConnection _connection;
     private readonly HttpClient _httpClient;
     private readonly bool _disposeHttpClient;

@@ -1,5 +1,4 @@
 using System.Management.Automation;
-using MessageX.Teams;
 
 namespace MessageX.PowerShell;
 
@@ -8,96 +7,87 @@ namespace MessageX.PowerShell;
 [Cmdlet(VerbsCommon.New, "TeamsAdaptiveCard")]
 [OutputType(typeof(TeamsAdaptiveCard))]
 public sealed class CmdletNewTeamsAdaptiveCard : PSCmdlet {
-    [Parameter(Mandatory = false, Position = 0)]
+    /// <summary>Commands that create the content.</summary>
+    [Parameter(Position = 0)]
     public ScriptBlock? Body { get; set; }
 
-    [Parameter(Mandatory = false)]
+    /// <summary>Commands that create the buttons at the bottom.</summary>
+    [Parameter]
     public ScriptBlock? Actions { get; set; }
 
-    [Parameter(Mandatory = false)]
+    /// <summary>People mentioned in the text.</summary>
+    [Parameter]
     public TeamsAdaptiveMention[] Mentions { get; set; } = Array.Empty<TeamsAdaptiveMention>();
 
-    [Parameter(Mandatory = false)]
-    public string Version { get; set; } = "1.2";
-
-    [Parameter(Mandatory = false)]
+    /// <summary>Text for clients that cannot show the card.</summary>
+    [Parameter]
     public string? FallbackText { get; set; }
 
-    [Parameter(Mandatory = false)]
-    public int MinimumHeight { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? Speak { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? Language { get; set; }
-
-    [Parameter(Mandatory = false)]
-    [ValidateSet("top", "center", "bottom")]
-    public string? VerticalContentAlignment { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? BackgroundUrl { get; set; }
-
-    [Parameter(Mandatory = false)]
-    [ValidateSet("Cover", "RepeatHorizontally", "RepeatVertically", "Repeat")]
-    public string? BackgroundFillMode { get; set; }
-
-    [Parameter(Mandatory = false)]
-    [ValidateSet("left", "center", "right")]
-    public string? BackgroundHorizontalAlignment { get; set; }
-
-    [Parameter(Mandatory = false)]
-    [ValidateSet("top", "center", "bottom")]
-    public string? BackgroundVerticalAlignment { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? SelectActionId { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? SelectActionUrl { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? SelectActionTitle { get; set; }
-
-    [Parameter(Mandatory = false)]
+    /// <summary>Uses the full width of the conversation.</summary>
+    [Parameter]
     public SwitchParameter FullWidth { get; set; }
 
-    [Parameter(Mandatory = false)]
+    /// <summary>Lets people open images in full size.</summary>
+    [Parameter]
     public SwitchParameter AllowImageExpand { get; set; }
 
+    /// <summary>Minimum height in pixels.</summary>
+    [Parameter]
+    [ValidateRange(1, 10000)]
+    public int? MinimumHeight { get; set; }
+
+    /// <summary>Vertical alignment of the content.</summary>
+    [Parameter]
+    public TeamsVerticalAlignment? VerticalContentAlignment { get; set; }
+
+    /// <summary>HTTPS address of a background image.</summary>
+    [Parameter]
+    public Uri? BackgroundUrl { get; set; }
+
+    /// <summary>How the background image fills the area.</summary>
+    [Parameter]
+    public TeamsImageFillMode? BackgroundFillMode { get; set; }
+
+    /// <summary>Horizontal alignment of the background image.</summary>
+    [Parameter]
+    public TeamsHorizontalAlignment? BackgroundHorizontalAlignment { get; set; }
+
+    /// <summary>Vertical alignment of the background image.</summary>
+    [Parameter]
+    public TeamsVerticalAlignment? BackgroundVerticalAlignment { get; set; }
+
+    /// <summary>Action that runs when the area is selected.</summary>
+    [Parameter]
+    public TeamsAdaptiveAction? SelectAction { get; set; }
+
+    /// <summary>Text for screen readers and speech.</summary>
+    [Parameter]
+    public string? Speak { get; set; }
+
+    /// <summary>Two-letter language used for dates and times.</summary>
+    [Parameter]
+    public string? Language { get; set; }
+
+    /// <summary>Adaptive Cards schema version. By default, the lowest version that supports the content is used.</summary>
+    [Parameter]
+    public string? Version { get; set; }
+
+    /// <inheritdoc />
     protected override void ProcessRecord() {
         var card = new TeamsAdaptiveCard {
-            Version = Version,
-            FallbackText = FallbackText,
-            MinimumHeight = MinimumHeight > 0 ? $"{MinimumHeight}px" : null,
-            Speak = Speak,
-            Language = Language,
-            VerticalContentAlignment = VerticalContentAlignment,
-            BackgroundImage = TeamsAdaptiveBackgroundImageSupport.Create(
-                BackgroundUrl,
-                BackgroundFillMode,
-                BackgroundHorizontalAlignment,
-                BackgroundVerticalAlignment),
-            SelectAction = TeamsAdaptiveActionSupport.CreateSelectAction(
-                SelectActionId,
-                SelectActionUrl,
-                SelectActionTitle),
-            AllowImageExpand = AllowImageExpand.IsPresent ? true : null,
-            FullWidth = FullWidth.IsPresent
-        };
-
-        foreach (var element in TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveCardElement>(Body)) card.Body.Add(element);
-
-        foreach (var action in TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveOpenUrlAction>(Actions)) card.Actions.Add(action);
-
-        foreach (var mention in Mentions ?? Array.Empty<TeamsAdaptiveMention>()) {
-            if (mention is not null) {
-                card.Mentions.Add(mention);
+            FallbackText = FallbackText, FullWidth = FullWidth, AllowImageExpand = AllowImageExpand,
+            MinimumHeight = MinimumHeight, VerticalContentAlignment = VerticalContentAlignment,
+            SelectAction = SelectAction, Speak = Speak, Language = Language, Version = Version,
+            BackgroundImage = BackgroundUrl is null ? null : new TeamsAdaptiveBackgroundImage {
+                Url = BackgroundUrl,
+                FillMode = BackgroundFillMode,
+                HorizontalAlignment = BackgroundHorizontalAlignment,
+                VerticalAlignment = BackgroundVerticalAlignment
             }
-        }
-
+        };
+        card.Body.AddRange(TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveCardElement>(Body));
+        card.Actions.AddRange(TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveAction>(Actions));
+        card.Mentions.AddRange(Mentions);
         WriteObject(card);
     }
-
 }

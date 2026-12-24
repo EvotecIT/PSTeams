@@ -78,4 +78,36 @@ Describe 'MessageX Teams Workflow cmdlets' {
         $parameters.ContainsKey('TimeoutSeconds') | Should -BeTrue
         $parameters.ContainsKey('UserAgent') | Should -BeTrue
     }
+
+    It 'turns piped objects into a table with literal text' {
+        $card = New-TeamsAdaptiveCard {
+            [pscustomobject] @{ Name = 'print_spooler'; Status = 'Stopped'; Id = 1 },
+            [pscustomobject] @{ Name = '*web*'; Status = 'Running'; Id = 2 } |
+                New-TeamsAdaptiveTable -Property Name, Status -ColumnWidth 3, 1 -Spacing Large
+        }
+        $content = (New-TeamsMessage $card | ConvertTo-TeamsJson | ConvertFrom-Json).attachments[0].content
+        $content.version | Should -Be '1.5'
+        $table = $content.body[0]
+        $table.spacing | Should -Be 'large'
+        $table.columns.width | Should -Be 3, 1
+        $table.rows.Count | Should -Be 3
+        $table.rows[0].cells.items.text | Should -Be 'Name', 'Status'
+        $table.rows[2].cells[0].items[0].text | Should -Be '\*web\*'
+    }
+
+    It 'shows and hides elements with a button' {
+        $card = New-TeamsAdaptiveCard {
+            New-TeamsAdaptiveTextBlock 'Full log' -Id 'log' -Hidden
+        } -Actions {
+            New-TeamsAdaptiveToggleVisibilityAction 'Show log' 'log'
+            New-TeamsAdaptiveShowCardAction 'More' (New-TeamsAdaptiveCard { New-TeamsAdaptiveTextBlock 'Details' })
+        }
+        $content = (New-TeamsMessage $card | ConvertTo-TeamsJson | ConvertFrom-Json).attachments[0].content
+        $content.body[0].isVisible | Should -BeFalse
+        $content.actions.type | Should -Be 'Action.ToggleVisibility', 'Action.ShowCard'
+    }
+
+    It 'rejects option values that Teams does not know' {
+        { New-TeamsAdaptiveTextBlock 'Hello' -Color Purpel } | Should -Throw
+    }
 }

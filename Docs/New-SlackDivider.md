@@ -21,7 +21,7 @@ Creates a Slack Block Kit divider.
 
 ### EXAMPLE 1
 ```powershell
-New-SlackDivider -BlockId 'Value'
+New-SlackMessage 'Build finished' -Blocks @(New-SlackHeader 'Release 1.4'; New-SlackDivider; New-SlackSection 'The deployment *finished*.')
 ```
 
 

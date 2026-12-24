@@ -6,18 +6,31 @@ MessageX provides provider-native .NET libraries and a PowerShell module for Mic
 [![Test PowerShell](https://github.com/EvotecIT/PSTeams/actions/workflows/test-powershell.yml/badge.svg)](https://github.com/EvotecIT/PSTeams/actions/workflows/test-powershell.yml)
 [![license](https://img.shields.io/github/license/EvotecIT/PSTeams.svg)](LICENSE)
 
+Send one message to any of them:
+
+```powershell
+Register-MessageDestination -Name Ops -Uri $Env:TEAMS_WORKFLOW_URL -Provider Teams
+Register-MessageDestination -Name DevSlack -Uri $Env:SLACK_WEBHOOK_URL
+
+Send-Message -To Ops, DevSlack -Title 'Build 42 failed' -Severity Error -Facts @{ Branch = 'main' } -Links 'https://example.com/build/42'
+```
+
 ## Release status
 
-The PowerShell Gallery currently contains the historical PSTeams release. The MessageX NuGet packages and the MessageX PowerShell module described below are unpublished release candidates in this repository.
+| Item | Status |
+| --- | --- |
+| `MessageX.*` NuGet packages | `0.1.0` is on NuGet.org. It has the provider libraries and hosting, but not the shared cards described below. |
+| `MessageX` PowerShell module | Not on PowerShell Gallery yet. Build it from this repository to try it. |
+| `PSTeams` module | `2.4.0` is the last release. Its connector cards no longer work because Microsoft retired Office 365 connectors in May 2026. |
 
-Do not use `Install-Module PSTeams` as proof that the MessageX code is installed. Nothing in the MessageX package set will be published until the mandatory live-provider, clean-consumer, downstream-pilot, signing, and exact-head release gates in [ROADMAP.md](ROADMAP.md) pass. The MessageX NuGet packages, MessageX module, tag, and GitHub release will then ship as one coordinated release.
+The live provider checks in [ROADMAP.md](ROADMAP.md) are still open, so treat `0.x` versions as previews.
 
 ## Design
 
 MessageX keeps one reusable C# owner for each capability and leaves PowerShell, ASP.NET Core, and product integrations as thin surfaces:
 
 - `MessageX.Core` owns the product notification data contract, delivery results, durable references, capability flags, errors, bounded provider data, and shared HTTP behavior.
-- `MessageX.Teams` owns Teams Workflow payloads and Adaptive Cards with URL actions.
+- `MessageX.Teams` owns Teams Workflow payloads and Adaptive Cards.
 - `MessageX.Slack` owns Slack incoming webhooks, Web API messaging, Block Kit, file upload, and transient interaction responses.
 - `MessageX.Discord` owns Discord webhooks, bot REST messaging, embeds, attachments, components, and transient interaction responses.
 - `MessageX.Hosting` owns provider-neutral routing, acknowledgement deadlines, deduplication, queues, retries, and durable dispatch contracts.
@@ -25,14 +38,19 @@ MessageX keeps one reusable C# owner for each capability and leaves PowerShell, 
 - `MessageX.Persistence.DbaClientX` persists MessageX domain state through DbaClientX without taking ownership of database-provider behavior.
 - `MessageX.PowerShell` exposes compiled cmdlets over the same libraries.
 
-Provider-native rich content stays provider-native. MessageX does not flatten Adaptive Cards, Block Kit, and Discord components into a lowest-common-denominator document model.
+There are two ways to write a message:
+
+- **Shared card:** `MessageCard` has a title, text, severity, facts, links, an image, and a footer. Each provider package renders it in its own style. Use it for alerts, reports, and announcements.
+- **Provider-native message:** Adaptive Cards, Block Kit, and Discord embeds and components stay fully available for layouts and interaction that only one provider supports.
 
 ## Current capability matrix
 
 | Capability | Teams | Slack | Discord |
 | --- | --- | --- | --- |
 | Notification send | Workflow webhook | Incoming webhook and bot Web API | Incoming webhook and bot REST |
-| Rich content | Adaptive Cards with `Action.OpenUrl` | Sections, headers, context, actions, buttons, modal inputs | Embeds, attachments, buttons, selects, modal inputs |
+| Shared card (`Send-Message`) | Workflow webhook | Incoming webhook and bot Web API | Incoming webhook and bot REST |
+| Rich content | Adaptive Cards with tables, link buttons, and buttons that show or hide content | Sections, headers, context, images, actions, buttons, modal inputs | Embeds, attachments, buttons, selects, modal inputs |
+| Rate limits | Retried after the delay the provider asks for | Same | Same |
 | Message lifecycle | Workflow URLs remain send-only | Reply, update, delete, reactions | Reply, read, update, delete, reactions |
 | File delivery | Card images and media links; no channel file upload | Current external upload workflow | Multipart attachments |
 | Verified HTTP receive | Teams app activities and card actions | Events API, commands, actions, views | Commands, components, autocomplete, modals |
@@ -46,6 +64,39 @@ Teams Graph administration and collaboration lifecycle belong in GraphEssentials
 
 Credentials should come from environment variables, a secret store, or `SecureString`; never commit webhook URLs or tokens.
 
+### One card for every provider
+
+A destination is a name for a webhook or a bot channel. Slack and Discord webhooks are recognized from their address. Names stay in memory for the current PowerShell process and are never written to disk, so register them in the script or profile that uses them.
+
+```powershell
+$connection = New-SlackConnection -BotToken $slackToken
+Register-MessageDestination -Name Releases -Connection $connection `
+    -Target (New-SlackConversationTarget -ConversationId 'C0123456789')
+
+$card = New-MessageCard -Title 'Certificate expires soon' -Severity Warning -Facts ([ordered] @{
+    Server  = 'web_01'
+    Expires = '2027-01-15'
+}) -Links ([ordered] @{
+    'Open report'  = 'https://example.com/certificates/42'
+    'How to renew' = 'https://example.com/docs/renew'
+}) -Footer 'Certificate check'
+
+$card | ConvertTo-MessageJson -Provider Teams    # look before sending
+$card | Send-Message -To Ops, Releases -PassThru
+```
+
+Keep the results to follow up later. This works for Slack bots and Discord:
+
+```powershell
+$sent = Send-Message -To Releases -Title 'Service is down' -Severity Critical -PassThru
+$sent | Send-MessageReply -Text 'The server is restarting.'
+$sent | Update-Message -Title 'Service is back' -Severity Resolved
+```
+
+- Card text is literal. `web_01` and `*` appear exactly as written on every provider.
+- A card holds up to 20 facts and 5 links, with up to 2048 characters of link addresses in total. Text that is too long for a provider is shortened with an ellipsis.
+- If one destination fails, the others still receive the message and the failure is written as an error.
+
 ### Teams Workflow notification
 
 ```powershell
@@ -54,19 +105,21 @@ $target = New-TeamsWebhookTarget `
     -Destination Channel `
     -DisplayName 'Release alerts'
 
+$services = Get-Service | Select-Object -First 5 -Property Name, Status
 $openBuild = New-TeamsAdaptiveOpenUrlAction `
     -Title 'Open build' `
     -Url 'https://example.com/build/42'
 
-$card = New-TeamsAdaptiveCard -Version '1.2' -Body {
-    New-TeamsAdaptiveTextBlock -Text 'Build 42 is ready'
+$card = New-TeamsAdaptiveCard -Body {
+    New-TeamsAdaptiveTextBlock 'Build 42 is ready' -Size Large -Weight Bolder
+    $services | New-TeamsAdaptiveTable -Property Name, Status
 } -Actions { $openBuild } -FallbackText 'Build 42 is ready. Open https://example.com/build/42'
 
 $message = New-TeamsMessage -Summary 'Build ready' -AdaptiveCard $card
 Send-TeamsMessage -Message $message -Target $target -PassThru
 ```
 
-Workflow URLs are send-only capabilities. They do not grant conversation reads, replies, updates, deletes, file upload, or inbound events. Adaptive Card actions in this route are `Action.OpenUrl` only. The shared product notification contract carries severity, title, explanation, facts, incident ID, report URL, and plain-text fallback; provider rendering will be completed with the card design in the next wave.
+Workflow URLs are send-only capabilities. They do not grant conversation reads, replies, updates, deletes, file upload, or inbound events. Buttons can open a link, show or hide parts of the card, or open another card. Buttons that send data back need a Teams bot.
 
 ### Slack Block Kit and file upload
 
@@ -110,6 +163,32 @@ Send-DiscordMessage -Message $message -Target $target -Connection $connection -P
 Discord mention parsing defaults to nobody. Opt in with an explicit `New-DiscordAllowedMentions` policy.
 
 ## C# example
+
+Products can accept `IMessageDestination` and leave the choice of provider to configuration:
+
+```csharp
+using MessageX.Core;
+using MessageX.Discord;
+using MessageX.Teams;
+
+var card = new MessageCard { Title = "Deployment finished", Severity = MessageSeverity.Success };
+card.Facts.Add(new MessageCardFact("Version", "1.4.0"));
+
+IMessageDestination[] destinations = {
+    new TeamsDestination(TeamsMessageTarget.ForWorkflowWebhook(teamsWorkflowUri), "Ops"),
+    new DiscordDestination(DiscordMessageTarget.ForIncomingWebhook(discordWebhookUri), "Community")
+};
+
+foreach (var result in await MessageBroadcaster.SendAsync(card, destinations)) {
+    Console.WriteLine($"{result.Destination}: {(result.IsSuccess ? "sent" : result.ErrorMessage)}");
+}
+```
+
+Keep the results to call `MessageBroadcaster.ReplyAsync`, `UpdateAsync`, or `DeleteAsync` later. `destination.Capabilities` says what a destination supports.
+
+`card.ToTeamsMessage()`, `card.ToSlackMessage()`, and `card.ToDiscordMessage()` return the native message, so a shared card can be a starting point for provider-specific changes.
+
+A provider-native message looks like this:
 
 ```csharp
 using MessageX.Slack;
@@ -173,7 +252,7 @@ NuGet staging is configured by `Build/project.build.json`. The PowerShell module
 
 ## Compatibility and boundaries
 
-- The `legacy` branch preserves the historical script implementation.
+- The `v2.4.0` tag preserves the historical PSTeams script implementation and its examples.
 - MessageX is a separate module with its own identity. Familiar builders remain useful, but historical PSTeams and PSDiscord parameter compatibility is not a release contract. See [MIGRATION.md](MIGRATION.md).
 - New code should target typed `MessageX.*` libraries and binary cmdlets rather than adding another PowerShell implementation layer.
 - Repository renaming and public package publication are separate maintainer decisions; neither is implied by a local release-candidate build.

@@ -2,24 +2,21 @@ using System.Management.Automation;
 
 namespace MessageX.PowerShell;
 
-/// <summary>Owns one authenticated Discord bot lifecycle client.</summary>
+/// <summary>Connection and transport options for commands that need a Discord bot.</summary>
 public abstract class DiscordBotLifecycleCmdletBase : MessageHttpCmdletBase {
-    private DiscordBotLifecycleClient? _client;
+    private DiscordClient? _client;
 
-    /// <summary>Authenticated Discord bot connection.</summary>
+    /// <summary>Discord bot connection.</summary>
     [Parameter(Mandatory = true)]
     public DiscordConnection Connection { get; set; } = null!;
 
-    /// <summary>Discord bot lifecycle client available during cmdlet processing.</summary>
-    protected DiscordBotLifecycleClient LifecycleClient => _client ??
-        throw new InvalidOperationException("The Discord bot lifecycle client is unavailable.");
+    /// <summary>Client for the current command.</summary>
+    protected DiscordClient Client => _client ??
+        throw new InvalidOperationException("The client is not available outside the cmdlet processing lifecycle.");
 
     /// <inheritdoc />
     protected override Task BeginProcessingAsync() {
-        var options = CreateTransportOptions();
-        _client = UsesDefaultTransport(options)
-            ? new DiscordBotLifecycleClient(Connection)
-            : new DiscordBotLifecycleClient(Connection, options);
+        _client = CreateDiscordClient(Connection);
         return Task.CompletedTask;
     }
 

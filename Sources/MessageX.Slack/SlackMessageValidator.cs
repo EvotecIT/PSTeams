@@ -100,6 +100,17 @@ internal static class SlackMessageValidator {
             }
             return;
         }
+        if (block is SlackImageBlock image) {
+            if (image.ImageUrl is null || !image.ImageUrl.IsAbsoluteUri ||
+                !string.Equals(image.ImageUrl.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) ||
+                image.ImageUrl.AbsoluteUri.Length > 3000) {
+                throw new ArgumentException("Slack image URLs must be absolute HTTPS URIs of at most 3000 characters.", nameof(block));
+            }
+            if (string.IsNullOrWhiteSpace(image.AltText) || image.AltText.Length > 2000) {
+                throw new ArgumentException("Slack image alternative text must contain between 1 and 2000 characters.", nameof(block));
+            }
+            return;
+        }
         if (block is SlackHeaderBlock header) {
             ValidatePlainText(header.Text, 150, "Slack header text");
             return;

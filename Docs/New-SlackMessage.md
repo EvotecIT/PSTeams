@@ -21,7 +21,7 @@ Creates a provider-native Slack message.
 
 ### EXAMPLE 1
 ```powershell
-New-SlackMessage -Blocks @('Value')
+New-SlackMessage 'Release 1.4 is out' -Blocks @(New-SlackHeader 'Release 1.4'; New-SlackSection 'The deployment *finished*.')
 ```
 
 

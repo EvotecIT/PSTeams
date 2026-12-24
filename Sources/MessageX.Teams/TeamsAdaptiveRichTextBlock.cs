@@ -1,13 +1,13 @@
 namespace MessageX.Teams;
 
+/// <summary>A paragraph made of differently formatted parts.</summary>
 public sealed class TeamsAdaptiveRichTextBlock : TeamsAdaptiveCardElement {
+    /// <inheritdoc />
     public override string Type => "RichTextBlock";
 
-    public string? Id { get; set; }
-    public string? HorizontalAlignment { get; set; }
-    public string? Height { get; set; }
-    public string? Spacing { get; set; }
-    public bool? Separator { get; set; }
-    public bool? IsVisible { get; set; }
+    /// <summary>Horizontal alignment.</summary>
+    public TeamsHorizontalAlignment? HorizontalAlignment { get; set; }
+
+    /// <summary>Text parts.</summary>
     public List<TeamsAdaptiveTextRun> Inlines { get; } = new();
 }

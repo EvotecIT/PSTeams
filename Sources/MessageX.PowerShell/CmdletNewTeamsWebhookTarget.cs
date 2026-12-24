@@ -8,13 +8,19 @@ namespace MessageX.PowerShell;
 [Cmdlet(VerbsCommon.New, "TeamsWebhookTarget")]
 [OutputType(typeof(TeamsMessageTarget))]
 public sealed class CmdletNewTeamsWebhookTarget : PSCmdlet {
+    /// <summary>Workflow webhook address. Treat it as a secret.</summary>
     [Parameter(Mandatory = true, Position = 0)]
     public Uri Uri { get; set; } = null!;
+
+    /// <summary>Name shown in results and errors.</summary>
     [Parameter]
     public string? DisplayName { get; set; }
+
+    /// <summary>Kind of conversation the Workflow posts to. It is informational.</summary>
     [Parameter]
     public TeamsWorkflowDestinationKind Destination { get; set; }
 
+    /// <inheritdoc />
     protected override void ProcessRecord() =>
         WriteObject(TeamsMessageTarget.ForWorkflowWebhook(Uri, DisplayName, Destination));
 }

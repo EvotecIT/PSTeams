@@ -6,12 +6,12 @@ schema: 2.0.0
 ---
 # New-TeamsAdaptiveMediaSource
 ## SYNOPSIS
-New-TeamsAdaptiveMediaSource [-Type] <string> [-Url] <string> [<CommonParameters>]
+Creates an audio or video source for a media element.
 
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-TeamsAdaptiveMediaSource [-Type] <string> [-Url] <string> [<CommonParameters>]
+New-TeamsAdaptiveMediaSource [-MimeType] <string> [-Url] <uri> [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -21,14 +21,14 @@ New-TeamsAdaptiveMediaSource [-Type] <string> [-Url] <string> [<CommonParameters
 
 ### EXAMPLE 1
 ```powershell
-New-TeamsAdaptiveMediaSource -Type 'Value' -Url 'Value'
+New-TeamsAdaptiveMediaSource 'video/mp4' 'https://example.com/demo.mp4'
 ```
 
 
 ## PARAMETERS
 
-### -Type
-Specifies a value for type.
+### -MimeType
+Media type, such as video/mp4.
 
 ```yaml
 Type: String
@@ -44,10 +44,10 @@ Accept wildcard characters: False
 ```
 
 ### -Url
-Specifies a value for url.
+HTTPS address of the file.
 
 ```yaml
-Type: String
+Type: Uri
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:

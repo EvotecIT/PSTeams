@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Sends simple or typed messages through Discord incoming webhooks or authenticated bot REST.</summary>
+/// <example>
+/// <summary>Send text to a channel</summary>
+/// <code>Send-DiscordMessage 'Build finished' -ChannelId '123456789012345678' -Connection $connection -PassThru</code>
+/// </example>
 [Cmdlet(VerbsCommunications.Send, "DiscordMessage", SupportsShouldProcess = true, DefaultParameterSetName = "Typed")]
 [OutputType(typeof(DiscordDeliveryResult))]
 public sealed class CmdletSendDiscordMessage : DiscordMessageCmdletBase {

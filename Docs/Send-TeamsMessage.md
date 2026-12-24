@@ -6,12 +6,17 @@ schema: 2.0.0
 ---
 # Send-TeamsMessage
 ## SYNOPSIS
-Sends an Adaptive Card through a Teams Workflow webhook.
+Sends text or an Adaptive Card through a Teams Workflow webhook.
 
 ## SYNTAX
-### __AllParameterSets
+### Typed (Default)
 ```powershell
 Send-TeamsMessage [-Message] <TeamsMessageRequest> [-Target] <TeamsMessageTarget> [-PassThru] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### WebhookText
+```powershell
+Send-TeamsMessage [-Text] <string> [-WebhookUri] <uri> [-PassThru] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -21,34 +26,40 @@ Sends an Adaptive Card through a Teams Workflow webhook.
 
 ### EXAMPLE 1
 ```powershell
-$target = New-TeamsWebhookTarget -Uri $workflowUrl -Destination Channel; $card = New-TeamsAdaptiveCard -Body { New-TeamsAdaptiveTextBlock -Text 'Build failed' }; $message = New-TeamsMessage -AdaptiveCard $card -Summary 'Build failed'; Send-TeamsMessage -Message $message -Target $target
+Send-TeamsMessage 'Build finished' $Env:TEAMS_WORKFLOW_URL
+```
+
+
+### EXAMPLE 2
+```powershell
+$card = New-TeamsAdaptiveCard { New-TeamsAdaptiveTextBlock 'Build failed' -Weight Bolder }; New-TeamsMessage $card -Summary 'Build failed' | Send-TeamsMessage -Target (New-TeamsWebhookTarget $Env:TEAMS_WORKFLOW_URL)
 ```
 
 
 ## PARAMETERS
 
 ### -Message
-Specifies a value for message.
+Message created by New-TeamsMessage.
 
 ```yaml
 Type: TeamsMessageRequest
-Parameter Sets: __AllParameterSets
+Parameter Sets: Typed
 Aliases: None
 Possible values:
 
 Required: True
 Position: 0
 Default value: None
-Accept pipeline input: False
+Accept pipeline input: True (ByValue)
 Accept wildcard characters: False
 ```
 
 ### -PassThru
-Specifies the pass thru switch.
+Returns the delivery result.
 
 ```yaml
 Type: SwitchParameter
-Parameter Sets: __AllParameterSets
+Parameter Sets: Typed, WebhookText
 Aliases: None
 Possible values:
 
@@ -64,7 +75,7 @@ HTTP proxy used for provider requests.
 
 ```yaml
 Type: Uri
-Parameter Sets: __AllParameterSets
+Parameter Sets: Typed, WebhookText
 Aliases: None
 Possible values:
 
@@ -76,11 +87,11 @@ Accept wildcard characters: False
 ```
 
 ### -Target
-Specifies a value for target.
+Target created by New-TeamsWebhookTarget.
 
 ```yaml
 Type: TeamsMessageTarget
-Parameter Sets: __AllParameterSets
+Parameter Sets: Typed
 Aliases: None
 Possible values:
 
@@ -91,12 +102,28 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
+### -Text
+Simple message text. Teams applies basic Markdown to it.
+
+```yaml
+Type: String
+Parameter Sets: WebhookText
+Aliases: None
+Possible values:
+
+Required: True
+Position: 0
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -TimeoutSeconds
 HTTP request timeout in seconds.
 
 ```yaml
 Type: Int32
-Parameter Sets: __AllParameterSets
+Parameter Sets: Typed, WebhookText
 Aliases: None
 Possible values:
 
@@ -112,12 +139,28 @@ Optional product user-agent sent with provider requests.
 
 ```yaml
 Type: String
-Parameter Sets: __AllParameterSets
+Parameter Sets: Typed, WebhookText
 Aliases: None
 Possible values:
 
 Required: False
 Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -WebhookUri
+Workflow webhook address. Treat it as a secret.
+
+```yaml
+Type: Uri
+Parameter Sets: WebhookText
+Aliases: None
+Possible values:
+
+Required: True
+Position: 1
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False

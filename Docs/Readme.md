@@ -19,6 +19,9 @@ Adds the authenticated Slack application's reaction to a message.
 ### [ConvertTo-DiscordJson](ConvertTo-DiscordJson.md)
 Serializes a typed Discord message using the exact provider payload contract.
 
+### [ConvertTo-MessageJson](ConvertTo-MessageJson.md)
+Shows the exact JSON a card becomes for one provider, without sending it.
+
 ### [ConvertTo-SlackJson](ConvertTo-SlackJson.md)
 Serializes a typed Slack message using the exact provider payload contract.
 
@@ -27,6 +30,9 @@ Renders a Teams Workflow message as JSON without sending it.
 
 ### [Get-DiscordMessage](Get-DiscordMessage.md)
 Retrieves an application-owned Discord message through a bot or owning webhook.
+
+### [Get-MessageDestination](Get-MessageDestination.md)
+Lists the message destinations registered in this PowerShell process.
 
 ### [New-DiscordActionRow](New-DiscordActionRow.md)
 Creates a Discord action row.
@@ -85,6 +91,9 @@ Creates a Discord bot thread-channel target.
 ### [New-DiscordWebhookTarget](New-DiscordWebhookTarget.md)
 Creates a Discord incoming-webhook target, optionally within an existing thread.
 
+### [New-MessageCard](New-MessageCard.md)
+Creates a card that looks right in Teams, Slack, and Discord.
+
 ### [New-SlackActions](New-SlackActions.md)
 Creates a Slack Block Kit actions block.
 
@@ -105,6 +114,9 @@ Creates a Slack Block Kit divider.
 
 ### [New-SlackHeader](New-SlackHeader.md)
 Creates a Slack Block Kit header.
+
+### [New-SlackImage](New-SlackImage.md)
+Creates a Slack Block Kit image.
 
 ### [New-SlackInput](New-SlackInput.md)
 Creates a Slack modal input block.
@@ -128,54 +140,61 @@ Creates typed Slack plain-text or mrkdwn content.
 Creates a fixed-destination Slack incoming-webhook target.
 
 ### [New-TeamsAdaptiveActionSet](New-TeamsAdaptiveActionSet.md)
-New-TeamsAdaptiveActionSet [[-Actions] <scriptblock>] [<CommonParameters>]
+Creates a row of buttons inside the card body.
 
 ### [New-TeamsAdaptiveCard](New-TeamsAdaptiveCard.md)
 Composes a Teams Workflow Adaptive Card from nested PowerShell commands.
 
 ### [New-TeamsAdaptiveColumn](New-TeamsAdaptiveColumn.md)
-New-TeamsAdaptiveColumn [[-Items] <scriptblock>] [-Width <string>] [-WidthInWeight <int>] [-WidthInPixels <int>] [-Height <string>] [-MinimumHeight <int>] [-HorizontalAlignment <string>] [-VerticalContentAlignment <string>] [-Spacing <string>] [-Style <string>] [-Hidden] [-Separator] [-SelectActionId <string>] [-SelectActionUrl <string>] [-SelectActionTitle <string>] [<CommonParameters>]
+Creates one column of a column set.
 
 ### [New-TeamsAdaptiveColumnSet](New-TeamsAdaptiveColumnSet.md)
-New-TeamsAdaptiveColumnSet [[-Columns] <scriptblock>] [-Style <string>] [-MinimumHeight <int>] [-Bleed] [-Spacing <string>] [-Separator] [-HorizontalAlignment <string>] [-Height <string>] [<CommonParameters>]
+Places columns side by side.
 
 ### [New-TeamsAdaptiveContainer](New-TeamsAdaptiveContainer.md)
-New-TeamsAdaptiveContainer [[-Items] <scriptblock>] [-Spacing <string>] [-Separator] [-HorizontalAlignment <string>] [-Height <string>] [-Style <string>] [-MinimumHeight <int>] [-Bleed] [-VerticalContentAlignment <string>] [-Id <string>] [-Hidden] [-BackgroundUrl <string>] [-BackgroundFillMode <string>] [-BackgroundHorizontalAlignment <string>] [-BackgroundVerticalAlignment <string>] [-SelectActionId <string>] [-SelectActionUrl <string>] [-SelectActionTitle <string>] [<CommonParameters>]
+Groups elements and can give them a background.
 
 ### [New-TeamsAdaptiveFact](New-TeamsAdaptiveFact.md)
-New-TeamsAdaptiveFact [-Title] <string> [-Value] <string> [<CommonParameters>]
+Creates a label and value for a fact set.
 
 ### [New-TeamsAdaptiveFactSet](New-TeamsAdaptiveFactSet.md)
-Groups label/value facts in a Teams Adaptive Card.
+Groups label and value facts in a Teams Adaptive Card.
 
 ### [New-TeamsAdaptiveImage](New-TeamsAdaptiveImage.md)
-New-TeamsAdaptiveImage [-Url] <string> [-AltText <string>] [-Size <string>] [<CommonParameters>]
+Creates an image from the web or from a small local file.
 
 ### [New-TeamsAdaptiveImageSet](New-TeamsAdaptiveImageSet.md)
-New-TeamsAdaptiveImageSet [-Images] <scriptblock> [-ImageSize <string>] [<CommonParameters>]
+Shows several images as a gallery.
 
 ### [New-TeamsAdaptiveMedia](New-TeamsAdaptiveMedia.md)
-New-TeamsAdaptiveMedia -Sources <TeamsAdaptiveMediaSource[]> [-PosterUrl <string>] [-AlternateText <string>] [-Spacing <string>] [-Separator] [-HorizontalAlignment <string>] [-Height <string>] [-Id <string>] [-Hidden] [<CommonParameters>]
+Creates an audio or video player.
 
 ### [New-TeamsAdaptiveMediaSource](New-TeamsAdaptiveMediaSource.md)
-New-TeamsAdaptiveMediaSource [-Type] <string> [-Url] <string> [<CommonParameters>]
+Creates an audio or video source for a media element.
 
 ### [New-TeamsAdaptiveMention](New-TeamsAdaptiveMention.md)
-New-TeamsAdaptiveMention [-Text] <string> [-UserPrincipalName] <string> [[-Name] <string>] [<CommonParameters>]
+Mentions a person in the card text.
 
 ### [New-TeamsAdaptiveOpenUrlAction](New-TeamsAdaptiveOpenUrlAction.md)
-New-TeamsAdaptiveOpenUrlAction [-Title] <string> [-Url] <string> [<CommonParameters>]
+Creates a button that opens a web page.
 
 ### [New-TeamsAdaptiveRichTextBlock](New-TeamsAdaptiveRichTextBlock.md)
-New-TeamsAdaptiveRichTextBlock -Text <string[]> [-Color <string[]>] [-Subtle <bool[]>] [-Size <string[]>] [-Weight <string[]>] [-Highlight <bool[]>] [-Italic <bool[]>] [-StrikeThrough <bool[]>] [-FontType <string[]>] [-Spacing <string>] [-Separator] [-HorizontalAlignment <string>] [-Height <string>] [-Id <string>] [-Hidden] [<CommonParameters>]
+Creates a paragraph made of differently formatted parts.
 
-New-TeamsAdaptiveRichTextBlock -Inlines <TeamsAdaptiveTextRun[]> [-Spacing <string>] [-Separator] [-HorizontalAlignment <string>] [-Height <string>] [-Id <string>] [-Hidden] [<CommonParameters>]
+### [New-TeamsAdaptiveShowCardAction](New-TeamsAdaptiveShowCardAction.md)
+Creates a button that opens another card below the buttons.
+
+### [New-TeamsAdaptiveTable](New-TeamsAdaptiveTable.md)
+Turns PowerShell objects into a Teams Adaptive Card table.
 
 ### [New-TeamsAdaptiveTextBlock](New-TeamsAdaptiveTextBlock.md)
-New-TeamsAdaptiveTextBlock [-Text] <string> [-NoWrap] [-Size <string>] [-Weight <string>] [-Color <string>] [<CommonParameters>]
+Creates a paragraph of text. Teams applies basic Markdown to it.
 
 ### [New-TeamsAdaptiveTextRun](New-TeamsAdaptiveTextRun.md)
-New-TeamsAdaptiveTextRun [-Text] <string> [-Color <string>] [-Subtle <Boolean>] [-Size <string>] [-Weight <string>] [-Highlight <Boolean>] [-Italic <Boolean>] [-StrikeThrough <Boolean>] [-FontType <string>] [<CommonParameters>]
+Creates one formatted part of a rich text block.
+
+### [New-TeamsAdaptiveToggleVisibilityAction](New-TeamsAdaptiveToggleVisibilityAction.md)
+Creates a button that shows or hides card elements.
 
 ### [New-TeamsMessage](New-TeamsMessage.md)
 Creates a Teams Workflow message with an Adaptive Card.
@@ -183,11 +202,17 @@ Creates a Teams Workflow message with an Adaptive Card.
 ### [New-TeamsWebhookTarget](New-TeamsWebhookTarget.md)
 Creates a send-only Teams Workflow webhook target.
 
+### [Register-MessageDestination](Register-MessageDestination.md)
+Names a Teams, Slack, or Discord destination so that Send-Message can use it.
+
 ### [Remove-DiscordMessage](Remove-DiscordMessage.md)
 Deletes an application-owned Discord message through a bot or owning webhook.
 
 ### [Remove-DiscordReaction](Remove-DiscordReaction.md)
 Removes the authenticated Discord bot's reaction from a message.
+
+### [Remove-Message](Remove-Message.md)
+Deletes messages that were sent with Send-Message.
 
 ### [Remove-SlackMessage](Remove-SlackMessage.md)
 Deletes an application-owned Slack message.
@@ -201,6 +226,12 @@ Resolves or opens a Slack direct-message conversation for explicit user identifi
 ### [Send-DiscordMessage](Send-DiscordMessage.md)
 Sends simple or typed messages through Discord incoming webhooks or authenticated bot REST.
 
+### [Send-Message](Send-Message.md)
+Sends one message to any mix of Teams, Slack, and Discord destinations.
+
+### [Send-MessageReply](Send-MessageReply.md)
+Replies to messages that were sent with Send-Message.
+
 ### [Send-SlackFile](Send-SlackFile.md)
 Uploads a file through Slack's external upload workflow.
 
@@ -208,14 +239,20 @@ Uploads a file through Slack's external upload workflow.
 Sends simple or typed messages through Slack incoming webhooks or the authenticated Web API.
 
 ### [Send-TeamsMessage](Send-TeamsMessage.md)
-Sends an Adaptive Card through a Teams Workflow webhook.
+Sends text or an Adaptive Card through a Teams Workflow webhook.
 
 ### [Test-DiscordInteractionSignature](Test-DiscordInteractionSignature.md)
 Verifies a Discord interaction signature and bounds its age. The hosting service must separately
 reject duplicate signatures because an age window alone does not prevent replay.
 
+### [Unregister-MessageDestination](Unregister-MessageDestination.md)
+Removes a registered message destination from this PowerShell process.
+
 ### [Update-DiscordMessage](Update-DiscordMessage.md)
 Updates an application-owned Discord message through a bot or owning webhook.
+
+### [Update-Message](Update-Message.md)
+Replaces messages that were sent with Send-Message.
 
 ### [Update-SlackMessage](Update-SlackMessage.md)
 Updates an application-owned Slack message.

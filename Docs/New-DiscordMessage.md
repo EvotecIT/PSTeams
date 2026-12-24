@@ -21,7 +21,7 @@ Creates a provider-native Discord message.
 
 ### EXAMPLE 1
 ```powershell
-New-DiscordMessage -AllowedMentions 'Value'
+New-DiscordMessage 'Build finished' -Embeds (New-DiscordEmbed 'Release 1.4' 'The deployment finished.')
 ```
 
 

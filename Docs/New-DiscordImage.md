@@ -21,7 +21,7 @@ Creates Discord embed image or thumbnail media.
 
 ### EXAMPLE 1
 ```powershell
-New-DiscordImage -Url 'Value'
+New-DiscordEmbed 'Failures per day' -Image (New-DiscordImage 'https://example.com/chart.png')
 ```
 
 

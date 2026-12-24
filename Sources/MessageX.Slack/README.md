@@ -17,4 +17,6 @@ var result = await client.SendAsync(message, target);
 Console.WriteLine($"{result.ConversationId}/{result.TimestampId}");
 ```
 
+The same client also updates and deletes messages, adds reactions, uploads files, opens modals, and answers interactions.
+
 Incoming-webhook URLs and bot tokens are credentials. Resolve them from a secret store, do not persist webhook targets, and do not write raw response bodies to normal application logs. Incoming webhooks are fixed-destination and do not return durable message identifiers; use a bot connection when later reply or lifecycle operations need the returned conversation ID and Slack timestamp.
