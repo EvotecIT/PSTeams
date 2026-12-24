@@ -8,6 +8,8 @@ Use it for:
 - provider capability flags;
 - shared delivery-result state;
 - classified provider and transport errors;
-- focused typed sender contracts.
+- focused typed sender contracts;
+- `MessageCard`, a simple card that every provider can render;
+- `IMessageDestination` and `MessageBroadcaster`, for sending one card to several providers.
 
 Provider-native message bodies, targets, authentication, and protocol behavior stay in provider packages such as `MessageX.Teams`.

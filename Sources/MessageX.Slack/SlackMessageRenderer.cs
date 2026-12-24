@@ -143,6 +143,15 @@ internal static class SlackMessageRenderer {
             AddOptional(payload, "block_id", divider.BlockId);
             return payload;
         }
+        if (block is SlackImageBlock image) {
+            var payload = new Dictionary<string, object?> {
+                ["type"] = image.Type,
+                ["image_url"] = image.ImageUrl.AbsoluteUri,
+                ["alt_text"] = image.AltText
+            };
+            AddOptional(payload, "block_id", image.BlockId);
+            return payload;
+        }
         if (block is SlackActionsBlock actions) {
             var payload = new Dictionary<string, object?> {
                 ["type"] = actions.Type,

@@ -124,7 +124,7 @@ public static class WebhookMessageRenderer {
                     ["type"] = "TextRun",
                     ["text"] = inline.Text,
                     ["color"] = EmptyToNull(inline.Color),
-                    ["subtle"] = inline.Subtle,
+                    ["isSubtle"] = inline.Subtle,
                     ["size"] = EmptyToNull(inline.Size),
                     ["weight"] = EmptyToNull(inline.Weight),
                     ["highlight"] = inline.Highlight,
