@@ -4,31 +4,14 @@ using System.Text;
 
 namespace MessageX.Teams;
 
-public sealed class WebhookTeamsMessageSender : ITeamsMessageSender, IDisposable {
-    internal static WebhookTeamsMessageSender Shared { get; } = new(CreateDefaultHttpClient(), disposeHttpClient: false);
-
+/// <summary>Posts messages to Teams Workflow webhooks.</summary>
+internal sealed class TeamsWebhookSender {
     private readonly HttpClient _httpClient;
-    private readonly bool _disposeHttpClient;
 
-    public WebhookTeamsMessageSender()
-        : this(CreateDefaultHttpClient(), disposeHttpClient: true) {
-    }
+    internal HttpClient HttpClient => _httpClient;
 
-    public WebhookTeamsMessageSender(MessageHttpTransportOptions options)
-        : this(CreateDefaultHttpClient(options), disposeHttpClient: true) {
-    }
-
-    public WebhookTeamsMessageSender(HttpClient httpClient, bool disposeHttpClient = false) {
-        if (httpClient is null) {
-            throw new ArgumentNullException(nameof(httpClient));
-        }
-
-        _httpClient = httpClient;
-        _disposeHttpClient = disposeHttpClient;
-    }
-
-    public bool CanSend(TeamsDeliveryMethod deliveryMethod) {
-        return deliveryMethod == TeamsDeliveryMethod.WorkflowWebhook;
+    public TeamsWebhookSender(HttpClient httpClient) {
+        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
     }
 
     public async Task<TeamsDeliveryResult> SendAsync(
@@ -42,28 +25,7 @@ public sealed class WebhookTeamsMessageSender : ITeamsMessageSender, IDisposable
             throw new ArgumentNullException(nameof(target));
         }
 
-        if (!CanSend(target.DeliveryMethod)) {
-            throw new InvalidOperationException($"Webhook sender cannot send using '{target.DeliveryMethod}'.");
-        }
-
-        var json = WebhookMessageRenderer.Render(message);
-        return await SendJsonAsync(json, target, cancellationToken).ConfigureAwait(false);
-    }
-
-    private async Task<TeamsDeliveryResult> SendJsonAsync(
-        string jsonBody,
-        TeamsMessageTarget target,
-        CancellationToken cancellationToken = default) {
-        if (jsonBody is null) {
-            throw new ArgumentNullException(nameof(jsonBody));
-        }
-        if (target is null) {
-            throw new ArgumentNullException(nameof(target));
-        }
-        if (!CanSend(target.DeliveryMethod)) {
-            throw new InvalidOperationException($"Webhook sender cannot send using '{target.DeliveryMethod}'.");
-        }
-
+        var jsonBody = TeamsMessageRenderer.Render(message);
         TeamsMessageTarget.ValidateUri(target.TargetUri);
 
         using var operationCancellation = MessageHttpClientFactory.CreateOperationCancellation(
@@ -102,7 +64,7 @@ public sealed class WebhookTeamsMessageSender : ITeamsMessageSender, IDisposable
         return new TeamsDeliveryResult {
             DeliveryMethod = target.DeliveryMethod,
             Target = string.IsNullOrWhiteSpace(target.DisplayName) ? target.TargetUri.Host : target.DisplayName!,
-            IsSuccessStatusCode = isSuccess,
+            IsSuccess = isSuccess,
             StatusCode = statusCode,
             ResponseBody = responseBody,
             CorrelationId = ReadCorrelationId(response),
@@ -110,20 +72,6 @@ public sealed class WebhookTeamsMessageSender : ITeamsMessageSender, IDisposable
             ErrorKind = isSuccess ? MessageErrorKind.Unknown : ClassifyFailure(statusCode),
             ErrorMessage = isSuccess ? null : $"Teams Workflow returned HTTP status {statusCode}."
         };
-    }
-
-    public void Dispose() {
-        if (_disposeHttpClient) {
-            _httpClient.Dispose();
-        }
-    }
-
-    internal static HttpClient CreateDefaultHttpClient(MessageHttpTransportOptions? options = null) {
-        return MessageHttpClientFactory.CreateClient(options);
-    }
-
-    internal static HttpClientHandler CreateDefaultHandler(MessageHttpTransportOptions? options = null) {
-        return MessageHttpClientFactory.CreateHandler(options);
     }
 
     private static MessageErrorKind ClassifyFailure(int statusCode) {

@@ -4,7 +4,7 @@ using System.Net.Http.Headers;
 namespace MessageX.Discord;
 
 /// <summary>Updates, deletes, and reacts to Discord messages owned by an authenticated bot.</summary>
-public sealed class DiscordBotLifecycleClient :
+internal sealed class DiscordBotLifecycleClient :
     IMessageLifecycleClient<DiscordMessageRequest, DiscordDeliveryResult>,
     IMessageReader<DiscordRetrievedMessage>,
     IReactionClient<DiscordDeliveryResult>,

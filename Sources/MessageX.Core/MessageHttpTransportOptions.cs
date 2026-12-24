@@ -10,6 +10,12 @@ public sealed class MessageHttpTransportOptions {
     /// <summary>Gets or sets the request timeout.</summary>
     public TimeSpan Timeout { get; set; } = DefaultTimeout;
 
+    /// <summary>
+    /// Gets or sets how many times a rate-limited request is repeated. The provider chooses the delay,
+    /// and the request is not repeated when the delay does not fit in <see cref="Timeout"/>. Use 0 to turn it off.
+    /// </summary>
+    public int MaximumRetries { get; set; } = 3;
+
     /// <summary>Gets or sets an HTTP or HTTPS proxy endpoint.</summary>
     public Uri? ProxyUri { get; set; }
 

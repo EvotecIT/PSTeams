@@ -5,7 +5,7 @@ using System.Text;
 namespace MessageX.Slack;
 
 /// <summary>Sends immediate responses using verified, short-lived Slack interaction capabilities.</summary>
-public sealed class SlackInteractionResponseClient : IDisposable {
+internal sealed class SlackInteractionResponseClient : IDisposable {
     private readonly HttpClient _httpClient;
     private readonly bool _disposeHttpClient;
 

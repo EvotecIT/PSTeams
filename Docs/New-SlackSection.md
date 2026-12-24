@@ -31,19 +31,7 @@ Creates a Slack Block Kit section.
 
 ### EXAMPLE 1
 ```powershell
-New-SlackSection -Accessory 'Value'
-```
-
-
-### EXAMPLE 2
-```powershell
-New-SlackSection -PlainText 'Value'
-```
-
-
-### EXAMPLE 3
-```powershell
-New-SlackSection -TextObject 'Value'
+New-SlackSection 'The deployment *finished*.' -Fields @(New-SlackText '*Environment*'; New-SlackText -PlainText 'Production')
 ```
 
 

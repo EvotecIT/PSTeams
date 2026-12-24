@@ -6,12 +6,12 @@ schema: 2.0.0
 ---
 # New-TeamsAdaptiveOpenUrlAction
 ## SYNOPSIS
-New-TeamsAdaptiveOpenUrlAction [-Title] <string> [-Url] <string> [<CommonParameters>]
+Creates a button that opens a web page.
 
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-TeamsAdaptiveOpenUrlAction [-Title] <string> [-Url] <string> [<CommonParameters>]
+New-TeamsAdaptiveOpenUrlAction [-Title] <string> [-Url] <uri> [-Id <string>] [-Style <TeamsActionStyle>] [-IconUrl <uri>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -21,14 +21,62 @@ New-TeamsAdaptiveOpenUrlAction [-Title] <string> [-Url] <string> [<CommonParamet
 
 ### EXAMPLE 1
 ```powershell
-New-TeamsAdaptiveOpenUrlAction -Title 'Value' -Url 'Value'
+New-TeamsAdaptiveOpenUrlAction 'Open report' 'https://example.com/report'
 ```
 
 
 ## PARAMETERS
 
+### -IconUrl
+HTTPS address of a button icon.
+
+```yaml
+Type: Uri
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Id
+Optional action identifier.
+
+```yaml
+Type: String
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Style
+Button look.
+
+```yaml
+Type: TeamsActionStyle
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values: Default, Positive, Destructive
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -Title
-Specifies a value for title.
+Button text.
 
 ```yaml
 Type: String
@@ -44,10 +92,10 @@ Accept wildcard characters: False
 ```
 
 ### -Url
-Specifies a value for url.
+HTTPS address.
 
 ```yaml
-Type: String
+Type: Uri
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:

@@ -21,7 +21,7 @@ Creates a Discord incoming-webhook target, optionally within an existing thread.
 
 ### EXAMPLE 1
 ```powershell
-New-DiscordWebhookTarget -Uri 'Value'
+New-DiscordWebhookTarget $Env:DISCORD_WEBHOOK_URL -DisplayName 'Community'
 ```
 
 

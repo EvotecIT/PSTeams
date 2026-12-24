@@ -1,15 +1,16 @@
 namespace MessageX.Teams;
 
+/// <summary>Audio or video player.</summary>
 public sealed class TeamsAdaptiveMedia : TeamsAdaptiveCardElement {
+    /// <inheritdoc />
     public override string Type => "Media";
 
-    public string? Poster { get; set; }
+    /// <summary>HTTPS address of the image shown before playback.</summary>
+    public Uri? PosterUrl { get; set; }
+
+    /// <summary>Description for screen readers.</summary>
     public string? AltText { get; set; }
-    public string? Id { get; set; }
-    public string? HorizontalAlignment { get; set; }
-    public string? Height { get; set; }
-    public string? Spacing { get; set; }
-    public bool? Separator { get; set; }
-    public bool? IsVisible { get; set; }
+
+    /// <summary>Media files.</summary>
     public List<TeamsAdaptiveMediaSource> Sources { get; } = new();
 }

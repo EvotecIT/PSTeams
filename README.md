@@ -12,7 +12,7 @@ Send one message to any of them:
 Register-MessageDestination -Name Ops -Uri $Env:TEAMS_WORKFLOW_URL -Provider Teams
 Register-MessageDestination -Name DevSlack -Uri $Env:SLACK_WEBHOOK_URL
 
-Send-Message -To Ops, DevSlack -Title 'Build 42 failed' -Severity Error -Facts @{ Branch = 'main' } -Link 'https://example.com/build/42'
+Send-Message -To Ops, DevSlack -Title 'Build 42 failed' -Severity Error -Facts @{ Branch = 'main' } -Links 'https://example.com/build/42'
 ```
 
 ## Release status
@@ -30,7 +30,7 @@ The live provider checks in [ROADMAP.md](ROADMAP.md) are still open, so treat `0
 MessageX keeps one reusable C# owner for each capability and leaves PowerShell, ASP.NET Core, and product integrations as thin surfaces:
 
 - `MessageX.Core` owns the product notification data contract, delivery results, durable references, capability flags, errors, bounded provider data, and shared HTTP behavior.
-- `MessageX.Teams` owns Teams Workflow payloads and Adaptive Cards with URL actions.
+- `MessageX.Teams` owns Teams Workflow payloads and Adaptive Cards.
 - `MessageX.Slack` owns Slack incoming webhooks, Web API messaging, Block Kit, file upload, and transient interaction responses.
 - `MessageX.Discord` owns Discord webhooks, bot REST messaging, embeds, attachments, components, and transient interaction responses.
 - `MessageX.Hosting` owns provider-neutral routing, acknowledgement deadlines, deduplication, queues, retries, and durable dispatch contracts.
@@ -49,7 +49,8 @@ There are two ways to write a message:
 | --- | --- | --- | --- |
 | Notification send | Workflow webhook | Incoming webhook and bot Web API | Incoming webhook and bot REST |
 | Shared card (`Send-Message`) | Workflow webhook | Incoming webhook and bot Web API | Incoming webhook and bot REST |
-| Rich content | Adaptive Cards with `Action.OpenUrl` | Sections, headers, context, images, actions, buttons, modal inputs | Embeds, attachments, buttons, selects, modal inputs |
+| Rich content | Adaptive Cards with tables, link buttons, and buttons that show or hide content | Sections, headers, context, images, actions, buttons, modal inputs | Embeds, attachments, buttons, selects, modal inputs |
+| Rate limits | Retried after the delay the provider asks for | Same | Same |
 | Message lifecycle | Workflow URLs remain send-only | Reply, update, delete, reactions | Reply, read, update, delete, reactions |
 | File delivery | Card images and media links; no channel file upload | Current external upload workflow | Multipart attachments |
 | Verified HTTP receive | Teams app activities and card actions | Events API, commands, actions, views | Commands, components, autocomplete, modals |
@@ -84,6 +85,14 @@ $card | ConvertTo-MessageJson -Provider Teams    # look before sending
 $card | Send-Message -To Ops, Releases -PassThru
 ```
 
+Keep the results to follow up later. This works for Slack bots and Discord:
+
+```powershell
+$sent = Send-Message -To Releases -Title 'Service is down' -Severity Critical -PassThru
+$sent | Send-MessageReply -Text 'The server is restarting.'
+$sent | Update-Message -Title 'Service is back' -Severity Resolved
+```
+
 - Card text is literal. `web_01` and `*` appear exactly as written on every provider.
 - A card holds up to 20 facts and 5 links, with up to 2048 characters of link addresses in total. Text that is too long for a provider is shortened with an ellipsis.
 - If one destination fails, the others still receive the message and the failure is written as an error.
@@ -96,19 +105,21 @@ $target = New-TeamsWebhookTarget `
     -Destination Channel `
     -DisplayName 'Release alerts'
 
+$services = Get-Service | Select-Object -First 5 -Property Name, Status
 $openBuild = New-TeamsAdaptiveOpenUrlAction `
     -Title 'Open build' `
     -Url 'https://example.com/build/42'
 
-$card = New-TeamsAdaptiveCard -Version '1.2' -Body {
-    New-TeamsAdaptiveTextBlock -Text 'Build 42 is ready'
+$card = New-TeamsAdaptiveCard -Body {
+    New-TeamsAdaptiveTextBlock 'Build 42 is ready' -Size Large -Weight Bolder
+    $services | New-TeamsAdaptiveTable -Property Name, Status
 } -Actions { $openBuild } -FallbackText 'Build 42 is ready. Open https://example.com/build/42'
 
 $message = New-TeamsMessage -Summary 'Build ready' -AdaptiveCard $card
 Send-TeamsMessage -Message $message -Target $target -PassThru
 ```
 
-Workflow URLs are send-only capabilities. They do not grant conversation reads, replies, updates, deletes, file upload, or inbound events. Adaptive Card actions in this route are `Action.OpenUrl` only.
+Workflow URLs are send-only capabilities. They do not grant conversation reads, replies, updates, deletes, file upload, or inbound events. Buttons can open a link, show or hide parts of the card, or open another card. Buttons that send data back need a Teams bot.
 
 ### Slack Block Kit and file upload
 
@@ -172,6 +183,8 @@ foreach (var result in await MessageBroadcaster.SendAsync(card, destinations)) {
     Console.WriteLine($"{result.Destination}: {(result.IsSuccess ? "sent" : result.ErrorMessage)}");
 }
 ```
+
+Keep the results to call `MessageBroadcaster.ReplyAsync`, `UpdateAsync`, or `DeleteAsync` later. `destination.Capabilities` says what a destination supports.
 
 `card.ToTeamsMessage()`, `card.ToSlackMessage()`, and `card.ToDiscordMessage()` return the native message, so a shared card can be a starting point for provider-specific changes.
 

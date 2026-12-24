@@ -29,8 +29,8 @@ public sealed class CmdletRemoveDiscordMessage : DiscordMessageLifecycleCmdletBa
             return;
         }
         var result = UsesBot
-            ? await BotClient.DeleteAsync(Reference, CancelToken).ConfigureAwait(false)
-            : await WebhookClient.DeleteAsync(Reference, CancelToken).ConfigureAwait(false);
+            ? await Client.DeleteAsync(Reference, CancelToken).ConfigureAwait(false)
+            : await Client.DeleteAsync(Reference, WebhookTarget!, CancelToken).ConfigureAwait(false);
         if (!result.IsSuccess) {
             WriteError(DiscordPowerShellDeliverySupport.CreateDeliveryFailureError(result, "Remove-DiscordMessage"));
         }

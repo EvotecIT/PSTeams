@@ -8,7 +8,7 @@
 | PowerShell | Supported PowerShell 7 runtimes on Windows, Linux, and macOS through modern binaries |
 | .NET | .NET Framework 4.7.2, .NET 8, and .NET 10 where declared by the package |
 | Trimming / Native AOT | Not supported in `0.x`; use the standard JIT runtime |
-| Teams notification | Power Automate / Teams Workflow URLs, send-only Adaptive Cards with `Action.OpenUrl` |
+| Teams notification | Power Automate / Teams Workflow URLs, send-only Adaptive Cards with link, show/hide, and nested-card buttons |
 | Shared card | `Send-Message` and `MessageCard` through every supported Teams, Slack, and Discord send route |
 | Teams application receive | Verified ASP.NET Core activity/card-action endpoint |
 | Slack notification | Official incoming webhook and bot Web API |

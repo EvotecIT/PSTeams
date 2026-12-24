@@ -16,12 +16,12 @@ Send-SlackMessage [-Message] <SlackMessageRequest> [-Target] <SlackMessageTarget
 
 ### WebhookText
 ```powershell
-Send-SlackMessage [-WebhookText] <string> [-WebhookUri] <uri> [-PassThru] [-Connection <SlackConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-SlackMessage [-Text] <string> [-WebhookUri] <uri> [-PassThru] [-Connection <SlackConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ConversationText
 ```powershell
-Send-SlackMessage [-ConversationText] <string> [-ConversationId] <string> [-ThreadTimestamp <string>] [-ReplyBroadcast] [-PassThru] [-Connection <SlackConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-SlackMessage [-Text] <string> [-ConversationId] <string> [-ThreadTimestamp <string>] [-ReplyBroadcast] [-PassThru] [-Connection <SlackConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -31,19 +31,7 @@ Sends simple or typed messages through Slack incoming webhooks or the authentica
 
 ### EXAMPLE 1
 ```powershell
-Send-SlackMessage -Message 'Value' -Target 'Value'
-```
-
-
-### EXAMPLE 2
-```powershell
-Send-SlackMessage -ConversationText 'Value' -ConversationId 'Value'
-```
-
-
-### EXAMPLE 3
-```powershell
-Send-SlackMessage -WebhookText 'Value' -WebhookUri 'Value'
+Send-SlackMessage 'Build finished' -ConversationId 'C0123456789' -Connection $connection -PassThru
 ```
 
 
@@ -76,22 +64,6 @@ Possible values:
 
 Required: True
 Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -ConversationText
-Simple message text sent through the Slack Web API.
-
-```yaml
-Type: String
-Parameter Sets: ConversationText
-Aliases: None
-Possible values:
-
-Required: True
-Position: 0
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
@@ -177,6 +149,22 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
+### -Text
+Simple message text.
+
+```yaml
+Type: String
+Parameter Sets: WebhookText, ConversationText
+Aliases: None
+Possible values:
+
+Required: True
+Position: 0
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -ThreadTimestamp
 Parent Slack timestamp when sending a simple conversation reply.
 
@@ -220,22 +208,6 @@ Possible values:
 
 Required: False
 Position: named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -WebhookText
-Simple message text sent to an incoming webhook.
-
-```yaml
-Type: String
-Parameter Sets: WebhookText
-Aliases: None
-Possible values:
-
-Required: True
-Position: 0
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False

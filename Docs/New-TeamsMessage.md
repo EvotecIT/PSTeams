@@ -21,14 +21,14 @@ Creates a Teams Workflow message with an Adaptive Card.
 
 ### EXAMPLE 1
 ```powershell
-New-TeamsMessage -AdaptiveCard 'Value'
+New-TeamsMessage (New-TeamsAdaptiveCard { New-TeamsAdaptiveTextBlock 'Build failed' }) -Summary 'Build failed'
 ```
 
 
 ## PARAMETERS
 
 ### -AdaptiveCard
-Specifies a value for adaptive card.
+Card created by New-TeamsAdaptiveCard.
 
 ```yaml
 Type: TeamsAdaptiveCard
@@ -39,12 +39,12 @@ Possible values:
 Required: True
 Position: 0
 Default value: None
-Accept pipeline input: False
+Accept pipeline input: True (ByValue)
 Accept wildcard characters: False
 ```
 
 ### -Summary
-Specifies a value for summary.
+Short text for notifications.
 
 ```yaml
 Type: String

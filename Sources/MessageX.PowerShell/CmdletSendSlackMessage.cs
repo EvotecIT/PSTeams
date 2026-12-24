@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Sends simple or typed messages through Slack incoming webhooks or the authenticated Web API.</summary>
+/// <example>
+/// <summary>Send text to a channel</summary>
+/// <code>Send-SlackMessage 'Build finished' -ConversationId 'C0123456789' -Connection $connection -PassThru</code>
+/// </example>
 [Cmdlet(VerbsCommunications.Send, "SlackMessage", SupportsShouldProcess = true, DefaultParameterSetName = "Typed")]
 [OutputType(typeof(SlackDeliveryResult))]
 public sealed class CmdletSendSlackMessage : SlackMessageCmdletBase {
@@ -14,17 +18,14 @@ public sealed class CmdletSendSlackMessage : SlackMessageCmdletBase {
     [Parameter(Mandatory = true, Position = 1, ParameterSetName = "Typed")]
     public SlackMessageTarget Target { get; set; } = null!;
 
-    /// <summary>Simple message text sent to an incoming webhook.</summary>
+    /// <summary>Simple message text.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = "WebhookText")]
-    public string WebhookText { get; set; } = string.Empty;
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = "ConversationText")]
+    public string Text { get; set; } = string.Empty;
 
     /// <summary>Secret incoming-webhook URI used by the simple webhook flow.</summary>
     [Parameter(Mandatory = true, Position = 1, ParameterSetName = "WebhookText")]
     public Uri WebhookUri { get; set; } = null!;
-
-    /// <summary>Simple message text sent through the Slack Web API.</summary>
-    [Parameter(Mandatory = true, Position = 0, ParameterSetName = "ConversationText")]
-    public string ConversationText { get; set; } = string.Empty;
 
     /// <summary>Slack channel, direct-message, multiparty-message, or user identifier.</summary>
     [Parameter(Mandatory = true, Position = 1, ParameterSetName = "ConversationText")]
@@ -63,11 +64,11 @@ public sealed class CmdletSendSlackMessage : SlackMessageCmdletBase {
     private (SlackMessageRequest Message, SlackMessageTarget Target) ResolveRequest() {
         return ParameterSetName switch {
             "WebhookText" => (
-                new SlackMessageRequest { Text = WebhookText },
+                new SlackMessageRequest { Text = Text },
                 SlackMessageTarget.ForIncomingWebhook(WebhookUri)),
             "ConversationText" => (
                 new SlackMessageRequest {
-                    Text = ConversationText,
+                    Text = Text,
                     ThreadTimestamp = ThreadTimestamp,
                     ReplyBroadcast = ReplyBroadcast.IsPresent
                 },

@@ -11,7 +11,7 @@ Renders a Teams Workflow message as JSON without sending it.
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-ConvertTo-TeamsJson [-InputObject] <TeamsMessageRequest> [<CommonParameters>]
+ConvertTo-TeamsJson [-Message] <TeamsMessageRequest> [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -21,14 +21,14 @@ Renders a Teams Workflow message as JSON without sending it.
 
 ### EXAMPLE 1
 ```powershell
-ConvertTo-TeamsJson -InputObject 'Value'
+New-TeamsMessage (New-TeamsAdaptiveCard { New-TeamsAdaptiveTextBlock 'Build failed' }) | ConvertTo-TeamsJson
 ```
 
 
 ## PARAMETERS
 
-### -InputObject
-Specifies a value for input object.
+### -Message
+Teams message to render.
 
 ```yaml
 Type: TeamsMessageRequest

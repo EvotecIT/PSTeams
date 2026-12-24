@@ -1,91 +1,64 @@
+using System.Net;
+using System.Text;
 using MessageX.Slack;
 
 namespace MessageX.Tests;
 
 public sealed class SlackClientTests {
-    [Fact]
-    public void DefaultClientsReuseSharedHttpTransport() {
-        using var first = new SlackClient();
-        using var second = new SlackClient();
-        var connection = SlackConnection.ForBotToken("xoxb-secret-token", workspaceId: "T0123");
-        using var lifecycle = new SlackWebApiLifecycleClient(connection);
-        using var directory = new SlackConversationDirectory(connection);
+    private static readonly SlackConnection Connection = SlackConnection.ForBotToken("xoxb-secret-token", workspaceId: "T0123");
 
-        var shared = ReadWebhookHttpClient(first);
-        Assert.Same(shared, ReadWebhookHttpClient(second));
-        Assert.Same(shared, ReadOwnedHttpClient(lifecycle));
-        Assert.Same(shared, ReadOwnedHttpClient(directory));
+    [Fact]
+    public async Task OneClientHandlesTheWholeLifeOfAMessage() {
+        var handler = new SlackHandler();
+        using var client = new SlackClient(Connection, new HttpClient(handler));
+        var target = SlackMessageTarget.ForConversation("C0123456789");
+        var token = TestContext.Current.CancellationToken;
+
+        var sent = await client.SendAsync(new SlackMessageRequest { Text = "hello" }, target, token);
+        await client.UpdateAsync(new SlackMessageRequest { Text = "changed" }, sent.Reference!, token);
+        await client.AddReactionAsync(sent.Reference!, "eyes", token);
+        await client.DeleteAsync(sent.Reference!, token);
+
+        Assert.Equal(new[] { "chat.postMessage", "chat.update", "reactions.add", "chat.delete" }, handler.Methods);
     }
 
     [Fact]
-    public async Task ClientRoutesToMatchingSender() {
-        var webhookSender = new RecordingSender(SlackDeliveryMethod.IncomingWebhook);
-        var webApiSender = new RecordingSender(SlackDeliveryMethod.WebApi);
-        using var client = new SlackClient(new ISlackMessageSender[] { webhookSender, webApiSender });
+    public async Task DestinationRepliesInTheThreadOfTheOriginalMessage() {
+        var handler = new SlackHandler();
+        using var client = new SlackClient(Connection, new HttpClient(handler));
+        var destination = new SlackDestination(SlackMessageTarget.ForConversation("C0123456789"), "Ops", client);
+        var token = TestContext.Current.CancellationToken;
 
-        await client.SendAsync(
-            new SlackMessageRequest { Text = "hello" },
-            SlackMessageTarget.ForConversation("C0123456789"),
-            TestContext.Current.CancellationToken);
+        var sent = await destination.SendAsync(new MessageCard { Title = "Down" }, token);
+        await destination.ReplyAsync(new MessageCard { Title = "Restarting" }, sent.Reference!, token);
 
-        Assert.False(webhookSender.WasCalled);
-        Assert.True(webApiSender.WasCalled);
+        Assert.Contains("\"thread_ts\":\"1700000000.000100\"", handler.Bodies[1]);
     }
 
     [Fact]
-    public async Task WebhookOnlyClientExplainsMissingAuthenticatedSender() {
-        using var client = new SlackClient(new ISlackMessageSender[] {
-            new RecordingSender(SlackDeliveryMethod.IncomingWebhook)
-        });
+    public async Task ConversationsRequireABotConnection() {
+        using var client = new SlackClient();
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => client.SendAsync(
             new SlackMessageRequest { Text = "hello" },
             SlackMessageTarget.ForConversation("C0123456789"),
             TestContext.Current.CancellationToken));
 
+        Assert.False(client.IsConnected);
         Assert.Contains("SlackConnection", exception.Message, StringComparison.Ordinal);
     }
 
-    private static HttpClient ReadWebhookHttpClient(SlackClient client) {
-        var senders = Assert.IsAssignableFrom<IReadOnlyList<ISlackMessageSender>>(
-            typeof(SlackClient)
-                .GetField("_senders", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-                .GetValue(client));
-        var sender = Assert.IsType<SlackIncomingWebhookSender>(senders[0]);
-        return Assert.IsType<HttpClient>(
-            typeof(SlackIncomingWebhookSender)
-                .GetField("_httpClient", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-                .GetValue(sender));
-    }
+    private sealed class SlackHandler : HttpMessageHandler {
+        public List<string> Methods { get; } = new();
+        public List<string> Bodies { get; } = new();
 
-    private static HttpClient ReadOwnedHttpClient(object owner) {
-        return Assert.IsType<HttpClient>(
-            owner.GetType()
-                .GetField("_httpClient", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-                .GetValue(owner));
-    }
-
-    private sealed class RecordingSender : ISlackMessageSender {
-        private readonly SlackDeliveryMethod _method;
-
-        public RecordingSender(SlackDeliveryMethod method) {
-            _method = method;
-        }
-
-        public bool WasCalled { get; private set; }
-        public bool CanSend(SlackDeliveryMethod deliveryMethod) => deliveryMethod == _method;
-
-        public Task<SlackDeliveryResult> SendAsync(
-            SlackMessageRequest message,
-            SlackMessageTarget target,
-            CancellationToken cancellationToken = default) {
-            WasCalled = true;
-            return Task.FromResult(new SlackDeliveryResult {
-                DeliveryMethod = target.DeliveryMethod,
-                IsSuccess = true,
-                StatusCode = 200,
-                Target = target.ToString()
-            });
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) {
+            Methods.Add(request.RequestUri!.Segments.Last());
+            Bodies.Add(await request.Content!.ReadAsStringAsync(cancellationToken));
+            return new HttpResponseMessage(HttpStatusCode.OK) {
+                Content = new StringContent(
+                    "{\"ok\":true,\"channel\":\"C0123456789\",\"ts\":\"1700000000.000100\"}", Encoding.UTF8, "application/json")
+            };
         }
     }
 }

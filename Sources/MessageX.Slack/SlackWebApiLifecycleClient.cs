@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace MessageX.Slack;
 
 /// <summary>Updates, deletes, and reacts to application-owned Slack messages.</summary>
-public sealed class SlackWebApiLifecycleClient :
+internal sealed class SlackWebApiLifecycleClient :
     IMessageLifecycleClient<SlackMessageRequest, SlackDeliveryResult>,
     IReactionClient<SlackDeliveryResult>,
     IDisposable {

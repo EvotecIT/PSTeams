@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Creates a Slack Block Kit section.</summary>
+/// <example>
+/// <summary>Create a section with fields</summary>
+/// <code>New-SlackSection 'The deployment *finished*.' -Fields @(New-SlackText '*Environment*'; New-SlackText -PlainText 'Production')</code>
+/// </example>
 [Cmdlet(VerbsCommon.New, "SlackSection", DefaultParameterSetName = "Markdown")]
 [OutputType(typeof(SlackSectionBlock))]
 public sealed class CmdletNewSlackSection : PSCmdlet {

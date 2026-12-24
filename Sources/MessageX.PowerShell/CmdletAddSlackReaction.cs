@@ -27,7 +27,7 @@ public sealed class CmdletAddSlackReaction : SlackLifecycleCmdletBase {
         if (!ShouldProcess(Reference.ConversationId, $"Add Slack reaction {Reaction}")) {
             return;
         }
-        var result = await LifecycleClient
+        var result = await Client
             .AddReactionAsync(Reference, Reaction, CancelToken)
             .ConfigureAwait(false);
         if (!result.IsSuccess) {

@@ -6,7 +6,7 @@ using System.Text;
 namespace MessageX.Slack;
 
 /// <summary>Opens Slack modal views from verified short-lived interaction triggers.</summary>
-public sealed class SlackViewClient : IDisposable {
+internal sealed class SlackViewClient : IDisposable {
     private readonly SlackConnection _connection;
     private readonly HttpClient _httpClient;
     private readonly bool _disposeHttpClient;

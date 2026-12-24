@@ -13,6 +13,16 @@ internal static class MessageCardPowerShellSupport {
         ErrorCategory.ObjectNotFound,
         name);
 
+    public static ErrorRecord DeliveryFailed(MessageDestinationResult result) => new(
+        new MessageDeliveryException(
+            $"Message operation failed for '{result.Destination.Name}' ({result.Provider}). {result.ErrorMessage}",
+            result.ErrorKind,
+            result.Delivery?.StatusCode,
+            result.Delivery?.ProviderCode),
+        "MessageDeliveryFailed",
+        ErrorCategory.ConnectionError,
+        result.Destination.Name);
+
     public static void AddFacts(MessageCard card, IDictionary? facts) {
         if (facts is null) {
             return;
@@ -46,7 +56,7 @@ internal static class MessageCardPowerShellSupport {
             : throw new ArgumentException("Links must be an HTTPS URL or a dictionary of titles and HTTPS URLs.");
     }
 
-    private static string? ToText(object? value) {
+    internal static string? ToText(object? value) {
         value = value is PSObject wrapper ? wrapper.BaseObject : value;
         return value switch {
             null => null,

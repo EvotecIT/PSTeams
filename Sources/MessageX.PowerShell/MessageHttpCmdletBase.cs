@@ -33,4 +33,28 @@ public abstract class MessageHttpCmdletBase : AsyncPSCmdlet {
             options.Timeout == MessageHttpTransportOptions.DefaultTimeout &&
             string.IsNullOrWhiteSpace(options.UserAgent);
     }
+
+    /// <summary>Creates a Teams client that follows the transport parameters.</summary>
+    protected TeamsClient CreateTeamsClient() {
+        var options = CreateTransportOptions();
+        return UsesDefaultTransport(options) ? new TeamsClient() : new TeamsClient(options);
+    }
+
+    /// <summary>Creates a Slack client that follows the transport parameters.</summary>
+    protected SlackClient CreateSlackClient(SlackConnection? connection) {
+        var options = CreateTransportOptions();
+        if (connection is null) {
+            return UsesDefaultTransport(options) ? new SlackClient() : new SlackClient(options);
+        }
+        return UsesDefaultTransport(options) ? new SlackClient(connection) : new SlackClient(connection, options);
+    }
+
+    /// <summary>Creates a Discord client that follows the transport parameters.</summary>
+    protected DiscordClient CreateDiscordClient(DiscordConnection? connection) {
+        var options = CreateTransportOptions();
+        if (connection is null) {
+            return UsesDefaultTransport(options) ? new DiscordClient() : new DiscordClient(options);
+        }
+        return UsesDefaultTransport(options) ? new DiscordClient(connection) : new DiscordClient(connection, options);
+    }
 }

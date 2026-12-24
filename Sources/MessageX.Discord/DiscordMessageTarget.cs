@@ -2,6 +2,9 @@ namespace MessageX.Discord;
 
 /// <summary>A Discord webhook, channel, thread-channel, or direct-message target.</summary>
 public sealed class DiscordMessageTarget : IProviderCapabilities {
+    internal DiscordMessageTarget() {
+    }
+
     /// <summary>Delivery transport.</summary>
     public DiscordDeliveryMethod DeliveryMethod { get; private set; }
 

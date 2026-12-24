@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Creates a Discord bot channel target.</summary>
+/// <example>
+/// <summary>Create a channel target</summary>
+/// <code>New-DiscordChannelTarget '123456789012345678' -DisplayName 'Releases'</code>
+/// </example>
 [Cmdlet(VerbsCommon.New, "DiscordChannelTarget")]
 [OutputType(typeof(DiscordMessageTarget))]
 public sealed class CmdletNewDiscordChannelTarget : PSCmdlet {

@@ -27,7 +27,7 @@ public sealed class CmdletAddDiscordReaction : DiscordBotLifecycleCmdletBase {
         if (!ShouldProcess(Reference.ConversationId, $"Add Discord reaction {Reaction}")) {
             return;
         }
-        var result = await LifecycleClient
+        var result = await Client
             .AddReactionAsync(Reference, Reaction, CancelToken)
             .ConfigureAwait(false);
         if (!result.IsSuccess) {

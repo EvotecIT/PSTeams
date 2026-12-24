@@ -6,35 +6,35 @@ schema: 2.0.0
 ---
 # New-TeamsAdaptiveTextRun
 ## SYNOPSIS
-New-TeamsAdaptiveTextRun [-Text] <string> [-Color <string>] [-Subtle <Boolean>] [-Size <string>] [-Weight <string>] [-Highlight <Boolean>] [-Italic <Boolean>] [-StrikeThrough <Boolean>] [-FontType <string>] [<CommonParameters>]
+Creates one formatted part of a rich text block.
 
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-TeamsAdaptiveTextRun [-Text] <string> [-Color <string>] [-Subtle <Boolean>] [-Size <string>] [-Weight <string>] [-Highlight <Boolean>] [-Italic <Boolean>] [-StrikeThrough <Boolean>] [-FontType <string>] [<CommonParameters>]
+New-TeamsAdaptiveTextRun [-Text] <string> [-Size <TeamsTextSize>] [-Weight <TeamsTextWeight>] [-Color <TeamsTextColor>] [-FontType <TeamsFontType>] [-Subtle] [-Italic] [-StrikeThrough] [-Highlight] [-Underline] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
-New-TeamsAdaptiveTextRun [-Text] <string> [-Color <string>] [-Subtle <Boolean>] [-Size <string>] [-Weight <string>] [-Highlight <Boolean>] [-Italic <Boolean>] [-StrikeThrough <Boolean>] [-FontType <string>] [<CommonParameters>]
+New-TeamsAdaptiveTextRun [-Text] <string> [-Color <TeamsTextColor>] [-Subtle <Boolean>] [-Size <TeamsTextSize>] [-Weight <TeamsTextWeight>] [-Highlight <Boolean>] [-Italic <Boolean>] [-StrikeThrough <Boolean>] [-FontType <TeamsFontType>] [<CommonParameters>]
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 ```powershell
-New-TeamsAdaptiveTextRun -Text 'Value'
+New-TeamsAdaptiveTextRun 'failed' -Weight Bolder -Color Attention
 ```
 
 
 ## PARAMETERS
 
 ### -Color
-Specifies a value for color.
+Text color.
 
 ```yaml
-Type: String
+Type: TeamsTextColor
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values:
+Possible values: Default, Dark, Light, Accent, Good, Warning, Attention
 
 Required: False
 Position: named
@@ -44,13 +44,13 @@ Accept wildcard characters: False
 ```
 
 ### -FontType
-Specifies a value for font type.
+Font family.
 
 ```yaml
-Type: String
+Type: TeamsFontType
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values:
+Possible values: Default, Monospace
 
 Required: False
 Position: named
@@ -60,10 +60,10 @@ Accept wildcard characters: False
 ```
 
 ### -Highlight
-Specifies a Boolean value for highlight.
+Highlighted text.
 
 ```yaml
-Type: Boolean
+Type: SwitchParameter
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
@@ -76,10 +76,10 @@ Accept wildcard characters: False
 ```
 
 ### -Italic
-Specifies a Boolean value for italic.
+Italic text.
 
 ```yaml
-Type: Boolean
+Type: SwitchParameter
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
@@ -92,13 +92,13 @@ Accept wildcard characters: False
 ```
 
 ### -Size
-Specifies a value for size.
+Text size.
 
 ```yaml
-Type: String
+Type: TeamsTextSize
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values:
+Possible values: Default, Small, Medium, Large, ExtraLarge
 
 Required: False
 Position: named
@@ -108,10 +108,10 @@ Accept wildcard characters: False
 ```
 
 ### -StrikeThrough
-Specifies a Boolean value for strike through.
+Struck-through text.
 
 ```yaml
-Type: Boolean
+Type: SwitchParameter
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
@@ -124,10 +124,10 @@ Accept wildcard characters: False
 ```
 
 ### -Subtle
-Specifies a Boolean value for subtle.
+Makes the text less prominent.
 
 ```yaml
-Type: Boolean
+Type: SwitchParameter
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
@@ -140,7 +140,7 @@ Accept wildcard characters: False
 ```
 
 ### -Text
-Specifies a value for text.
+Text to show.
 
 ```yaml
 Type: String
@@ -155,14 +155,30 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -Weight
-Specifies a value for weight.
+### -Underline
+Underlined text.
 
 ```yaml
-Type: String
+Type: SwitchParameter
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Weight
+Text weight.
+
+```yaml
+Type: TeamsTextWeight
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values: Default, Lighter, Bolder
 
 Required: False
 Position: named

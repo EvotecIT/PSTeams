@@ -6,29 +6,29 @@ schema: 2.0.0
 ---
 # New-TeamsAdaptiveMedia
 ## SYNOPSIS
-New-TeamsAdaptiveMedia -Sources <TeamsAdaptiveMediaSource[]> [-PosterUrl <string>] [-AlternateText <string>] [-Spacing <string>] [-Separator] [-HorizontalAlignment <string>] [-Height <string>] [-Id <string>] [-Hidden] [<CommonParameters>]
+Creates an audio or video player.
 
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-TeamsAdaptiveMedia -Sources <TeamsAdaptiveMediaSource[]> [-PosterUrl <string>] [-AlternateText <string>] [-Spacing <string>] [-Separator] [-HorizontalAlignment <string>] [-Height <string>] [-Id <string>] [-Hidden] [<CommonParameters>]
+New-TeamsAdaptiveMedia [-Sources] <scriptblock> [-PosterUrl <uri>] [-AltText <string>] [-Id <string>] [-Spacing <TeamsSpacing>] [-Separator] [-Height <TeamsElementHeight>] [-Hidden] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
-New-TeamsAdaptiveMedia -Sources <TeamsAdaptiveMediaSource[]> [-PosterUrl <string>] [-AlternateText <string>] [-Spacing <string>] [-Separator] [-HorizontalAlignment <string>] [-Height <string>] [-Id <string>] [-Hidden] [<CommonParameters>]
+New-TeamsAdaptiveMedia -Sources <TeamsAdaptiveMediaSource[]> [-PosterUrl <string>] [-AlternateText <string>] [-Spacing <TeamsSpacing>] [-Separator] [-HorizontalAlignment <string>] [-Height <TeamsElementHeight>] [-Id <string>] [-Hidden] [<CommonParameters>]
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 ```powershell
-New-TeamsAdaptiveMedia -Sources @('Value')
+New-TeamsAdaptiveMedia -Sources { New-TeamsAdaptiveMediaSource 'video/mp4' 'https://example.com/demo.mp4' } -AltText 'Demo'
 ```
 
 
 ## PARAMETERS
 
-### -AlternateText
-Specifies a value for alternate text.
+### -AltText
+Description for screen readers.
 
 ```yaml
 Type: String
@@ -44,13 +44,13 @@ Accept wildcard characters: False
 ```
 
 ### -Height
-Specifies a value for height.
+Height behavior.
 
 ```yaml
-Type: String
+Type: TeamsElementHeight
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values:
+Possible values: Auto, Stretch
 
 Required: False
 Position: named
@@ -60,7 +60,7 @@ Accept wildcard characters: False
 ```
 
 ### -Hidden
-Specifies the hidden switch.
+Hides the element until an action shows it.
 
 ```yaml
 Type: SwitchParameter
@@ -75,24 +75,8 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -HorizontalAlignment
-Specifies a value for horizontal alignment.
-
-```yaml
-Type: String
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values:
-
-Required: False
-Position: named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
 ### -Id
-Specifies a value for id.
+Identifier used to show or hide the element.
 
 ```yaml
 Type: String
@@ -108,10 +92,10 @@ Accept wildcard characters: False
 ```
 
 ### -PosterUrl
-Specifies a value for poster url.
+HTTPS address of the image shown before playback.
 
 ```yaml
-Type: String
+Type: Uri
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
@@ -124,7 +108,7 @@ Accept wildcard characters: False
 ```
 
 ### -Separator
-Specifies the separator switch.
+Draws a line above the element.
 
 ```yaml
 Type: SwitchParameter
@@ -140,29 +124,29 @@ Accept wildcard characters: False
 ```
 
 ### -Sources
-Specifies one or more values for sources.
+Commands that create the media sources.
 
 ```yaml
-Type: TeamsAdaptiveMediaSource[]
+Type: ScriptBlock
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
 
 Required: True
-Position: named
+Position: 0
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
 ### -Spacing
-Specifies a value for spacing.
+Space above the element.
 
 ```yaml
-Type: String
+Type: TeamsSpacing
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values:
+Possible values: Default, None, Small, Medium, Large, ExtraLarge, Padding
 
 Required: False
 Position: named

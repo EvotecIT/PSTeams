@@ -34,8 +34,8 @@ public sealed class CmdletUpdateDiscordMessage : DiscordMessageLifecycleCmdletBa
             return;
         }
         var result = UsesBot
-            ? await BotClient.UpdateAsync(Message, Reference, CancelToken).ConfigureAwait(false)
-            : await WebhookClient.UpdateAsync(Message, Reference, CancelToken).ConfigureAwait(false);
+            ? await Client.UpdateAsync(Message, Reference, CancelToken).ConfigureAwait(false)
+            : await Client.UpdateAsync(Message, Reference, WebhookTarget!, CancelToken).ConfigureAwait(false);
         if (!result.IsSuccess) {
             WriteError(DiscordPowerShellDeliverySupport.CreateDeliveryFailureError(result, "Update-DiscordMessage"));
         }

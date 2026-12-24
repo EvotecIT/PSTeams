@@ -7,7 +7,9 @@ using System.Text.Json;
 namespace MessageX.Discord;
 
 /// <summary>Sends authenticated Discord bot messages to channels, threads, and one-to-one DMs.</summary>
-public sealed class DiscordBotMessageSender : IDiscordMessageSender, IDisposable {
+internal sealed class DiscordBotMessageSender :
+    IMessageSender<DiscordMessageRequest, DiscordMessageTarget, DiscordDeliveryResult>,
+    IDisposable {
     private readonly DiscordConnection _connection;
     private readonly HttpClient _httpClient;
     private readonly bool _disposeHttpClient;
@@ -32,7 +34,7 @@ public sealed class DiscordBotMessageSender : IDiscordMessageSender, IDisposable
         _disposeHttpClient = disposeHttpClient;
     }
 
-    /// <inheritdoc />
+    /// <summary>Whether this sender handles the delivery method.</summary>
     public bool CanSend(DiscordDeliveryMethod deliveryMethod) => deliveryMethod is
         DiscordDeliveryMethod.BotChannel or DiscordDeliveryMethod.BotThread or DiscordDeliveryMethod.BotDirectMessage;
 

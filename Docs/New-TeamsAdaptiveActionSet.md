@@ -6,12 +6,12 @@ schema: 2.0.0
 ---
 # New-TeamsAdaptiveActionSet
 ## SYNOPSIS
-New-TeamsAdaptiveActionSet [[-Actions] <scriptblock>] [<CommonParameters>]
+Creates a row of buttons inside the card body.
 
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-TeamsAdaptiveActionSet [[-Actions] <scriptblock>] [<CommonParameters>]
+New-TeamsAdaptiveActionSet [[-Actions] <scriptblock>] [-Id <string>] [-Spacing <TeamsSpacing>] [-Separator] [-Height <TeamsElementHeight>] [-Hidden] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -21,14 +21,14 @@ New-TeamsAdaptiveActionSet [[-Actions] <scriptblock>] [<CommonParameters>]
 
 ### EXAMPLE 1
 ```powershell
-New-TeamsAdaptiveActionSet -Actions { }
+New-TeamsAdaptiveActionSet { New-TeamsAdaptiveOpenUrlAction 'Open report' 'https://example.com/report' }
 ```
 
 
 ## PARAMETERS
 
 ### -Actions
-Specifies a value for actions.
+Commands that create the buttons.
 
 ```yaml
 Type: ScriptBlock
@@ -38,6 +38,86 @@ Possible values:
 
 Required: False
 Position: 0
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Height
+Height behavior.
+
+```yaml
+Type: TeamsElementHeight
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values: Auto, Stretch
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Hidden
+Hides the element until an action shows it.
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Id
+Identifier used to show or hide the element.
+
+```yaml
+Type: String
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Separator
+Draws a line above the element.
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Spacing
+Space above the element.
+
+```yaml
+Type: TeamsSpacing
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values: Default, None, Small, Medium, Large, ExtraLarge, Padding
+
+Required: False
+Position: named
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False

@@ -28,7 +28,7 @@ New-TeamsWebhookTarget -Uri $workflowUrl -Destination Channel -DisplayName 'Rele
 ## PARAMETERS
 
 ### -Destination
-Specifies a value for destination.
+Kind of conversation the Workflow posts to. It is informational.
 
 ```yaml
 Type: TeamsWorkflowDestinationKind
@@ -44,7 +44,7 @@ Accept wildcard characters: False
 ```
 
 ### -DisplayName
-Specifies a value for display name.
+Name shown in results and errors.
 
 ```yaml
 Type: String
@@ -60,7 +60,7 @@ Accept wildcard characters: False
 ```
 
 ### -Uri
-Specifies a value for uri.
+Workflow webhook address. Treat it as a secret.
 
 ```yaml
 Type: Uri

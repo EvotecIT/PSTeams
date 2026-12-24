@@ -8,7 +8,7 @@ using System.Text.Json.Serialization;
 namespace MessageX.Slack;
 
 /// <summary>Uploads files through Slack's supported external upload workflow.</summary>
-public sealed class SlackExternalFileUploadClient : IDisposable {
+internal sealed class SlackExternalFileUploadClient : IDisposable {
     private static readonly JsonSerializerOptions JsonOptions = new() {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };

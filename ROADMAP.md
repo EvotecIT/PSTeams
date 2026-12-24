@@ -11,7 +11,9 @@ The `0.1.0` NuGet packages were published on 10 December 2026, before the live c
 ## Next steps
 
 - [x] One shared card, named destinations, and `Send-Message` for Teams, Slack, and Discord.
-- [ ] Modern provider content: Teams tables, charts, badges, and show/toggle actions; current Slack blocks; Discord Components V2.
+- [x] One client per provider, typed Teams options, and replies, updates, and deletion for shared cards.
+- [x] Teams tables and show/toggle actions, and a retry when a provider limits the rate.
+- [ ] Modern provider content: Teams charts and badges; current Slack blocks; Discord Components V2.
 - [ ] Ready-made card templates (alert, report, approval, release, digest) with reference images.
 - [ ] Live verification and the coordinated `0.2.0` release.
 - [ ] Use MessageX in DomainDetective, then TestimoX, through `IMessageDestination`.
@@ -21,7 +23,7 @@ The `0.1.0` NuGet packages were published on 10 December 2026, before the live c
 
 - Shared `MessageCard` with a renderer in each provider package, `IMessageDestination`, and `MessageBroadcaster`.
 - Provider-neutral delivery results, references, capabilities, error classification, HTTP configuration, and bounded provider data.
-- Teams Workflow delivery and typed Adaptive Card composition with `Action.OpenUrl` only.
+- Teams Workflow delivery and typed Adaptive Card composition with tables, links, show/hide, and nested cards.
 - Verified Teams app HTTP activities and Adaptive Card action dispatch through durable hosting contracts.
 - Slack incoming-webhook and bot Web API send, reply, update, delete, reactions, and conversation resolution.
 - Slack Block Kit sections, dividers, headers, context, actions, buttons, modal inputs, and `views.open`.

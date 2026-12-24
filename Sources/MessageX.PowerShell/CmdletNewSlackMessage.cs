@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Creates a provider-native Slack message.</summary>
+/// <example>
+/// <summary>Create a Block Kit message</summary>
+/// <code>New-SlackMessage 'Release 1.4 is out' -Blocks @(New-SlackHeader 'Release 1.4'; New-SlackSection 'The deployment *finished*.')</code>
+/// </example>
 [Cmdlet(VerbsCommon.New, "SlackMessage")]
 [OutputType(typeof(SlackMessageRequest))]
 public sealed class CmdletNewSlackMessage : PSCmdlet {

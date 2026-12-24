@@ -6,7 +6,9 @@ using System.Text;
 namespace MessageX.Slack;
 
 /// <summary>Sends authenticated Slack messages through <c>chat.postMessage</c>.</summary>
-public sealed class SlackWebApiMessageSender : ISlackMessageSender, IDisposable {
+internal sealed class SlackWebApiMessageSender :
+    IMessageSender<SlackMessageRequest, SlackMessageTarget, SlackDeliveryResult>,
+    IDisposable {
     private readonly SlackConnection _connection;
     private readonly HttpClient _httpClient;
     private readonly bool _disposeHttpClient;
@@ -31,7 +33,7 @@ public sealed class SlackWebApiMessageSender : ISlackMessageSender, IDisposable 
         _disposeHttpClient = disposeHttpClient;
     }
 
-    /// <inheritdoc />
+    /// <summary>Whether this sender handles the delivery method.</summary>
     public bool CanSend(SlackDeliveryMethod deliveryMethod) => deliveryMethod == SlackDeliveryMethod.WebApi;
 
     /// <inheritdoc />

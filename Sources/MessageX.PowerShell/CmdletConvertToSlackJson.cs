@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Serializes a typed Slack message using the exact provider payload contract.</summary>
+/// <example>
+/// <summary>Preview a message</summary>
+/// <code>New-SlackMessage 'Build finished' | ConvertTo-SlackJson -Target (New-SlackConversationTarget 'C0123456789')</code>
+/// </example>
 [Cmdlet(VerbsData.ConvertTo, "SlackJson")]
 [OutputType(typeof(string))]
 public sealed class CmdletConvertToSlackJson : PSCmdlet {

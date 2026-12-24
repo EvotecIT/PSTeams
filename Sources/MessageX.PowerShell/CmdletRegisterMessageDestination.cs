@@ -76,29 +76,24 @@ public sealed class CmdletRegisterMessageDestination : MessageHttpCmdletBase {
     }
 
     private IMessageDestination CreateDestination(object target, object? connection, out IDisposable? ownedClient) {
-        var options = CreateTransportOptions();
         ownedClient = null;
         switch (target) {
             case TeamsMessageTarget teams when connection is null:
-                var lease = TeamsPowerShellDeliverySupport.CreateClientLease(options);
-                ownedClient = lease;
-                return new TeamsDestination(teams, Name, lease.Client);
+                var teamsClient = CreateTeamsClient();
+                ownedClient = teamsClient;
+                return new TeamsDestination(teams, Name, teamsClient);
             case SlackMessageTarget slack when connection is null or SlackConnection:
                 if (slack.DeliveryMethod != SlackDeliveryMethod.IncomingWebhook && connection is null) {
                     throw new ArgumentException("This Slack target requires -Connection.");
                 }
-                var slackClient = connection is SlackConnection slackConnection
-                    ? new SlackClient(slackConnection, UsesDefaultTransport(options) ? null : options)
-                    : UsesDefaultTransport(options) ? new SlackClient() : new SlackClient(options);
+                var slackClient = CreateSlackClient(connection as SlackConnection);
                 ownedClient = slackClient;
                 return new SlackDestination(slack, Name, slackClient);
             case DiscordMessageTarget discord when connection is null or DiscordConnection:
                 if (discord.DeliveryMethod != DiscordDeliveryMethod.IncomingWebhook && connection is null) {
                     throw new ArgumentException("This Discord target requires -Connection.");
                 }
-                var discordClient = connection is DiscordConnection discordConnection
-                    ? new DiscordClient(discordConnection, UsesDefaultTransport(options) ? null : options)
-                    : UsesDefaultTransport(options) ? new DiscordClient() : new DiscordClient(options);
+                var discordClient = CreateDiscordClient(connection as DiscordConnection);
                 ownedClient = discordClient;
                 return new DiscordDestination(discord, Name, discordClient);
             default:

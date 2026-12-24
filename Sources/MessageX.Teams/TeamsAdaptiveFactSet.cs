@@ -1,10 +1,10 @@
 namespace MessageX.Teams;
 
+/// <summary>Shows labels and values in two columns.</summary>
 public sealed class TeamsAdaptiveFactSet : TeamsAdaptiveCardElement {
+    /// <inheritdoc />
     public override string Type => "FactSet";
 
-    public string? Height { get; set; }
-    public string? Spacing { get; set; }
-    public bool? Separator { get; set; }
+    /// <summary>Facts, from top to bottom.</summary>
     public List<TeamsAdaptiveFact> Facts { get; } = new();
 }

@@ -1,99 +1,66 @@
 using System.Management.Automation;
-using MessageX.Teams;
 
 namespace MessageX.PowerShell;
 
+/// <summary>Groups elements and can give them a background.</summary>
+/// <example><summary>Create a warning area</summary><code>New-TeamsAdaptiveContainer -Style Warning -Bleed { New-TeamsAdaptiveTextBlock 'Disk is almost full' }</code></example>
 [Cmdlet(VerbsCommon.New, "TeamsAdaptiveContainer")]
 [OutputType(typeof(TeamsAdaptiveContainer))]
-public sealed class CmdletNewTeamsAdaptiveContainer : PSCmdlet {
-    [Parameter(Mandatory = false, Position = 0)]
+public sealed class CmdletNewTeamsAdaptiveContainer : TeamsAdaptiveElementCmdletBase {
+    /// <summary>Commands that create the content.</summary>
+    [Parameter(Position = 0)]
     public ScriptBlock? Items { get; set; }
 
-    [Parameter(Mandatory = false)]
-    [ValidateSet("None", "Small", "Default", "Medium", "Large", "ExtraLarge", "Padding")]
-    public string? Spacing { get; set; }
+    /// <summary>Background style.</summary>
+    [Parameter]
+    public TeamsContainerStyle? Style { get; set; }
 
-    [Parameter(Mandatory = false)]
-    public SwitchParameter Separator { get; set; }
-
-    [Parameter(Mandatory = false)]
-    [ValidateSet("Left", "Center", "Right")]
-    public string? HorizontalAlignment { get; set; }
-
-    [Parameter(Mandatory = false)]
-    [ValidateSet("Stretch", "Automatic")]
-    public string? Height { get; set; }
-
-    [Parameter(Mandatory = false)]
-    [ValidateSet("Accent", "Default", "Emphasis", "Good", "Warning", "Attention")]
-    public string? Style { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public int MinimumHeight { get; set; }
-
-    [Parameter(Mandatory = false)]
+    /// <summary>Extends the background to the edge of the parent.</summary>
+    [Parameter]
     public SwitchParameter Bleed { get; set; }
 
-    [Parameter(Mandatory = false)]
-    [ValidateSet("top", "center", "bottom")]
-    public string? VerticalContentAlignment { get; set; }
+    /// <summary>Minimum height in pixels.</summary>
+    [Parameter]
+    [ValidateRange(1, 10000)]
+    public int? MinimumHeight { get; set; }
 
-    [Parameter(Mandatory = false)]
-    public string? Id { get; set; }
+    /// <summary>Vertical alignment of the content.</summary>
+    [Parameter]
+    public TeamsVerticalAlignment? VerticalContentAlignment { get; set; }
 
-    [Parameter(Mandatory = false)]
-    public SwitchParameter Hidden { get; set; }
+    /// <summary>HTTPS address of a background image.</summary>
+    [Parameter]
+    public Uri? BackgroundUrl { get; set; }
 
-    [Parameter(Mandatory = false)]
-    public string? BackgroundUrl { get; set; }
+    /// <summary>How the background image fills the area.</summary>
+    [Parameter]
+    public TeamsImageFillMode? BackgroundFillMode { get; set; }
 
-    [Parameter(Mandatory = false)]
-    [ValidateSet("Cover", "RepeatHorizontally", "RepeatVertically", "Repeat")]
-    public string? BackgroundFillMode { get; set; }
+    /// <summary>Horizontal alignment of the background image.</summary>
+    [Parameter]
+    public TeamsHorizontalAlignment? BackgroundHorizontalAlignment { get; set; }
 
-    [Parameter(Mandatory = false)]
-    [ValidateSet("left", "center", "right")]
-    public string? BackgroundHorizontalAlignment { get; set; }
+    /// <summary>Vertical alignment of the background image.</summary>
+    [Parameter]
+    public TeamsVerticalAlignment? BackgroundVerticalAlignment { get; set; }
 
-    [Parameter(Mandatory = false)]
-    [ValidateSet("top", "center", "bottom")]
-    public string? BackgroundVerticalAlignment { get; set; }
+    /// <summary>Action that runs when the area is selected.</summary>
+    [Parameter]
+    public TeamsAdaptiveAction? SelectAction { get; set; }
 
-    [Parameter(Mandatory = false)]
-    public string? SelectActionId { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? SelectActionUrl { get; set; }
-
-    [Parameter(Mandatory = false)]
-    public string? SelectActionTitle { get; set; }
-
+    /// <inheritdoc />
     protected override void ProcessRecord() {
         var container = new TeamsAdaptiveContainer {
-            Id = Id,
-            Spacing = Spacing,
-            Separator = Separator.IsPresent ? true : null,
-            HorizontalAlignment = HorizontalAlignment,
-            Height = Height,
-            Style = Style,
-            MinimumHeight = MinimumHeight > 0 ? $"{MinimumHeight}px" : null,
-            Bleed = Bleed.IsPresent ? true : null,
-            VerticalContentAlignment = VerticalContentAlignment,
-            IsVisible = Hidden.IsPresent ? false : null,
-            BackgroundImage = TeamsAdaptiveBackgroundImageSupport.Create(
-                BackgroundUrl,
-                BackgroundFillMode,
-                BackgroundHorizontalAlignment,
-                BackgroundVerticalAlignment),
-            SelectAction = TeamsAdaptiveActionSupport.CreateSelectAction(
-                SelectActionId,
-                SelectActionUrl,
-                SelectActionTitle)
+            Style = Style, Bleed = Bleed, MinimumHeight = MinimumHeight,
+            VerticalContentAlignment = VerticalContentAlignment, SelectAction = SelectAction,
+            BackgroundImage = BackgroundUrl is null ? null : new TeamsAdaptiveBackgroundImage {
+                Url = BackgroundUrl,
+                FillMode = BackgroundFillMode,
+                HorizontalAlignment = BackgroundHorizontalAlignment,
+                VerticalAlignment = BackgroundVerticalAlignment
+            }
         };
-
-        foreach (var item in TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveCardElement>(Items)) container.Items.Add(item);
-
-        WriteObject(container);
+        container.Items.AddRange(TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveCardElement>(Items));
+        WriteElement(container);
     }
-
 }

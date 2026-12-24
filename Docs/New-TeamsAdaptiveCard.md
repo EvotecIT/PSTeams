@@ -11,7 +11,7 @@ Composes a Teams Workflow Adaptive Card from nested PowerShell commands.
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-TeamsAdaptiveCard [[-Body] <scriptblock>] [-Actions <scriptblock>] [-Mentions <TeamsAdaptiveMention[]>] [-Version <string>] [-FallbackText <string>] [-MinimumHeight <int>] [-Speak <string>] [-Language <string>] [-VerticalContentAlignment <string>] [-BackgroundUrl <string>] [-BackgroundFillMode <string>] [-BackgroundHorizontalAlignment <string>] [-BackgroundVerticalAlignment <string>] [-SelectActionId <string>] [-SelectActionUrl <string>] [-SelectActionTitle <string>] [-FullWidth] [-AllowImageExpand] [<CommonParameters>]
+New-TeamsAdaptiveCard [[-Body] <scriptblock>] [-Actions <scriptblock>] [-Mentions <TeamsAdaptiveMention[]>] [-FallbackText <string>] [-FullWidth] [-AllowImageExpand] [-MinimumHeight <Int32>] [-VerticalContentAlignment <TeamsVerticalAlignment>] [-BackgroundUrl <uri>] [-BackgroundFillMode <TeamsImageFillMode>] [-BackgroundHorizontalAlignment <TeamsHorizontalAlignment>] [-BackgroundVerticalAlignment <TeamsVerticalAlignment>] [-SelectAction <TeamsAdaptiveAction>] [-Speak <string>] [-Language <string>] [-Version <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -28,7 +28,7 @@ New-TeamsAdaptiveCard -Body { New-TeamsAdaptiveTextBlock -Text 'Build failed' } 
 ## PARAMETERS
 
 ### -Actions
-Specifies a value for actions.
+Commands that create the buttons at the bottom.
 
 ```yaml
 Type: ScriptBlock
@@ -44,7 +44,7 @@ Accept wildcard characters: False
 ```
 
 ### -AllowImageExpand
-Specifies the allow image expand switch.
+Lets people open images in full size.
 
 ```yaml
 Type: SwitchParameter
@@ -60,10 +60,10 @@ Accept wildcard characters: False
 ```
 
 ### -BackgroundFillMode
-Specifies a value for background fill mode.
+How the background image fills the area.
 
 ```yaml
-Type: String
+Type: TeamsImageFillMode
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values: Cover, RepeatHorizontally, RepeatVertically, Repeat
@@ -76,13 +76,13 @@ Accept wildcard characters: False
 ```
 
 ### -BackgroundHorizontalAlignment
-Specifies a value for background horizontal alignment.
+Horizontal alignment of the background image.
 
 ```yaml
-Type: String
+Type: TeamsHorizontalAlignment
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values: left, center, right
+Possible values: Left, Center, Right
 
 Required: False
 Position: named
@@ -92,10 +92,10 @@ Accept wildcard characters: False
 ```
 
 ### -BackgroundUrl
-Specifies a value for background url.
+HTTPS address of a background image.
 
 ```yaml
-Type: String
+Type: Uri
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
@@ -108,13 +108,13 @@ Accept wildcard characters: False
 ```
 
 ### -BackgroundVerticalAlignment
-Specifies a value for background vertical alignment.
+Vertical alignment of the background image.
 
 ```yaml
-Type: String
+Type: TeamsVerticalAlignment
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values: top, center, bottom
+Possible values: Top, Center, Bottom
 
 Required: False
 Position: named
@@ -124,7 +124,7 @@ Accept wildcard characters: False
 ```
 
 ### -Body
-Specifies a value for body.
+Commands that create the content.
 
 ```yaml
 Type: ScriptBlock
@@ -140,7 +140,7 @@ Accept wildcard characters: False
 ```
 
 ### -FallbackText
-Specifies a value for fallback text.
+Text for clients that cannot show the card.
 
 ```yaml
 Type: String
@@ -156,7 +156,7 @@ Accept wildcard characters: False
 ```
 
 ### -FullWidth
-Specifies the full width switch.
+Uses the full width of the conversation.
 
 ```yaml
 Type: SwitchParameter
@@ -172,7 +172,7 @@ Accept wildcard characters: False
 ```
 
 ### -Language
-Specifies a value for language.
+Two-letter language used for dates and times.
 
 ```yaml
 Type: String
@@ -188,7 +188,7 @@ Accept wildcard characters: False
 ```
 
 ### -Mentions
-Specifies one or more values for mentions.
+People mentioned in the text.
 
 ```yaml
 Type: TeamsAdaptiveMention[]
@@ -204,7 +204,7 @@ Accept wildcard characters: False
 ```
 
 ### -MinimumHeight
-Specifies a value for minimum height.
+Minimum height in pixels.
 
 ```yaml
 Type: Int32
@@ -219,43 +219,11 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -SelectActionId
-Specifies a value for select action id.
+### -SelectAction
+Action that runs when the area is selected.
 
 ```yaml
-Type: String
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values:
-
-Required: False
-Position: named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -SelectActionTitle
-Specifies a value for select action title.
-
-```yaml
-Type: String
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values:
-
-Required: False
-Position: named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -SelectActionUrl
-Specifies a value for select action url.
-
-```yaml
-Type: String
+Type: TeamsAdaptiveAction
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
@@ -268,7 +236,7 @@ Accept wildcard characters: False
 ```
 
 ### -Speak
-Specifies a value for speak.
+Text for screen readers and speech.
 
 ```yaml
 Type: String
@@ -284,7 +252,7 @@ Accept wildcard characters: False
 ```
 
 ### -Version
-Specifies a value for version.
+Adaptive Cards schema version. By default, the lowest version that supports the content is used.
 
 ```yaml
 Type: String
@@ -300,13 +268,13 @@ Accept wildcard characters: False
 ```
 
 ### -VerticalContentAlignment
-Specifies a value for vertical content alignment.
+Vertical alignment of the content.
 
 ```yaml
-Type: String
+Type: TeamsVerticalAlignment
 Parameter Sets: __AllParameterSets
 Aliases: None
-Possible values: top, center, bottom
+Possible values: Top, Center, Bottom
 
 Required: False
 Position: named

@@ -4,7 +4,7 @@ using System.Net.Http;
 namespace MessageX.Discord;
 
 /// <summary>Manages Discord interaction responses while the short-lived interaction token remains valid.</summary>
-public sealed class DiscordInteractionResponseClient : IDisposable {
+internal sealed class DiscordInteractionResponseClient : IDisposable {
     private readonly HttpClient _httpClient;
     private readonly bool _disposeHttpClient;
 

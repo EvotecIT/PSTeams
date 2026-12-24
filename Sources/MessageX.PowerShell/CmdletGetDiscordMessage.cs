@@ -22,8 +22,8 @@ public sealed class CmdletGetDiscordMessage : DiscordMessageLifecycleCmdletBase 
     /// <inheritdoc />
     protected override async Task ProcessRecordAsync() {
         var message = UsesBot
-            ? await BotClient.GetAsync(Reference, CancelToken).ConfigureAwait(false)
-            : await WebhookClient.GetAsync(Reference, CancelToken).ConfigureAwait(false);
+            ? await Client.GetAsync(Reference, CancelToken).ConfigureAwait(false)
+            : await Client.GetAsync(Reference, WebhookTarget!, CancelToken).ConfigureAwait(false);
         WriteObject(message);
     }
 }

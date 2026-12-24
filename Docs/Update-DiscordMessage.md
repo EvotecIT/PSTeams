@@ -39,7 +39,7 @@ $target = New-DiscordWebhookTarget -Uri $webhookUri; $original = New-DiscordMess
 ## PARAMETERS
 
 ### -Connection
-Authenticated Discord bot connection.
+Discord bot connection that owns the message.
 
 ```yaml
 Type: DiscordConnection
@@ -151,7 +151,7 @@ Accept wildcard characters: False
 ```
 
 ### -WebhookTarget
-Credential-bearing Discord webhook target kept only in memory.
+Incoming webhook that owns the message.
 
 ```yaml
 Type: DiscordMessageTarget

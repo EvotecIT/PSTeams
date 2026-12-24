@@ -2,62 +2,45 @@ using System.Management.Automation;
 
 namespace MessageX.PowerShell;
 
-/// <summary>Owns the selected Discord bot or webhook lifecycle client.</summary>
+/// <summary>Options for commands that work with messages sent by a Discord bot or webhook.</summary>
 public abstract class DiscordMessageLifecycleCmdletBase : MessageHttpCmdletBase {
-    private DiscordBotLifecycleClient? _botClient;
-    private DiscordWebhookLifecycleClient? _webhookClient;
+    private DiscordClient? _client;
 
-    /// <summary>Authenticated Discord bot connection.</summary>
+    /// <summary>Discord bot connection that owns the message.</summary>
     [Parameter(Mandatory = true, ParameterSetName = "Bot")]
     public DiscordConnection? Connection { get; set; }
 
-    /// <summary>Credential-bearing Discord webhook target kept only in memory.</summary>
+    /// <summary>Incoming webhook that owns the message.</summary>
     [Parameter(Mandatory = true, ParameterSetName = "Webhook")]
     public DiscordMessageTarget? WebhookTarget { get; set; }
 
-    /// <summary>Whether the bot parameter set is active.</summary>
+    /// <summary>Whether the message belongs to the bot.</summary>
     protected bool UsesBot => ParameterSetName == "Bot";
 
-    /// <summary>Selected bot lifecycle client.</summary>
-    protected DiscordBotLifecycleClient BotClient => _botClient ??
-        throw new InvalidOperationException("The Discord bot lifecycle client is unavailable.");
-
-    /// <summary>Selected webhook lifecycle client.</summary>
-    protected DiscordWebhookLifecycleClient WebhookClient => _webhookClient ??
-        throw new InvalidOperationException("The Discord webhook lifecycle client is unavailable.");
+    /// <summary>Client for the current command.</summary>
+    protected DiscordClient Client => _client ??
+        throw new InvalidOperationException("The client is not available outside the cmdlet processing lifecycle.");
 
     /// <inheritdoc />
     protected override Task BeginProcessingAsync() {
-        var options = CreateTransportOptions();
-        var useSharedTransport = UsesDefaultTransport(options);
-        if (UsesBot) {
-            _botClient = useSharedTransport
-                ? new DiscordBotLifecycleClient(Connection!)
-                : new DiscordBotLifecycleClient(Connection!, options);
-        } else {
-            _webhookClient = useSharedTransport
-                ? new DiscordWebhookLifecycleClient(WebhookTarget!)
-                : new DiscordWebhookLifecycleClient(WebhookTarget!, options);
-        }
+        _client = CreateDiscordClient(Connection);
         return Task.CompletedTask;
     }
 
     /// <inheritdoc />
     protected override Task EndProcessingAsync() {
-        DisposeClients();
+        DisposeClient();
         return Task.CompletedTask;
     }
 
     /// <inheritdoc />
     public override void Dispose() {
-        DisposeClients();
+        DisposeClient();
         base.Dispose();
     }
 
-    private void DisposeClients() {
-        _botClient?.Dispose();
-        _webhookClient?.Dispose();
-        _botClient = null;
-        _webhookClient = null;
+    private void DisposeClient() {
+        _client?.Dispose();
+        _client = null;
     }
 }

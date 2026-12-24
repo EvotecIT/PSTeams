@@ -21,7 +21,7 @@ Creates a Discord bot channel target.
 
 ### EXAMPLE 1
 ```powershell
-New-DiscordChannelTarget -ChannelId 'Value'
+New-DiscordChannelTarget '123456789012345678' -DisplayName 'Releases'
 ```
 
 

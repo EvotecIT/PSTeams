@@ -43,7 +43,7 @@ Describe 'Send one card to any provider' {
 
     It 'supports WhatIf with the short form' {
         Register-MessageDestination Ops $TeamsUri -Provider Teams
-        Send-Message -To Ops -Title 'Hello' -Severity Success -Link 'https://example.test' -WhatIf -PassThru | Should -BeNullOrEmpty
+        Send-Message -To Ops -Title 'Hello' -Severity Success -Links 'https://example.test' -WhatIf -PassThru | Should -BeNullOrEmpty
     }
 
     It 'reports a failed delivery as an error and a result' {
@@ -53,5 +53,17 @@ Describe 'Send one card to any provider' {
         $result.IsSuccess | Should -BeFalse
         $failure[0].FullyQualifiedErrorId | Should -Match 'MessageDeliveryFailed'
         "$failure" | Should -Not -Match 'secret'
+    }
+
+    It 'explains follow-ups that a destination cannot do' -ForEach @(
+        @{ Command = { $args[0] | Update-Message 'Back' -PassThru -ErrorAction SilentlyContinue } }
+        @{ Command = { $args[0] | Send-MessageReply -Text 'Restarting' -PassThru -ErrorAction SilentlyContinue } }
+        @{ Command = { $args[0] | Remove-Message -PassThru -Confirm:$false -ErrorAction SilentlyContinue } }
+    ) {
+        Register-MessageDestination Ops 'https://127.0.0.1:9/secret' -Provider Teams
+        $sent = Send-Message -To Ops -Title 'Down' -PassThru -ErrorAction SilentlyContinue
+        $result = & $Command $sent
+        $result.ErrorKind | Should -Be 'Unsupported'
+        "$($result.Destination)" | Should -Be 'Ops'
     }
 }

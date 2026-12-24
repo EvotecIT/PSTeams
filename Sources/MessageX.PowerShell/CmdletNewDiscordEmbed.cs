@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Creates a rich Discord embed.</summary>
+/// <example>
+/// <summary>Create an embed with a field</summary>
+/// <code>New-DiscordEmbed 'Release 1.4' 'The deployment finished.' -Color 0x2EB886 -Fields (New-DiscordField 'Environment' 'Production' -Inline)</code>
+/// </example>
 [Cmdlet(VerbsCommon.New, "DiscordEmbed")]
 [OutputType(typeof(DiscordEmbed))]
 public sealed class CmdletNewDiscordEmbed : PSCmdlet {

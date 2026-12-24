@@ -21,12 +21,13 @@ Send-Message -To <Object[]> -Card <MessageCard> [-PassThru] [-WhatIf] [-Confirm]
 
 ## DESCRIPTION
 A failed destination writes an error and does not stop delivery to the others.
+Keep the PassThru results to reply to, update, or remove the message later.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 ```powershell
-Send-Message -To Ops, DevSlack -Title 'Build 42 failed' -Severity Error -Facts @{ Branch = 'main' } -Link 'https://example.com/build/42'
+Send-Message -To Ops, DevSlack -Title 'Build 42 failed' -Severity Error -Facts @{ Branch = 'main' } -Links 'https://example.com/build/42'
 ```
 
 
@@ -135,7 +136,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-Returns one result for each destination.
+Returns one result per destination.
 
 ```yaml
 Type: SwitchParameter
@@ -215,7 +216,7 @@ Accept wildcard characters: False
 ```
 
 ### -To
-Registered destination names, or objects from Get-MessageDestination.
+Registered destination names, or destinations returned by Get-MessageDestination.
 
 ```yaml
 Type: Object[]

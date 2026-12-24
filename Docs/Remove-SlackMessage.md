@@ -28,7 +28,7 @@ $connection = New-SlackConnection -BotToken (Read-Host -AsSecureString); $target
 ## PARAMETERS
 
 ### -Connection
-Authenticated Slack Web API connection.
+Slack bot connection.
 
 ```yaml
 Type: SlackConnection

@@ -3,6 +3,10 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Creates typed Slack plain-text or mrkdwn content.</summary>
+/// <example>
+/// <summary>Create formatted text</summary>
+/// <code>New-SlackText '*Environment*'</code>
+/// </example>
 [Cmdlet(VerbsCommon.New, "SlackText", DefaultParameterSetName = "Markdown")]
 [OutputType(typeof(SlackTextObject))]
 public sealed class CmdletNewSlackText : PSCmdlet {

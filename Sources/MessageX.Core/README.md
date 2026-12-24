@@ -9,7 +9,8 @@ Use it for:
 - shared delivery-result state;
 - classified provider and transport errors;
 - focused typed sender contracts;
+- an HTTP client that waits and tries again when a provider limits the rate;
 - `MessageCard`, a simple card that every provider can render;
-- `IMessageDestination` and `MessageBroadcaster`, for sending one card to several providers.
+- `IMessageDestination` and `MessageBroadcaster`, for sending one card to several providers and replying to, updating, or deleting it later.
 
 Provider-native message bodies, targets, authentication, and protocol behavior stay in provider packages such as `MessageX.Teams`.

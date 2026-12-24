@@ -21,7 +21,7 @@ Creates a Slack channel, direct-message, multiparty-message, or user target.
 
 ### EXAMPLE 1
 ```powershell
-New-SlackConversationTarget -ConversationId 'Value'
+New-SlackConversationTarget 'C0123456789' -DisplayName 'Releases'
 ```
 
 

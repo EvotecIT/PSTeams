@@ -26,7 +26,7 @@ public sealed class CmdletConvertToMessageJson : PSCmdlet {
 
     /// <inheritdoc />
     protected override void ProcessRecord() => WriteObject(Provider switch {
-        MessageProviderName.Teams => WebhookMessageRenderer.Render(Card.ToTeamsMessage()),
+        MessageProviderName.Teams => TeamsJsonSerializer.Serialize(Card.ToTeamsMessage()),
         MessageProviderName.Slack => SlackJsonSerializer.Serialize(
             Card.ToSlackMessage(), SlackMessageTarget.ForIncomingWebhook(SlackPreview)),
         _ => DiscordJsonSerializer.Serialize(

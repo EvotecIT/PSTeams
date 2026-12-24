@@ -26,13 +26,7 @@ Creates an in-memory Discord attachment from a file or byte array.
 
 ### EXAMPLE 1
 ```powershell
-New-DiscordAttachment -Path 'C:\Path'
-```
-
-
-### EXAMPLE 2
-```powershell
-New-DiscordAttachment -Bytes @('Value') -FileName 'Name'
+New-DiscordMessage 'Build log' -Attachments (New-DiscordAttachment './build.log' -Description 'Build output')
 ```
 
 

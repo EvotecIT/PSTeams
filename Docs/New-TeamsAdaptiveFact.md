@@ -6,7 +6,7 @@ schema: 2.0.0
 ---
 # New-TeamsAdaptiveFact
 ## SYNOPSIS
-New-TeamsAdaptiveFact [-Title] <string> [-Value] <string> [<CommonParameters>]
+Creates a label and value for a fact set.
 
 ## SYNTAX
 ### __AllParameterSets
@@ -21,14 +21,14 @@ New-TeamsAdaptiveFact [-Title] <string> [-Value] <string> [<CommonParameters>]
 
 ### EXAMPLE 1
 ```powershell
-New-TeamsAdaptiveFact -Title 'Value' -Value 'Value'
+New-TeamsAdaptiveFact 'Branch' 'main'
 ```
 
 
 ## PARAMETERS
 
 ### -Title
-Specifies a value for title.
+Label.
 
 ```yaml
 Type: String
@@ -44,7 +44,7 @@ Accept wildcard characters: False
 ```
 
 ### -Value
-Specifies a value for value.
+Value.
 
 ```yaml
 Type: String

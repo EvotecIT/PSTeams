@@ -12,7 +12,9 @@ public static class MessageHttpClientFactory {
         options ??= new MessageHttpTransportOptions();
         Validate(options);
 
-        var client = new HttpClient(CreateHandler(options), disposeHandler: true) {
+        var client = new HttpClient(
+            new MessageRetryHandler(CreateHandler(options), options.MaximumRetries, options.Timeout),
+            disposeHandler: true) {
             Timeout = options.Timeout
         };
         var userAgent = options.UserAgent?.Trim();
@@ -60,6 +62,10 @@ public static class MessageHttpClientFactory {
     private static void Validate(MessageHttpTransportOptions options) {
         if (options.Timeout <= TimeSpan.Zero && options.Timeout != Timeout.InfiniteTimeSpan) {
             throw new ArgumentOutOfRangeException(nameof(options), "Timeout must be positive or infinite.");
+        }
+
+        if (options.MaximumRetries is < 0 or > 10) {
+            throw new ArgumentOutOfRangeException(nameof(options), "MaximumRetries must be between 0 and 10.");
         }
 
         if (options.ProxyUri is not null &&

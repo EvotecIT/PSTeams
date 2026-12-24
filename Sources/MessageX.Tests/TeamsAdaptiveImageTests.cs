@@ -2,7 +2,7 @@ using MessageX.Teams;
 
 namespace MessageX.Tests;
 
-public sealed class TeamsImageDataUtilityTests {
+public sealed class TeamsAdaptiveImageTests {
     [Theory]
     [InlineData("89504E470D0A1A0A", "image/png")]
     [InlineData("FFD8FFE0", "image/jpeg")]
@@ -11,7 +11,7 @@ public sealed class TeamsImageDataUtilityTests {
         var bytes = Convert.FromHexString(hexadecimal);
         try {
             File.WriteAllBytes(path, bytes);
-            Assert.Equal($"data:{mediaType};base64,{Convert.ToBase64String(bytes)}", TeamsImageDataUtility.FromFile(path));
+            Assert.Equal($"data:{mediaType};base64,{Convert.ToBase64String(bytes)}", TeamsAdaptiveImage.FromFile(path).InlineData);
         } finally {
             File.Delete(path);
         }
@@ -24,7 +24,7 @@ public sealed class TeamsImageDataUtilityTests {
         var path = Path.GetTempFileName();
         try {
             File.WriteAllText(path, content);
-            Assert.Throws<ArgumentException>(() => TeamsImageDataUtility.FromFile(path));
+            Assert.Throws<ArgumentException>(() => TeamsAdaptiveImage.FromFile(path));
         } finally {
             File.Delete(path);
         }

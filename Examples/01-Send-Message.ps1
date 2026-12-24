@@ -23,4 +23,4 @@ Send-Message -To $destinations -Title 'Hello from MessageX' -PassThru
 Send-Message -To $destinations -Title 'Build 42 failed' -Severity Error -Text 'Two tests failed on Windows.' -Facts ([ordered] @{
         Branch = 'main'
         Stage  = 'Test'
-    }) -Link 'https://example.com/build/42' -PassThru
+    }) -Links 'https://example.com/build/42' -PassThru

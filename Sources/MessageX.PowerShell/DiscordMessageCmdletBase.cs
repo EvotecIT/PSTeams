@@ -12,14 +12,7 @@ public abstract class DiscordMessageCmdletBase : MessageHttpCmdletBase {
 
     /// <summary>Creates one transport client after parameter binding is complete.</summary>
     protected override Task BeginProcessingAsync() {
-        var options = CreateTransportOptions();
-        var useSharedTransport = UsesDefaultTransport(options);
-        _client = (Connection, useSharedTransport) switch {
-            (null, true) => new DiscordClient(),
-            (null, false) => new DiscordClient(options),
-            (not null, true) => new DiscordClient(Connection),
-            _ => new DiscordClient(Connection!, options)
-        };
+        _client = CreateDiscordClient(Connection);
         return Task.CompletedTask;
     }
 

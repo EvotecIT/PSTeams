@@ -23,7 +23,7 @@ public class MessageCardTests {
         card.Facts.Add(new MessageCardFact("Branch", "main"));
         card.Links.Add(new MessageCardLink("Open build", new Uri("https://example.test/42")));
 
-        using var teams = JsonDocument.Parse(WebhookMessageRenderer.Render(card.ToTeamsMessage()));
+        using var teams = JsonDocument.Parse(TeamsJsonSerializer.Serialize(card.ToTeamsMessage()));
         using var slack = JsonDocument.Parse(SlackJsonSerializer.Serialize(card.ToSlackMessage(), SlackTarget));
         using var discord = JsonDocument.Parse(DiscordJsonSerializer.Serialize(card.ToDiscordMessage(), DiscordTarget));
 
@@ -85,7 +85,7 @@ public class MessageCardTests {
         }
 
         // The serializers run the provider validators, which enforce the documented payload limits.
-        Assert.NotEmpty(WebhookMessageRenderer.Render(card.ToTeamsMessage()));
+        Assert.NotEmpty(TeamsJsonSerializer.Serialize(card.ToTeamsMessage()));
         Assert.NotEmpty(SlackJsonSerializer.Serialize(card.ToSlackMessage(), SlackTarget));
         Assert.NotEmpty(DiscordJsonSerializer.Serialize(card.ToDiscordMessage(), DiscordTarget));
         Assert.EndsWith("\u2026", card.Prepare().Text);
@@ -119,7 +119,7 @@ public class MessageCardTests {
         var results = await MessageBroadcaster.SendAsync(
             new MessageCard { Title = "Hello" }, new[] { broken, rejected, good }, TestContext.Current.CancellationToken);
 
-        Assert.Equal(new[] { "broken", "rejected", "good" }, results.Select(result => result.Destination));
+        Assert.Equal(new[] { "broken", "rejected", "good" }, results.Select(result => result.Destination.Name));
         Assert.Equal(new[] { false, false, true }, results.Select(result => result.IsSuccess));
         Assert.DoesNotContain("secret", results[0].ErrorMessage);
         Assert.Equal(MessageErrorKind.RateLimited, results[1].ErrorKind);
@@ -180,17 +180,46 @@ public class MessageCardTests {
         Assert.Throws<ArgumentException>(() => new DiscordDestination(DiscordMessageTarget.ForChannel("123456789012345678")));
     }
 
+    [Fact]
+    public async Task FollowUpsReportDestinationsThatCannotDoThem() {
+        var token = TestContext.Current.CancellationToken;
+        var teams = new FakeDestination("teams", () => new TeamsDeliveryResult { IsSuccess = true });
+        var failed = new FakeDestination("failed", () => new TeamsDeliveryResult(), MessageCapabilities.Update);
+        var works = new FakeDestination("works", () => new TeamsDeliveryResult {
+            IsSuccess = true, Reference = new MessageReference("test", "1")
+        }, MessageCapabilities.Update);
+        var sent = await MessageBroadcaster.SendAsync(new MessageCard { Title = "Down" }, new[] { teams, failed, works }, token);
+
+        var updated = await MessageBroadcaster.UpdateAsync(new MessageCard { Title = "Back" }, sent, token);
+
+        Assert.Equal(
+            new[] { MessageErrorKind.Unsupported, MessageErrorKind.NotFound, MessageErrorKind.Unknown },
+            updated.Select(result => result.ErrorKind));
+        Assert.True(updated[2].IsSuccess);
+        Assert.Equal(new[] { 1, 1, 2 }, new[] { teams.Calls, failed.Calls, works.Calls });
+    }
+
     private sealed class FakeDestination : IMessageDestination {
         private readonly Func<MessageDeliveryResult> _send;
 
-        public FakeDestination(string name, Func<MessageDeliveryResult> send) {
+        public FakeDestination(string name, Func<MessageDeliveryResult> send,
+            MessageCapabilities capabilities = MessageCapabilities.Send) {
             Name = name;
+            Capabilities = capabilities;
             _send = send;
         }
 
         public string Name { get; }
         public string Provider => MessageProviders.Teams;
+        public MessageCapabilities Capabilities { get; }
         public int Calls { get; private set; }
+
+        public Task<MessageDeliveryResult> ReplyAsync(
+            MessageCard card, MessageReference reference, CancellationToken cancellationToken = default) => SendAsync(card, cancellationToken);
+        public Task<MessageDeliveryResult> UpdateAsync(
+            MessageCard card, MessageReference reference, CancellationToken cancellationToken = default) => SendAsync(card, cancellationToken);
+        public Task<MessageDeliveryResult> DeleteAsync(
+            MessageReference reference, CancellationToken cancellationToken = default) => SendAsync(null!, cancellationToken);
 
         public async Task<MessageDeliveryResult> SendAsync(MessageCard card, CancellationToken cancellationToken = default) {
             Calls++;

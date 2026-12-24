@@ -27,7 +27,7 @@ public sealed class CmdletUpdateSlackMessage : SlackLifecycleCmdletBase {
         if (!ShouldProcess(Reference.ConversationId, "Update Slack message")) {
             return;
         }
-        var result = await LifecycleClient.UpdateAsync(Message, Reference, CancelToken).ConfigureAwait(false);
+        var result = await Client.UpdateAsync(Message, Reference, CancelToken).ConfigureAwait(false);
         WriteResult(result, "Update-SlackMessage");
     }
 

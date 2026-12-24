@@ -6,12 +6,12 @@ schema: 2.0.0
 ---
 # New-TeamsAdaptiveMention
 ## SYNOPSIS
-New-TeamsAdaptiveMention [-Text] <string> [-UserPrincipalName] <string> [[-Name] <string>] [<CommonParameters>]
+Mentions a person in the card text.
 
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-TeamsAdaptiveMention [-Text] <string> [-UserPrincipalName] <string> [[-Name] <string>] [<CommonParameters>]
+New-TeamsAdaptiveMention [-Text] <string> [-UserId] <string> [[-Name] <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -21,14 +21,14 @@ New-TeamsAdaptiveMention [-Text] <string> [-UserPrincipalName] <string> [[-Name]
 
 ### EXAMPLE 1
 ```powershell
-New-TeamsAdaptiveMention -Text 'Value' -UserPrincipalName 'Name'
+New-TeamsAdaptiveCard -Body { New-TeamsAdaptiveTextBlock 'Please check, <at>Anna</at>' } -Mentions (New-TeamsAdaptiveMention 'Anna' 'anna@example.com')
 ```
 
 
 ## PARAMETERS
 
 ### -Name
-Specifies a value for name.
+Display name. The text is used when it is not set.
 
 ```yaml
 Type: String
@@ -44,7 +44,7 @@ Accept wildcard characters: False
 ```
 
 ### -Text
-Specifies a value for text.
+Name used between the at tags in the card text.
 
 ```yaml
 Type: String
@@ -59,8 +59,8 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -UserPrincipalName
-Specifies a value for user principal name.
+### -UserId
+User principal name or Microsoft Entra object identifier.
 
 ```yaml
 Type: String

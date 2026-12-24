@@ -21,7 +21,7 @@ Creates Discord embed footer metadata.
 
 ### EXAMPLE 1
 ```powershell
-New-DiscordFooter -Text 'Value'
+New-DiscordEmbed 'Release 1.4' -Footer (New-DiscordFooter 'Release pipeline')
 ```
 
 

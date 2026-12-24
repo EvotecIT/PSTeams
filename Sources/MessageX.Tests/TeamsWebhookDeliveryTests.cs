@@ -5,11 +5,11 @@ using MessageX.Teams;
 
 namespace MessageX.Tests;
 
-public sealed class WebhookTeamsMessageSenderTests {
+public sealed class TeamsWebhookDeliveryTests {
     [Fact]
     public async Task SendAsyncRejectsManuallyConstructedHttpTarget() {
         using var handler = new RecordingHandler();
-        using var sender = new WebhookTeamsMessageSender(new HttpClient(handler), disposeHttpClient: true);
+        using var sender = new TeamsClient(new HttpClient(handler));
         var target = new TeamsMessageTarget {
             DeliveryMethod = TeamsDeliveryMethod.WorkflowWebhook,
             TargetUri = new Uri("http://example.test/workflows/secret-token")
@@ -26,7 +26,7 @@ public sealed class WebhookTeamsMessageSenderTests {
 
     [Fact]
     public void DefaultClientDisablesAutomaticRedirects() {
-        using var handler = WebhookTeamsMessageSender.CreateDefaultHandler();
+        using var handler = MessageHttpClientFactory.CreateHandler();
 
         Assert.False(handler.AllowAutoRedirect);
     }
@@ -34,11 +34,11 @@ public sealed class WebhookTeamsMessageSenderTests {
     [Fact]
     public async Task WorkflowTargetSelectsAdaptiveAttachmentOverFakeHttp() {
         using var handler = new RecordingHandler();
-        using var sender = new WebhookTeamsMessageSender(new HttpClient(handler), disposeHttpClient: true);
+        using var sender = new TeamsClient(new HttpClient(handler));
         var target = TeamsMessageTarget.ForWorkflowWebhook(new Uri("https://example.test/workflow/secret"));
         var card = new TeamsAdaptiveCard { FallbackText = "Build failed. Incident inc-42." };
         card.Body.Add(new TeamsAdaptiveTextBlock { Text = "Build failed" });
-        card.Actions.Add(new TeamsAdaptiveOpenUrlAction { Title = "Open report", Url = "https://example.test/report/inc-42" });
+        card.Actions.Add(new TeamsAdaptiveOpenUrlAction { Title = "Open report", Url = new Uri("https://example.test/report/inc-42") });
 
         var result = await sender.SendAsync(new TeamsMessageRequest { Summary = "Build failed", AdaptiveCard = card },
             target, TestContext.Current.CancellationToken);
@@ -59,8 +59,8 @@ public sealed class WebhookTeamsMessageSenderTests {
             UserAgent = "MessageX.Tests/1.0"
         };
 
-        using var handler = WebhookTeamsMessageSender.CreateDefaultHandler(options);
-        using var client = WebhookTeamsMessageSender.CreateDefaultHttpClient(options);
+        using var handler = MessageHttpClientFactory.CreateHandler(options);
+        using var client = MessageHttpClientFactory.CreateClient(options);
 
         Assert.False(handler.AllowAutoRedirect);
         Assert.True(handler.UseProxy);
@@ -75,7 +75,7 @@ public sealed class WebhookTeamsMessageSenderTests {
             ProxyUri = new Uri("ftp://proxy.example.test")
         };
 
-        var action = () => new WebhookTeamsMessageSender(options);
+        var action = () => new TeamsClient(options);
 
         var exception = Assert.Throws<ArgumentException>(action);
         Assert.DoesNotContain("proxy.example.test", exception.Message, StringComparison.Ordinal);
@@ -84,7 +84,7 @@ public sealed class WebhookTeamsMessageSenderTests {
     [Fact]
     public async Task RateLimitResponseReturnsClassifiedSafeDiagnostics() {
         using var handler = new RecordingHandler(HttpStatusCode.TooManyRequests);
-        using var sender = new WebhookTeamsMessageSender(new HttpClient(handler), disposeHttpClient: true);
+        using var sender = new TeamsClient(new HttpClient(handler));
         var target = TeamsMessageTarget.ForWorkflowWebhook(
             new Uri("https://example.test/workflows/secret-token"),
             destination: TeamsWorkflowDestinationKind.GroupChat);
@@ -112,7 +112,7 @@ public sealed class WebhookTeamsMessageSenderTests {
 
         foreach (var unsafeValue in unsafeValues) {
             using var handler = new RecordingHandler(HttpStatusCode.TooManyRequests, unsafeValue);
-            using var sender = new WebhookTeamsMessageSender(new HttpClient(handler), disposeHttpClient: true);
+            using var sender = new TeamsClient(new HttpClient(handler));
             var target = TeamsMessageTarget.ForWorkflowWebhook(
                 new Uri("https://example.test/workflows/secret-token"));
 
@@ -128,7 +128,7 @@ public sealed class WebhookTeamsMessageSenderTests {
     [Fact]
     public async Task NetworkFailureReturnsClassifiedExceptionWithoutTargetSecret() {
         using var handler = new ThrowingHandler();
-        using var sender = new WebhookTeamsMessageSender(new HttpClient(handler), disposeHttpClient: true);
+        using var sender = new TeamsClient(new HttpClient(handler));
         var target = TeamsMessageTarget.ForWorkflowWebhook(
             new Uri("https://example.test/workflows/secret-token"));
 
@@ -144,9 +144,7 @@ public sealed class WebhookTeamsMessageSenderTests {
 
     [Fact]
     public async Task ResponseBodyIoFailureReturnsSanitizedTransientFailure() {
-        using var sender = new WebhookTeamsMessageSender(
-            new HttpClient(new ThrowingResponseStreamHandler()),
-            disposeHttpClient: true);
+        using var sender = new TeamsClient(new HttpClient(new ThrowingResponseStreamHandler()));
         var target = TeamsMessageTarget.ForWorkflowWebhook(
             new Uri("https://example.test/workflows/secret-token"));
 
@@ -162,9 +160,7 @@ public sealed class WebhookTeamsMessageSenderTests {
 
     [Fact]
     public async Task CallerCancellationWinsWhenResponseStreamReportsIoFailure() {
-        using var sender = new WebhookTeamsMessageSender(
-            new HttpClient(new ThrowingResponseStreamHandler(throwAfterCancellation: true)),
-            disposeHttpClient: true);
+        using var sender = new TeamsClient(new HttpClient(new ThrowingResponseStreamHandler(throwAfterCancellation: true)));
         using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
         var target = TeamsMessageTarget.ForWorkflowWebhook(
             new Uri("https://example.test/workflows/secret-token"));
@@ -182,9 +178,7 @@ public sealed class WebhookTeamsMessageSenderTests {
     [InlineData(HttpStatusCode.NotFound)]
     [InlineData(HttpStatusCode.Gone)]
     public async Task MissingWebhookResponsesReturnNotFound(HttpStatusCode statusCode) {
-        using var sender = new WebhookTeamsMessageSender(
-            new HttpClient(new RecordingHandler(statusCode)),
-            disposeHttpClient: true);
+        using var sender = new TeamsClient(new HttpClient(new RecordingHandler(statusCode)));
         var target = TeamsMessageTarget.ForWorkflowWebhook(
             new Uri("https://example.test/workflows/secret-token"));
 
@@ -203,7 +197,7 @@ public sealed class WebhookTeamsMessageSenderTests {
         using var httpClient = new HttpClient(handler) {
             Timeout = TimeSpan.FromMilliseconds(50)
         };
-        using var sender = new WebhookTeamsMessageSender(httpClient);
+        var sender = new TeamsClient(httpClient);
         var target = TeamsMessageTarget.ForWorkflowWebhook(
             new Uri("https://example.test/workflows/secret-token"));
 
@@ -223,7 +217,7 @@ public sealed class WebhookTeamsMessageSenderTests {
         using var httpClient = new HttpClient(new StallingResponseHandler()) {
             Timeout = TimeSpan.FromMilliseconds(50)
         };
-        using var sender = new WebhookTeamsMessageSender(httpClient);
+        var sender = new TeamsClient(httpClient);
         var target = TeamsMessageTarget.ForWorkflowWebhook(
             new Uri("https://example.test/workflows/secret-token"));
 
@@ -243,7 +237,7 @@ public sealed class WebhookTeamsMessageSenderTests {
         using var httpClient = new HttpClient(handler) {
             Timeout = TimeSpan.FromSeconds(10)
         };
-        using var sender = new WebhookTeamsMessageSender(httpClient);
+        var sender = new TeamsClient(httpClient);
         using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
         var target = TeamsMessageTarget.ForWorkflowWebhook(
             new Uri("https://example.test/workflows/secret-token"));
@@ -260,7 +254,7 @@ public sealed class WebhookTeamsMessageSenderTests {
     public async Task SendAsyncReturnsSafeTargetWithoutWebhookSecret() {
         using var handler = new RecordingHandler();
         using var httpClient = new HttpClient(handler);
-        using var sender = new WebhookTeamsMessageSender(httpClient);
+        var sender = new TeamsClient(httpClient);
         var target = TeamsMessageTarget.ForWorkflowWebhook(
             new Uri("https://example.test/workflows/secret-token"),
             "Release alerts");
@@ -270,7 +264,7 @@ public sealed class WebhookTeamsMessageSenderTests {
             target,
             TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsSuccessStatusCode);
+        Assert.True(result.IsSuccess);
         Assert.Equal("Release alerts", result.Target);
         Assert.DoesNotContain("secret-token", result.Target, StringComparison.Ordinal);
         Assert.Equal("https://example.test/workflows/secret-token", handler.RequestUri?.AbsoluteUri);
@@ -279,7 +273,7 @@ public sealed class WebhookTeamsMessageSenderTests {
     [Fact]
     public async Task WorkflowSuccessUsesHttpStatusEvenWhenBodyMentionsConnectorError() {
         using var handler = new RecordingHandler(responseBody: "Microsoft Teams endpoint returned HTTP error 429");
-        using var sender = new WebhookTeamsMessageSender(new HttpClient(handler), disposeHttpClient: true);
+        using var sender = new TeamsClient(new HttpClient(handler));
         var uri = new Uri("https://example.test/secret-token");
         var target = TeamsMessageTarget.ForWorkflowWebhook(uri);
         var result = await sender.SendAsync(new TeamsMessageRequest { Text = "Release ready" }, target,

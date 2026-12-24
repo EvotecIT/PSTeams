@@ -23,7 +23,7 @@ public sealed class CmdletRemoveSlackMessage : SlackLifecycleCmdletBase {
         if (!ShouldProcess(Reference.ConversationId, "Delete Slack message")) {
             return;
         }
-        var result = await LifecycleClient.DeleteAsync(Reference, CancelToken).ConfigureAwait(false);
+        var result = await Client.DeleteAsync(Reference, CancelToken).ConfigureAwait(false);
         if (!result.IsSuccess) {
             WriteError(SlackPowerShellDeliverySupport.CreateDeliveryFailureError(result, "Remove-SlackMessage"));
         }

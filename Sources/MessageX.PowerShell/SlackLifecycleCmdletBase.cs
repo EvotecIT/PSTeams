@@ -1,58 +1,39 @@
 using System.Management.Automation;
-using System.Net.Http;
 
 namespace MessageX.PowerShell;
 
-/// <summary>Owns Slack lifecycle clients for one PowerShell pipeline invocation.</summary>
+/// <summary>Connection and transport options for commands that need a Slack bot.</summary>
 public abstract class SlackLifecycleCmdletBase : MessageHttpCmdletBase {
-    private HttpClient? _httpClient;
-    private SlackWebApiLifecycleClient? _lifecycleClient;
-    private SlackConversationDirectory? _conversationDirectory;
+    private SlackClient? _client;
 
-    /// <summary>Authenticated Slack Web API connection.</summary>
+    /// <summary>Slack bot connection.</summary>
     [Parameter(Mandatory = true)]
     public SlackConnection Connection { get; set; } = null!;
 
-    /// <summary>Slack lifecycle client available during cmdlet processing.</summary>
-    protected SlackWebApiLifecycleClient LifecycleClient => _lifecycleClient ??
-        throw new InvalidOperationException("The Slack lifecycle client is unavailable.");
-
-    /// <summary>Slack conversation directory available during cmdlet processing.</summary>
-    protected SlackConversationDirectory ConversationDirectory => _conversationDirectory ??
-        throw new InvalidOperationException("The Slack conversation directory is unavailable.");
+    /// <summary>Client for the current command.</summary>
+    protected SlackClient Client => _client ??
+        throw new InvalidOperationException("The client is not available outside the cmdlet processing lifecycle.");
 
     /// <inheritdoc />
     protected override Task BeginProcessingAsync() {
-        var options = CreateTransportOptions();
-        if (UsesDefaultTransport(options)) {
-            _lifecycleClient = new SlackWebApiLifecycleClient(Connection);
-            _conversationDirectory = new SlackConversationDirectory(Connection);
-        } else {
-            _httpClient = MessageHttpClientFactory.CreateClient(options);
-            _lifecycleClient = new SlackWebApiLifecycleClient(Connection, _httpClient);
-            _conversationDirectory = new SlackConversationDirectory(Connection, _httpClient);
-        }
+        _client = CreateSlackClient(Connection);
         return Task.CompletedTask;
     }
 
     /// <inheritdoc />
     protected override Task EndProcessingAsync() {
-        DisposeClients();
+        DisposeClient();
         return Task.CompletedTask;
     }
 
     /// <inheritdoc />
     public override void Dispose() {
-        DisposeClients();
+        DisposeClient();
         base.Dispose();
     }
 
-    private void DisposeClients() {
-        _lifecycleClient?.Dispose();
-        _conversationDirectory?.Dispose();
-        _httpClient?.Dispose();
-        _lifecycleClient = null;
-        _conversationDirectory = null;
-        _httpClient = null;
+    private void DisposeClient() {
+        _client?.Dispose();
+        _client = null;
     }
 }

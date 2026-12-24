@@ -11,7 +11,7 @@ namespace MessageX.PowerShell;
 [Cmdlet(VerbsCommunications.Send, "SlackFile", SupportsShouldProcess = true)]
 [OutputType(typeof(SlackFileUploadResult))]
 public sealed class CmdletSendSlackFile : MessageHttpCmdletBase {
-    private SlackExternalFileUploadClient? _client;
+    private SlackClient? _client;
 
     /// <summary>File path to upload.</summary>
     [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]
@@ -39,7 +39,7 @@ public sealed class CmdletSendSlackFile : MessageHttpCmdletBase {
 
     /// <summary>Optional screen-reader description for an image.</summary>
     [Parameter]
-    public string? AlternativeText { get; set; }
+    public string? AltText { get; set; }
 
     /// <summary>Optional Slack snippet syntax identifier.</summary>
     [Parameter]
@@ -51,10 +51,7 @@ public sealed class CmdletSendSlackFile : MessageHttpCmdletBase {
 
     /// <inheritdoc />
     protected override Task BeginProcessingAsync() {
-        var options = CreateTransportOptions();
-        _client = UsesDefaultTransport(options)
-            ? new SlackExternalFileUploadClient(Connection)
-            : new SlackExternalFileUploadClient(Connection, options);
+        _client = CreateSlackClient(Connection);
         return Task.CompletedTask;
     }
 
@@ -79,12 +76,12 @@ public sealed class CmdletSendSlackFile : MessageHttpCmdletBase {
         }
 
         using var stream = file.Open(FileMode.Open, FileAccess.Read, FileShare.Read);
-        var result = await Client.UploadAsync(new SlackFileUploadRequest {
+        var result = await Client.UploadFileAsync(new SlackFileUploadRequest {
             Content = stream,
             Length = stream.Length,
             FileName = file.Name,
             Title = Title,
-            AlternativeText = AlternativeText,
+            AlternativeText = AltText,
             SnippetType = SnippetType,
             ConversationId = ConversationId,
             ThreadTimestamp = ThreadTimestamp,
@@ -110,7 +107,7 @@ public sealed class CmdletSendSlackFile : MessageHttpCmdletBase {
         base.Dispose();
     }
 
-    private SlackExternalFileUploadClient Client => _client ??
+    private SlackClient Client => _client ??
         throw new InvalidOperationException("The Slack file upload client is unavailable.");
 
     private void DisposeClient() {
