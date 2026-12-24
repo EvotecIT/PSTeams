@@ -2,10 +2,10 @@
   <PropertyGroup>
     <Authors>Przemyslaw Klys</Authors>
     <Company>Evotec</Company>
-    <RepositoryUrl>https://github.com/EvotecIT/PSTeams</RepositoryUrl>
+    <RepositoryUrl>https://github.com/EvotecIT/MessageX</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <PackageProjectUrl>https://github.com/EvotecIT/PSTeams</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/EvotecIT/MessageX</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageTags>MessageX;Messaging;Notifications;Teams;Slack;Discord;Webhooks</PackageTags>

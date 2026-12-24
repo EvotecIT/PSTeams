@@ -62,7 +62,7 @@ Complete the supported provider and package proof before enabling release announ
 Complete the release decisions and freeze the exact candidate before mandatory verification begins. Every subsequent gate applies to this signed candidate, not an earlier staging build.
 
 - [x] Use `MessageX.*` provider packages and a separate `MessageX` PowerShell module; do not add PSTeams or PSDiscord compatibility wrappers.
-- [ ] Confirm repository identity; do not rename the GitHub repository as an incidental build change.
+- [x] Name the GitHub repository `MessageX`. Links to `EvotecIT/PSTeams` redirect to it.
 - [ ] Set the version to `0.2.0` and confirm that it is available on NuGet.org and PowerShell Gallery.
 - [ ] Freeze accepted exact MessageX and selected pilot commits for the complete verification and release operation.
 - [ ] Rebuild the complete NuGet and PowerShell candidate from the frozen MessageX commit using the intended public three-part PowerForge/PSPublishModule version.

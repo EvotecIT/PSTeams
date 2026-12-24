@@ -44,7 +44,7 @@
   "PublishFailFast": true,
   "GitHubAccessTokenFilePath": "C:\\Support\\Important\\GithubAPI.txt",
   "GitHubUsername": "EvotecIT",
-  "GitHubRepositoryName": "PSTeams",
+  "GitHubRepositoryName": "MessageX",
   "GitHubIsPreRelease": true,
   "GitHubIncludeProjectNameInTag": false,
   "GitHubGenerateReleaseNotes": true,

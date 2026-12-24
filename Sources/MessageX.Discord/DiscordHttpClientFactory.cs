@@ -3,7 +3,7 @@ using System.Net.Http;
 namespace MessageX.Discord;
 
 internal static class DiscordHttpClientFactory {
-    private const string ProjectUri = "https://github.com/EvotecIT/PSTeams";
+    private const string ProjectUri = "https://github.com/EvotecIT/MessageX";
 
     internal static string DefaultUserAgent {
         get {

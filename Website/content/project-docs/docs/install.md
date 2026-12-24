@@ -7,8 +7,8 @@ layout: docs
 MessageX has not been published to PowerShell Gallery. `Install-Module PSTeams` installs the historical 2.4.0 module, not MessageX. To try the current source candidate locally, install the .NET SDK selected by `global.json` and PSPublishModule, then run:
 
 ```powershell
-git clone https://github.com/EvotecIT/PSTeams.git
-Set-Location ./PSTeams
+git clone https://github.com/EvotecIT/MessageX.git
+Set-Location ./MessageX
 Install-Module PSPublishModule -RequiredVersion 3.0.170 -Scope CurrentUser
 ./Build/Build-Module.ps1 -ConfigurationGateMode Build -SignModule:$false
 Import-Module ./Module/MessageX/MessageX.psd1 -Force

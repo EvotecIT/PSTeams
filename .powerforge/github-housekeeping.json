@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/EvotecIT/PSPublishModule/34edcdbb84469b623bb225cc16835106886da170/Schemas/github.housekeeping.schema.json",
-  "Repository": "EvotecIT/PSTeams",
+  "Repository": "EvotecIT/MessageX",
   "TokenEnvName": "GITHUB_TOKEN",
   "Artifacts": {
     "Enabled": true,
