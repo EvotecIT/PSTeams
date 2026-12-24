@@ -14,7 +14,7 @@
     PrivateData          = @{
         PSData = @{
             Tags                       = @('Teams', 'Slack', 'Discord', 'Microsoft', 'MSTeams', 'Notifications', 'Webhook', 'PowerShell', 'Windows', 'MacOS', 'Linux')
-            ProjectUri                 = 'https://github.com/EvotecIT/PSTeams'
+            ProjectUri                 = 'https://github.com/EvotecIT/MessageX'
             ReleaseNotes               = 'Initial MessageX candidate. See MIGRATION.md for the transition from historical PSTeams and PSDiscord modules.'
             RequireLicenseAcceptance   = $false
             ExternalModuleDependencies = @()

@@ -5,7 +5,6 @@ Artefacts/*
 Releases/*
 artifacts/*
 Module/Artefacts/*
-Module/PSTeams/Lib/*
 TestResults/*
 **/bin/*
 **/obj/*

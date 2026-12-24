@@ -2,9 +2,9 @@
 
 MessageX provides provider-native .NET libraries and a PowerShell module for Microsoft Teams, Slack, and Discord. It succeeds the PSTeams and PSDiscord modules.
 
-[![Test .NET](https://github.com/EvotecIT/PSTeams/actions/workflows/test-dotnet.yml/badge.svg)](https://github.com/EvotecIT/PSTeams/actions/workflows/test-dotnet.yml)
-[![Test PowerShell](https://github.com/EvotecIT/PSTeams/actions/workflows/test-powershell.yml/badge.svg)](https://github.com/EvotecIT/PSTeams/actions/workflows/test-powershell.yml)
-[![license](https://img.shields.io/github/license/EvotecIT/PSTeams.svg)](LICENSE)
+[![Test .NET](https://github.com/EvotecIT/MessageX/actions/workflows/test-dotnet.yml/badge.svg)](https://github.com/EvotecIT/MessageX/actions/workflows/test-dotnet.yml)
+[![Test PowerShell](https://github.com/EvotecIT/MessageX/actions/workflows/test-powershell.yml/badge.svg)](https://github.com/EvotecIT/MessageX/actions/workflows/test-powershell.yml)
+[![license](https://img.shields.io/github/license/EvotecIT/MessageX.svg)](LICENSE)
 
 Send one message to any of them:
 

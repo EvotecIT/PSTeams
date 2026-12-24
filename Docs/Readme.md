@@ -1,7 +1,7 @@
 ---
 Module Name: MessageX
 Module Guid: d62b583e-c92b-4ac1-b83d-b7d710e48cb5
-Download Help Link: https://github.com/EvotecIT/PSTeams
+Download Help Link: https://github.com/EvotecIT/MessageX
 Help Version: 0.1.0
 Locale: en-US
 ---

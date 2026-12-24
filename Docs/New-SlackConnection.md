@@ -1,7 +1,7 @@
 ---
 external help file: MessageX-help.xml
 Module Name: MessageX
-online version: https://github.com/EvotecIT/PSTeams
+online version: https://github.com/EvotecIT/MessageX
 schema: 2.0.0
 ---
 # New-SlackConnection

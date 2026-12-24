@@ -21,7 +21,7 @@ Build-Module -ModuleName 'MessageX' -Path 'Module' -SkipInstall {
         Copyright            = "(c) 2011 - $((Get-Date).Year) Przemyslaw Klys @ Evotec. All rights reserved."
         Description          = 'Compose and deliver Teams, Slack, and Discord messages with typed MessageX libraries and compiled PowerShell cmdlets.'
         Tags                 = @('Teams', 'Slack', 'Discord', 'Microsoft', 'MSTeams', 'Notifications', 'Webhook', 'PowerShell', 'Windows', 'MacOS', 'Linux')
-        ProjectUri           = 'https://github.com/EvotecIT/PSTeams'
+        ProjectUri           = 'https://github.com/EvotecIT/MessageX'
         PowerShellVersion    = '5.1'
     }
     New-ConfigurationManifest @manifest
@@ -50,6 +50,6 @@ Build-Module -ModuleName 'MessageX' -Path 'Module' -SkipInstall {
     New-ConfigurationArtefact -Type Packed -Enable -Path '..\..\Artefacts\Packed' -ModulesPath '..\..\Artefacts\Packed\Modules' -IncludeTagName -ArtefactName 'MessageX-PowerShellModule.<TagModuleVersionWithPreRelease>.zip' -ID 'ToGitHub'
 
     New-ConfigurationPublish -Type PowerShellGallery -FilePath $PowerShellGalleryApiKeyPath -Enabled:$false
-    New-ConfigurationPublish -Type GitHub -FilePath $GitHubApiKeyPath -UserName 'EvotecIT' -RepositoryName 'PSTeams' -Enabled:$false -ID 'ToGitHub'
+    New-ConfigurationPublish -Type GitHub -FilePath $GitHubApiKeyPath -UserName 'EvotecIT' -RepositoryName 'MessageX' -Enabled:$false -ID 'ToGitHub'
     New-ConfigurationGate -Mode $ConfigurationGateMode
 } -ExitCode
