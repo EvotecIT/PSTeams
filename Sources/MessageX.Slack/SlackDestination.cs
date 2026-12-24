@@ -49,7 +49,11 @@ public sealed class SlackDestination : IMessageDestination {
     public async Task<MessageDeliveryResult> UpdateAsync(
         MessageCard card, MessageReference reference, CancellationToken cancellationToken = default) {
         Require(reference, MessageCapabilities.Update);
-        return await _client.UpdateAsync(card.ToSlackMessage(), reference, cancellationToken).ConfigureAwait(false);
+        var message = card.ToSlackMessage();
+        // Slack accepts link preview options only when a message is sent.
+        message.UnfurlLinks = null;
+        message.UnfurlMedia = null;
+        return await _client.UpdateAsync(message, reference, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />

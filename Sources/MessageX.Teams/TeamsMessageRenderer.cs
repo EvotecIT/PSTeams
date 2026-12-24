@@ -165,19 +165,20 @@ internal static class TeamsMessageRenderer {
         return json;
     }
 
-    private static JsonNodeBuilder RenderTextRun(TeamsAdaptiveTextRun run) => new() {
-        ["type"] = "TextRun",
-        ["text"] = run.Text,
-        ["size"] = Name(run.Size),
-        ["weight"] = Name(run.Weight),
-        ["color"] = Name(run.Color),
-        ["fontType"] = Name(run.FontType),
-        ["isSubtle"] = Flag(run.Subtle),
-        ["italic"] = Flag(run.Italic),
-        ["strikethrough"] = Flag(run.StrikeThrough),
-        ["highlight"] = Flag(run.Highlight),
-        ["underline"] = Flag(run.Underline)
-    };
+    private static JsonNodeBuilder RenderTextRun(TeamsAdaptiveTextRun run) {
+        var json = new JsonNodeBuilder { ["type"] = "TextRun" };
+        json.Require("text", run.Text);
+        json["size"] = Name(run.Size);
+        json["weight"] = Name(run.Weight);
+        json["color"] = Name(run.Color);
+        json["fontType"] = Name(run.FontType);
+        json["isSubtle"] = Flag(run.Subtle);
+        json["italic"] = Flag(run.Italic);
+        json["strikethrough"] = Flag(run.StrikeThrough);
+        json["highlight"] = Flag(run.Highlight);
+        json["underline"] = Flag(run.Underline);
+        return json;
+    }
 
     private static void RenderTable(JsonNodeBuilder json, TeamsAdaptiveTable table) {
         var widths = table.ColumnWidths.Count > 0

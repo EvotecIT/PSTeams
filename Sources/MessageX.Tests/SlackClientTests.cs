@@ -23,7 +23,7 @@ public sealed class SlackClientTests {
     }
 
     [Fact]
-    public async Task DestinationRepliesInTheThreadOfTheOriginalMessage() {
+    public async Task DestinationRepliesToUpdatesAndDeletesTheOriginalMessage() {
         var handler = new SlackHandler();
         using var client = new SlackClient(Connection, new HttpClient(handler));
         var destination = new SlackDestination(SlackMessageTarget.ForConversation("C0123456789"), "Ops", client);
@@ -31,7 +31,10 @@ public sealed class SlackClientTests {
 
         var sent = await destination.SendAsync(new MessageCard { Title = "Down" }, token);
         await destination.ReplyAsync(new MessageCard { Title = "Restarting" }, sent.Reference!, token);
+        await destination.UpdateAsync(new MessageCard { Title = "Back" }, sent.Reference!, token);
+        await destination.DeleteAsync(sent.Reference!, token);
 
+        Assert.Equal(new[] { "chat.postMessage", "chat.postMessage", "chat.update", "chat.delete" }, handler.Methods);
         Assert.Contains("\"thread_ts\":\"1700000000.000100\"", handler.Bodies[1]);
     }
 

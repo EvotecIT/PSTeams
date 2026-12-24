@@ -101,15 +101,20 @@ public class TeamsJsonSerializerTests {
     }
 
     [Fact]
-    public void EmptyTextIsKeptBecauseTeamsRequiresIt() {
+    public void EmptyAndBlankTextIsKeptBecauseTeamsRequiresIt() {
         var card = new TeamsAdaptiveCard();
         card.Body.Add(new TeamsAdaptiveTextBlock { Text = string.Empty });
         card.Body.Add(new TeamsAdaptiveFactSet { Facts = { new TeamsAdaptiveFact { Title = "Owner", Value = string.Empty } } });
+
+        card.Body.Add(new TeamsAdaptiveRichTextBlock { Inlines = {
+            new TeamsAdaptiveTextRun { Text = "Build" }, new TeamsAdaptiveTextRun { Text = " " }, new TeamsAdaptiveTextRun { Text = "failed" }
+        } });
 
         var body = RenderCard(card).GetProperty("body");
 
         Assert.Equal(string.Empty, body[0].GetProperty("text").GetString());
         Assert.Equal(string.Empty, body[1].GetProperty("facts")[0].GetProperty("value").GetString());
+        Assert.Equal(" ", body[2].GetProperty("inlines")[1].GetProperty("text").GetString());
     }
 
     [Fact]
