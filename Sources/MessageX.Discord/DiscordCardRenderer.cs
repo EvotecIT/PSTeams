@@ -6,6 +6,8 @@ namespace MessageX.Discord;
 public static class DiscordCardRenderer {
     private const int MaximumEmbedLength = 6000;
     private const int MaximumFactsLength = 4800;
+    private const int MaximumHeadingLength = 256 + 200;
+    private const int MaximumButtonUrlLength = 512;
 
     /// <summary>Creates a Discord message that can be changed further before it is sent.</summary>
     public static DiscordMessageRequest ToDiscordMessage(this MessageCard source) {
@@ -25,11 +27,16 @@ public static class DiscordCardRenderer {
             embed.Image = new DiscordEmbedMedia { Url = card.ImageUrl };
         }
 
+        // Discord rejects link buttons with longer addresses, so those links go into the description.
+        var textLinks = string.Join("\n", card.Links.Where(static link => !FitsButton(link))
+            .Select(static link => $"[{Escape(link.Title, 150)}](<{link.Url.AbsoluteUri}>)"));
+        var factsLength = Math.Min(MaximumFactsLength, MaximumEmbedLength - MaximumHeadingLength - textLinks.Length);
+
         var names = card.Facts.Select(static fact => Escape(fact.Label, 120)).ToArray();
         var values = card.Facts.Select(static fact => Escape(fact.Value, 1024)).ToArray();
-        if (names.Concat(values).Sum(static text => text.Length) > MaximumFactsLength) {
+        if (names.Concat(values).Sum(static text => text.Length) > factsLength) {
             // Escaping can double the length, so share the space evenly only when it really runs out.
-            var limit = Math.Min(1024, MaximumFactsLength / card.Facts.Count - 120);
+            var limit = Math.Min(1024, factsLength / card.Facts.Count - 120);
             values = card.Facts.Select(fact => Escape(fact.Value, limit)).ToArray();
         }
         for (var index = 0; index < names.Length; index++) {
@@ -42,14 +49,23 @@ public static class DiscordCardRenderer {
         if (card.Text is not null) {
             var used = (embed.Title?.Length ?? 0) + (embed.Footer?.Text.Length ?? 0) +
                 embed.Fields.Sum(static field => field.Name.Length + field.Value.Length);
-            embed.Description = Escape(card.Text, Math.Min(4096, MaximumEmbedLength - used));
+            var available = Math.Min(4096, MaximumEmbedLength - used);
+            if (textLinks.Length > 0) {
+                available -= textLinks.Length + 2;
+            }
+            if (available > 1) {
+                embed.Description = Escape(card.Text, available);
+            }
+        }
+        if (textLinks.Length > 0) {
+            embed.Description = embed.Description is null ? textLinks : embed.Description + "\n\n" + textLinks;
         }
 
         var message = new DiscordMessageRequest();
         message.Embeds.Add(embed);
-        if (card.Links.Count > 0) {
+        if (card.Links.Any(FitsButton)) {
             var row = new DiscordActionRow();
-            foreach (var link in card.Links) {
+            foreach (var link in card.Links.Where(FitsButton)) {
                 row.Components.Add(new DiscordButton {
                     Style = DiscordButtonStyle.Link, Label = link.Title, Url = link.Url
                 });
@@ -58,6 +74,8 @@ public static class DiscordCardRenderer {
         }
         return message;
     }
+
+    private static bool FitsButton(MessageCardLink link) => link.Url.AbsoluteUri.Length <= MaximumButtonUrlLength;
 
     private static int? Color(MessageSeverity severity) => severity switch {
         MessageSeverity.Information => 0x0078D4,

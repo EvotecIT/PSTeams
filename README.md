@@ -85,7 +85,7 @@ $card | Send-Message -To Ops, Releases -PassThru
 ```
 
 - Card text is literal. `web_01` and `*` appear exactly as written on every provider.
-- A card holds up to 20 facts and 5 links. Text that is too long for a provider is shortened with an ellipsis.
+- A card holds up to 20 facts and 5 links, with up to 2048 characters of link addresses in total. Text that is too long for a provider is shortened with an ellipsis.
 - If one destination fails, the others still receive the message and the failure is written as an error.
 
 ### Teams Workflow notification

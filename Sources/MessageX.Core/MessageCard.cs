@@ -14,6 +14,9 @@ public sealed class MessageCard {
     /// <summary>Maximum number of links on one card.</summary>
     public const int MaximumLinks = 5;
 
+    /// <summary>Maximum length of the image address, and of all link addresses together.</summary>
+    public const int MaximumUrlLength = 2048;
+
     private const int MaximumTitleLength = 140;
     private const int MaximumTextLength = 3000;
     private const int MaximumFooterLength = 200;
@@ -73,7 +76,7 @@ public sealed class MessageCard {
     /// Validates the card and returns a copy that fits every supported provider.
     /// Overlong text is shortened with an ellipsis, so an alert is still delivered.
     /// </summary>
-    /// <exception cref="ArgumentException">The card is empty or has too many facts or links.</exception>
+    /// <exception cref="ArgumentException">The card is empty, has too many facts or links, or has addresses that are too long.</exception>
     public MessageCard Prepare() {
         if (!Enum.IsDefined(typeof(MessageSeverity), Severity)) {
             throw new ArgumentException("The message card severity is not supported.", nameof(Severity));
@@ -86,6 +89,12 @@ public sealed class MessageCard {
         }
         if (Links.Count > MaximumLinks || Links.Any(static link => link is null)) {
             throw new ArgumentException($"A message card supports up to {MaximumLinks} non-null links.", nameof(Links));
+        }
+        if (Links.Sum(static link => link.Url.AbsoluteUri.Length) > MaximumUrlLength) {
+            throw new ArgumentException($"Message card links support up to {MaximumUrlLength} address characters in total.", nameof(Links));
+        }
+        if (ImageUrl is { IsAbsoluteUri: true } && ImageUrl.AbsoluteUri.Length > MaximumUrlLength) {
+            throw new ArgumentException($"The message card image address supports up to {MaximumUrlLength} characters.", nameof(ImageUrl));
         }
 
         var title = Shorten(SingleLine(Title), MaximumTitleLength);

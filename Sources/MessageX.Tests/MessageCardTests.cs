@@ -126,6 +126,47 @@ public class MessageCardTests {
     }
 
     [Fact]
+    public void DiscordShowsLinksThatDoNotFitAButtonInTheText() {
+        var longUrl = new Uri("https://example.com/report?signature=" + new string('a', 600));
+        var card = new MessageCard { Title = "Report ready" };
+        card.Links.Add(new MessageCardLink("Signed report", longUrl));
+        card.Links.Add(new MessageCardLink("Runbook", new Uri("https://example.com/runbook")));
+
+        var message = card.ToDiscordMessage();
+
+        Assert.Equal($"[Signed report](<{longUrl.AbsoluteUri}>)", message.Embeds.Single().Description);
+        Assert.Equal("Runbook", Assert.IsType<DiscordButton>(message.Components.Single().Components.Single()).Label);
+    }
+
+    [Fact]
+    public void LongestLinksFactsAndTextStillFitDiscord() {
+        var card = new MessageCard {
+            Severity = MessageSeverity.Critical, Title = new string('*', 500),
+            Text = new string('*', 9000), Footer = new string('f', 500)
+        };
+        for (var index = 0; index < MessageCard.MaximumFacts; index++) {
+            card.Facts.Add(new MessageCardFact(new string('_', 100), new string('*', 2000)));
+        }
+        for (var index = 0; index < 3; index++) {
+            card.Links.Add(new MessageCardLink(new string('*', 200), new Uri("https://example.com/" + new string('a', 660))));
+        }
+
+        var message = card.ToDiscordMessage();
+
+        // Serializing applies every Discord limit.
+        DiscordJsonSerializer.Serialize(message, DiscordMessageTarget.ForChannel("123456789012345678"));
+        Assert.Equal(4, message.Embeds.Single().Description!.Split(new[] { "](<https://example.com/" }, StringSplitOptions.None).Length);
+        Assert.Equal(MessageCard.MaximumFacts, message.Embeds.Single().Fields.Count);
+    }
+
+    [Fact]
+    public void LinkAddressesThatNoProviderCanCarryAreRejectedBeforeSending() {
+        var card = new MessageCard { Title = "Report" };
+        card.Links.Add(new MessageCardLink("Open", new Uri("https://example.com/" + new string('a', 2048))));
+        Assert.Throws<ArgumentException>(() => card.Prepare());
+    }
+
+    [Fact]
     public async Task BroadcastSendsNothingWhenTheCardIsInvalid() {
         var destination = new FakeDestination("good", () => new TeamsDeliveryResult { IsSuccess = true });
         await Assert.ThrowsAsync<ArgumentException>(() => MessageBroadcaster.SendAsync(
