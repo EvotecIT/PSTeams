@@ -19,6 +19,9 @@ Adds the authenticated Slack application's reaction to a message.
 ### [ConvertTo-DiscordJson](ConvertTo-DiscordJson.md)
 Serializes a typed Discord message using the exact provider payload contract.
 
+### [ConvertTo-MessageJson](ConvertTo-MessageJson.md)
+Shows the exact JSON a card becomes for one provider, without sending it.
+
 ### [ConvertTo-SlackJson](ConvertTo-SlackJson.md)
 Serializes a typed Slack message using the exact provider payload contract.
 
@@ -27,6 +30,9 @@ Renders a Teams Workflow message as JSON without sending it.
 
 ### [Get-DiscordMessage](Get-DiscordMessage.md)
 Retrieves an application-owned Discord message through a bot or owning webhook.
+
+### [Get-MessageDestination](Get-MessageDestination.md)
+Lists the message destinations registered in this PowerShell process.
 
 ### [New-DiscordActionRow](New-DiscordActionRow.md)
 Creates a Discord action row.
@@ -84,6 +90,9 @@ Creates a Discord bot thread-channel target.
 
 ### [New-DiscordWebhookTarget](New-DiscordWebhookTarget.md)
 Creates a Discord incoming-webhook target, optionally within an existing thread.
+
+### [New-MessageCard](New-MessageCard.md)
+Creates a card that looks right in Teams, Slack, and Discord.
 
 ### [New-SlackActions](New-SlackActions.md)
 Creates a Slack Block Kit actions block.
@@ -183,6 +192,9 @@ Creates a Teams Workflow message with an Adaptive Card.
 ### [New-TeamsWebhookTarget](New-TeamsWebhookTarget.md)
 Creates a send-only Teams Workflow webhook target.
 
+### [Register-MessageDestination](Register-MessageDestination.md)
+Names a Teams, Slack, or Discord destination so that Send-Message can use it.
+
 ### [Remove-DiscordMessage](Remove-DiscordMessage.md)
 Deletes an application-owned Discord message through a bot or owning webhook.
 
@@ -201,6 +213,9 @@ Resolves or opens a Slack direct-message conversation for explicit user identifi
 ### [Send-DiscordMessage](Send-DiscordMessage.md)
 Sends simple or typed messages through Discord incoming webhooks or authenticated bot REST.
 
+### [Send-Message](Send-Message.md)
+Sends one message to any mix of Teams, Slack, and Discord destinations.
+
 ### [Send-SlackFile](Send-SlackFile.md)
 Uploads a file through Slack's external upload workflow.
 
@@ -213,6 +228,9 @@ Sends an Adaptive Card through a Teams Workflow webhook.
 ### [Test-DiscordInteractionSignature](Test-DiscordInteractionSignature.md)
 Verifies a Discord interaction signature and bounds its age. The hosting service must separately
 reject duplicate signatures because an age window alone does not prevent replay.
+
+### [Unregister-MessageDestination](Unregister-MessageDestination.md)
+Removes a registered message destination from this PowerShell process.
 
 ### [Update-DiscordMessage](Update-DiscordMessage.md)
 Updates an application-owned Discord message through a bot or owning webhook.
