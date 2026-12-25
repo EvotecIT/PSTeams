@@ -57,6 +57,35 @@ internal static class DiscordHttpResponseSupport {
         return result;
     }
 
+    /// <summary>Reads the response to a new forum post, whose first message sits inside a new thread.</summary>
+    public static DiscordDeliveryResult CreateForumPostResult(
+        HttpResponseMessage response,
+        string responseBody,
+        DiscordMessageTarget target) {
+        var result = CreateResult(response, ReadFirstMessage(responseBody), target, target.DeliveryMethod);
+        result.ResponseBody = responseBody;
+        if (result.Reference is not null) {
+            result.Reference.ThreadId = result.Reference.ConversationId;
+            result.Reference.ConversationKind = MessageConversationKind.Thread;
+        }
+        return result;
+    }
+
+    private static string ReadFirstMessage(string responseBody) {
+        try {
+            using var document = JsonDocument.Parse(responseBody);
+            // Bots receive the thread with the message inside it, webhooks the message itself.
+            return document.RootElement.ValueKind == JsonValueKind.Object &&
+                document.RootElement.TryGetProperty("message", out var message) &&
+                message.ValueKind == JsonValueKind.Object
+                ? message.GetRawText()
+                : responseBody;
+        }
+        catch (JsonException) {
+            return responseBody;
+        }
+    }
+
     public static DiscordDeliveryResult CreateStatusResult(
         HttpResponseMessage response,
         string responseBody,

@@ -49,7 +49,7 @@ There are two ways to write a message:
 | --- | --- | --- | --- |
 | Notification send | Workflow webhook | Incoming webhook and bot Web API | Incoming webhook and bot REST |
 | Shared card (`Send-Message`) | Workflow webhook | Incoming webhook and bot Web API | Incoming webhook and bot REST |
-| Rich content | Adaptive Cards with tables, link buttons, and buttons that show or hide content | Sections, headers, context, images, tables, actions, buttons, modal inputs | Embeds, attachments, buttons, selects, modal inputs |
+| Rich content | Adaptive Cards with tables, charts, gauges, code blocks, badges, link buttons, and buttons that show or hide content | Sections, headers, context, images, tables, charts, Markdown, buttons, menus, date pickers, modal inputs | Embeds, layouts with containers and galleries, forum posts, attachments, buttons, menus, modal inputs |
 | Rate limits | Retried after the delay the provider asks for | Same | Same |
 | Message lifecycle | Workflow URLs remain send-only | Reply, update, delete, reactions | Reply, read, update, delete, reactions |
 | File delivery | Card images and media links; no channel file upload | Current external upload workflow | Multipart attachments |
@@ -135,6 +135,19 @@ Send-TeamsMessage -Message $message -Target $target -PassThru
 
 Workflow URLs are send-only capabilities. They do not grant conversation reads, replies, updates, deletes, file upload, or inbound events. Buttons can open a link, show or hide parts of the card, or open another card. Buttons that send data back need a Teams bot.
 
+Charts take PowerShell objects directly. By default they use the `Name` and `Count` properties, so the output of `Group-Object` works as it is:
+
+```powershell
+New-TeamsAdaptiveCard {
+    New-TeamsAdaptiveBadge 'Attention needed' -Style Warning
+    Get-Service | Group-Object Status | New-TeamsAdaptiveChart 'Services' -Kind Donut
+    $builds | New-TeamsAdaptiveChart 'Builds' -Kind Line -Label Day -Value Passed, Failed
+    New-TeamsAdaptiveCodeBlock 'Restart-Service -Name Spooler' -Language PowerShell
+}
+```
+
+Teams shows code blocks on the desktop and in the browser, but not on phones.
+
 ### Slack Block Kit and file upload
 
 ```powershell
@@ -158,6 +171,19 @@ Send-SlackFile -Path .\build.log -ConversationId 'C0123456789' -Connection $conn
 
 `Send-SlackFile` uses `files.getUploadURLExternal`, the provider upload URL, and `files.completeUploadExternal`. It does not use the retired `files.upload` API.
 
+`New-SlackChart` works like the Teams chart, with up to two charts in a message. `New-SlackMarkdown` accepts ordinary Markdown, such as a changelog. Menus, checkboxes, and date pickers go into `New-SlackActions`, next to a section, or into a modal:
+
+```powershell
+New-SlackMessage 'Build report' -Blocks @(
+    $builds | New-SlackChart 'Builds' -Label Day -Value Passed, Failed
+    Get-Content .\CHANGELOG.md | New-SlackMarkdown
+    New-SlackActions @(
+        New-SlackSelect 'environment' 'Test', 'Production' -Placeholder 'Deploy to'
+        New-SlackDatePicker 'deploy-date'
+    )
+)
+```
+
 ### Discord components
 
 ```powershell
@@ -175,6 +201,23 @@ Send-DiscordMessage -Message $message -Target $target -Connection $connection -P
 ```
 
 Discord mention parsing defaults to nobody. Opt in with an explicit `New-DiscordAllowedMentions` policy.
+
+A layout replaces the message text and embeds with containers, sections, galleries, files, and separators. `-PostTitle` creates a post in a forum channel, through a bot or the webhook of that channel:
+
+```powershell
+New-DiscordMessage -PostTitle 'Contoso Agent 2.1.0' -Components (
+    New-DiscordContainer -Color 0x2E8540 {
+        '# Contoso Agent 2.1.0'
+        New-DiscordSection 'Faster startup.' -Button (New-DiscordButton 'Release notes' -Url 'https://example.com/releases/2.1.0')
+        New-DiscordSeparator
+        New-DiscordGallery 'https://example.com/dashboard.png'
+    }
+)
+```
+
+Files inside a layout need a bot, because Discord documents them as unsupported for webhooks.
+
+See [the example](Examples/04-Charts-And-Layouts.ps1) for all three providers.
 
 ## C# example
 

@@ -7,6 +7,10 @@ namespace MessageX.PowerShell;
 /// <summary>Create a message with an embed</summary>
 /// <code>New-DiscordMessage 'Build finished' -Embeds (New-DiscordEmbed 'Release 1.4' 'The deployment finished.')</code>
 /// </example>
+/// <example>
+/// <summary>Create a post in a forum channel</summary>
+/// <code>New-DiscordMessage 'Everything that changed.' -PostTitle 'Release 1.4'</code>
+/// </example>
 [Cmdlet(VerbsCommon.New, "DiscordMessage")]
 [OutputType(typeof(DiscordMessageRequest))]
 public sealed class CmdletNewDiscordMessage : PSCmdlet {
@@ -22,9 +26,23 @@ public sealed class CmdletNewDiscordMessage : PSCmdlet {
     [Parameter(Mandatory = false)]
     public DiscordAttachment[] Attachments { get; set; } = Array.Empty<DiscordAttachment>();
 
-    /// <summary>Interactive Discord action rows.</summary>
+    /// <summary>Action rows, or a layout of containers, texts, sections, galleries, files, and separators. A layout replaces -Content and -Embeds.</summary>
     [Parameter(Mandatory = false)]
-    public DiscordActionRow[] Components { get; set; } = Array.Empty<DiscordActionRow>();
+    public DiscordComponent[] Components { get; set; } = Array.Empty<DiscordComponent>();
+
+    /// <summary>Creates a post with this title in a forum or media channel.</summary>
+    [Parameter(Mandatory = false)]
+    public string? PostTitle { get; set; }
+
+    /// <summary>Identifiers of up to five forum tags for the post.</summary>
+    [Parameter(Mandatory = false)]
+    [ValidateCount(1, 5)]
+    public string[] PostTagIds { get; set; } = Array.Empty<string>();
+
+    /// <summary>Minutes without activity after which Discord hides the post. Works only with a bot.</summary>
+    [Parameter(Mandatory = false)]
+    [ValidateSet("60", "1440", "4320", "10080")]
+    public int? PostArchiveMinutes { get; set; }
 
     /// <summary>Explicit mention policy. Defaults to notifying nobody.</summary>
     [Parameter(Mandatory = false)]
@@ -81,10 +99,22 @@ public sealed class CmdletNewDiscordMessage : PSCmdlet {
                 message.Attachments.Add(attachment);
             }
         }
-        foreach (var component in Components ?? Array.Empty<DiscordActionRow>()) {
+        foreach (var component in Components ?? Array.Empty<DiscordComponent>()) {
             if (component is not null) {
                 message.Components.Add(component);
             }
+        }
+        if (PostTitle is not null) {
+            message.ForumPost = new DiscordForumPost(PostTitle) { AutoArchiveMinutes = PostArchiveMinutes };
+            foreach (var tagId in PostTagIds) {
+                message.ForumPost.TagIds.Add(tagId);
+            }
+        } else if (PostTagIds.Length > 0 || PostArchiveMinutes is not null) {
+            ThrowTerminatingError(new ErrorRecord(
+                new ArgumentException("Forum post options require -PostTitle."),
+                "DiscordPostTitleRequired",
+                ErrorCategory.InvalidArgument,
+                null));
         }
         WriteObject(message);
     }

@@ -24,19 +24,14 @@ internal static class DiscordAttachmentReferenceResolver {
             return false;
         }
         var referenceFileName = original.Substring(schemeSeparator + 3);
-        foreach (var attachment in attachments) {
-            if (string.Equals(referenceFileName, attachment.FileName, StringComparison.Ordinal)) {
-                resolved = attachment;
-                return true;
-            }
-        }
-        foreach (var attachment in attachments) {
-            if (string.Equals(referenceFileName, attachment.OriginalFileName, StringComparison.Ordinal)) {
-                resolved = attachment;
-                return true;
-            }
-        }
-        return false;
+        resolved = Find(referenceFileName, attachments);
+        return resolved is not null;
+    }
+
+    public static DiscordAttachment? Find(string fileName, IEnumerable<DiscordAttachment> attachments) {
+        var files = attachments.ToArray();
+        return files.FirstOrDefault(file => string.Equals(fileName, file.FileName, StringComparison.Ordinal)) ??
+            files.FirstOrDefault(file => string.Equals(fileName, file.OriginalFileName, StringComparison.Ordinal));
     }
 
     public static bool IsSafeEmbedFileName(string fileName) => fileName.All(character =>

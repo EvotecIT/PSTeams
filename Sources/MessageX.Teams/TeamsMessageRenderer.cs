@@ -164,6 +164,36 @@ internal static class TeamsMessageRenderer {
             case TeamsAdaptiveTable table:
                 RenderTable(json, table);
                 break;
+            case TeamsAdaptiveChart chart:
+                RenderChart(json, chart);
+                break;
+            case TeamsAdaptiveGauge gauge:
+                RenderTitle(json, gauge.Title);
+                json["subLabel"] = gauge.SubLabel;
+                json["value"] = gauge.Value;
+                json["min"] = gauge.Minimum;
+                json["max"] = gauge.Maximum;
+                json["valueFormat"] = gauge.ShowAsFraction ? "Fraction" : null;
+                json["segments"] = gauge.Segments.Count == 0 ? null : gauge.Segments
+                    .Select(static segment => new JsonNodeBuilder {
+                        ["legend"] = segment.Label, ["size"] = segment.Size, ["color"] = Name(segment.Color)
+                    })
+                    .ToArray();
+                break;
+            case TeamsAdaptiveCodeBlock code:
+                json["codeSnippet"] = code.Code;
+                json["language"] = code.Language.ToString();
+                json["startLineNumber"] = code.StartLine == 1 ? null : code.StartLine;
+                break;
+            case TeamsAdaptiveBadge badge:
+                json["text"] = badge.Text;
+                json["icon"] = badge.Icon;
+                json["style"] = badge.Style?.ToString();
+                json["size"] = badge.Size?.ToString();
+                json["shape"] = badge.Shape?.ToString();
+                json["appearance"] = badge.Tint ? "Tint" : null;
+                json["tooltip"] = badge.Tooltip;
+                break;
             case TeamsAdaptiveActionSet actionSet:
                 json["actions"] = actionSet.Actions.Select(RenderAction).ToArray();
                 break;
@@ -205,6 +235,54 @@ internal static class TeamsMessageRenderer {
                 ["items"] = cell.Items.Select(RenderElement).ToArray()
             }).ToArray()
         }).ToArray();
+    }
+
+    private static void RenderChart(JsonNodeBuilder json, TeamsAdaptiveChart chart) {
+        RenderTitle(json, chart.Title);
+        json["xAxisTitle"] = chart.XAxisTitle;
+        json["yAxisTitle"] = chart.YAxisTitle;
+        json["colorSet"] = Name(chart.ColorSet);
+        json["showBarValues"] = Flag(chart.ShowValues);
+        json["stacked"] = Flag(chart.Kind == TeamsChartKind.StackedVerticalBar);
+        json["data"] = chart.Kind switch {
+            TeamsChartKind.Pie or TeamsChartKind.Donut => chart.Series[0].Points
+                .Select(point => RenderPoint(point, chart.Series[0].Color, "legend", "value")).ToArray(),
+            TeamsChartKind.VerticalBar or TeamsChartKind.HorizontalBar => chart.Series[0].Points
+                .Select(point => RenderPoint(point, chart.Series[0].Color, "x", "y")).ToArray(),
+            // This chart lists the bars first, and each bar holds one value per series.
+            TeamsChartKind.StackedHorizontalBar => chart.Series
+                .SelectMany(static series => series.Points, static (series, point) => (series, point))
+                .GroupBy(static item => item.point.Label)
+                .Select(static bar => new JsonNodeBuilder {
+                    ["title"] = bar.Key,
+                    ["data"] = bar.Select(static item => new JsonNodeBuilder {
+                        ["legend"] = item.series.Name,
+                        ["value"] = item.point.Value,
+                        ["color"] = Name(item.series.Color)
+                    }).ToArray()
+                })
+                .ToArray(),
+            _ => chart.Series
+                .Select(static series => new JsonNodeBuilder {
+                    ["legend"] = series.Name,
+                    ["color"] = Name(series.Color),
+                    ["values"] = series.Points.Select(static point => new JsonNodeBuilder {
+                        ["x"] = point.Label, ["y"] = point.Value
+                    }).ToArray()
+                })
+                .ToArray()
+        };
+    }
+
+    private static JsonNodeBuilder RenderPoint(
+        TeamsChartPoint point, TeamsChartColor? seriesColor, string label, string value) => new() {
+            [label] = point.Label, [value] = point.Value, ["color"] = Name(point.Color ?? seriesColor)
+        };
+
+    // Teams keeps the title of some charts hidden unless it is switched on.
+    private static void RenderTitle(JsonNodeBuilder json, string? title) {
+        json["title"] = title;
+        json["showTitle"] = Flag(!string.IsNullOrWhiteSpace(title));
     }
 
     private static JsonNodeBuilder? RenderAction(TeamsAdaptiveAction? action) {

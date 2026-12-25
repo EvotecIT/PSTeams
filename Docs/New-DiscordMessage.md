@@ -11,7 +11,7 @@ Creates a provider-native Discord message.
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-DiscordMessage [[-Content] <string>] [-Embeds <DiscordEmbed[]>] [-Attachments <DiscordAttachment[]>] [-Components <DiscordActionRow[]>] [-AllowedMentions <DiscordAllowedMentions>] [-ReplyToMessageId <string>] [-AllowMissingReply] [-Nonce <string>] [-EnforceNonce] [-WebhookUsername <string>] [-WebhookAvatarUrl <uri>] [-TextToSpeech] [<CommonParameters>]
+New-DiscordMessage [[-Content] <string>] [-Embeds <DiscordEmbed[]>] [-Attachments <DiscordAttachment[]>] [-Components <DiscordComponent[]>] [-PostTitle <string>] [-PostTagIds <string[]>] [-PostArchiveMinutes <Int32>] [-AllowedMentions <DiscordAllowedMentions>] [-ReplyToMessageId <string>] [-AllowMissingReply] [-Nonce <string>] [-EnforceNonce] [-WebhookUsername <string>] [-WebhookAvatarUrl <uri>] [-TextToSpeech] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -22,6 +22,12 @@ Creates a provider-native Discord message.
 ### EXAMPLE 1
 ```powershell
 New-DiscordMessage 'Build finished' -Embeds (New-DiscordEmbed 'Release 1.4' 'The deployment finished.')
+```
+
+
+### EXAMPLE 2
+```powershell
+New-DiscordMessage 'Everything that changed.' -PostTitle 'Release 1.4'
 ```
 
 
@@ -76,10 +82,10 @@ Accept wildcard characters: False
 ```
 
 ### -Components
-Interactive Discord action rows.
+Action rows, or a layout of containers, texts, sections, galleries, files, and separators. A layout replaces -Content and -Embeds.
 
 ```yaml
-Type: DiscordActionRow[]
+Type: DiscordComponent[]
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
@@ -141,6 +147,54 @@ Accept wildcard characters: False
 
 ### -Nonce
 Optional nonce used for correlation or deduplication.
+
+```yaml
+Type: String
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -PostArchiveMinutes
+Minutes without activity after which Discord hides the post. Works only with a bot.
+
+```yaml
+Type: Int32
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values: 60, 1440, 4320, 10080
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -PostTagIds
+Identifiers of up to five forum tags for the post.
+
+```yaml
+Type: String[]
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -PostTitle
+Creates a post with this title in a forum or media channel.
 
 ```yaml
 Type: String

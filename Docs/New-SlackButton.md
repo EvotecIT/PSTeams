@@ -11,7 +11,7 @@ Creates a Slack Block Kit button.
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-SlackButton [-Text] <string> [-ActionId] <string> [-Value <string>] [-Url <uri>] [-Style <SlackButtonStyle>] [-AccessibilityLabel <string>] [<CommonParameters>]
+New-SlackButton [-Text] <string> [-ActionId] <string> [-Value <string>] [-Url <uri>] [-Style <SlackButtonStyle>] [-AccessibilityLabel <string>] [-ConfirmDialog <SlackConfirmDialog>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -54,6 +54,22 @@ Possible values:
 
 Required: True
 Position: 1
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -ConfirmDialog
+Confirmation shown first, such as @{ Title = 'Restart?'; Text = 'Users are disconnected.' }.
+
+```yaml
+Type: SlackConfirmDialog
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False

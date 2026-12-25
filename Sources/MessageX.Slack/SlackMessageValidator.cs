@@ -26,7 +26,7 @@ internal static class SlackMessageValidator {
         foreach (var block in message.Blocks) {
             ValidateBlock(block, allowInput: false);
         }
-        ValidateTableText(message.Blocks);
+        ValidateSharedLimits(message.Blocks);
     }
 
     internal static void ValidateModal(SlackModalView view) {
@@ -50,7 +50,7 @@ internal static class SlackMessageValidator {
         foreach (var block in view.Blocks) {
             ValidateBlock(block, allowInput: true);
         }
-        ValidateTableText(view.Blocks);
+        ValidateSharedLimits(view.Blocks);
     }
 
     public static DateTimeOffset? ParseTimestamp(string? timestamp) {
@@ -89,7 +89,7 @@ internal static class SlackMessageValidator {
                 ValidateText(field, 2000, "Slack section field text");
             }
             if (section.Accessory is not null) {
-                ValidateElement(section.Accessory, allowTextInput: false);
+                ValidateElement(section.Accessory, ElementPlace.Section);
             }
             return;
         }
@@ -98,7 +98,7 @@ internal static class SlackMessageValidator {
                 throw new ArgumentException("Slack action blocks require one to twenty-five elements.", nameof(block));
             }
             foreach (var element in actions.Elements) {
-                ValidateElement(element, allowTextInput: false);
+                ValidateElement(element, ElementPlace.Actions);
             }
             return;
         }
@@ -130,6 +130,19 @@ internal static class SlackMessageValidator {
             ValidateTable(table);
             return;
         }
+        if (block is SlackMarkdownBlock markdown) {
+            if (string.IsNullOrWhiteSpace(markdown.Text)) {
+                throw new ArgumentException("A Slack Markdown block requires text.", nameof(block));
+            }
+            return;
+        }
+        if (block is SlackChartBlock chart) {
+            if (allowInput) {
+                throw new ArgumentException("Slack modal views cannot contain charts.", nameof(block));
+            }
+            ValidateChart(chart);
+            return;
+        }
         if (block is SlackInputBlock input) {
             if (!allowInput) {
                 throw new ArgumentException("Slack input blocks are supported only inside modal views.", nameof(block));
@@ -138,7 +151,7 @@ internal static class SlackMessageValidator {
             if (input.Hint is not null) {
                 ValidatePlainText(input.Hint, 2000, "Slack input hints");
             }
-            ValidateElement(input.Element, allowTextInput: true);
+            ValidateElement(input.Element, ElementPlace.Input);
             return;
         }
         if (block is not SlackDividerBlock) {
@@ -159,23 +172,169 @@ internal static class SlackMessageValidator {
         }
     }
 
-    private static void ValidateTableText(IEnumerable<SlackBlock> blocks) {
+    private static void ValidateSharedLimits(IList<SlackBlock> blocks) {
+        if (blocks.OfType<SlackMarkdownBlock>().Sum(static markdown => markdown.Text.Length) > 12000) {
+            throw new ArgumentException(
+                "Slack Markdown blocks cannot contain more than 12000 characters in total.", nameof(blocks));
+        }
+        if (blocks.OfType<SlackChartBlock>().Count() > 2) {
+            throw new ArgumentException("Slack messages cannot contain more than two charts.", nameof(blocks));
+        }
         if (blocks.OfType<SlackTableBlock>().Sum(static table =>
             table.Rows.Sum(static row => row.Sum(static cell => cell.Length))) > 10000) {
             throw new ArgumentException("Slack tables cannot contain more than 10000 characters in total.", nameof(blocks));
         }
     }
 
-    private static void ValidateElement(SlackBlockElement element, bool allowTextInput) {
+    private static void ValidateChart(SlackChartBlock chart) {
+        ValidateLabel(chart.Title, 50, "Slack chart titles");
+        if (chart.Series.Count is < 1 or > 12 || chart.Series.Any(static series => series is null) ||
+            chart.Kind == SlackChartKind.Pie && chart.Series.Count != 1) {
+            throw new ArgumentException("Slack charts require one to twelve series, and a pie chart exactly one.", nameof(chart));
+        }
+        var maximumPoints = chart.Kind == SlackChartKind.Pie ? 12 : 20;
+        foreach (var series in chart.Series) {
+            if (series.Points.Count < 1 || series.Points.Count > maximumPoints ||
+                series.Points.Any(static point => point is null)) {
+                throw new ArgumentException(
+                    $"This Slack chart requires one to {maximumPoints} values in every series.", nameof(chart));
+            }
+            foreach (var point in series.Points) {
+                ValidateLabel(point.Label, 20, "Slack chart labels");
+                if (double.IsNaN(point.Value) || double.IsInfinity(point.Value) ||
+                    chart.Kind == SlackChartKind.Pie && point.Value <= 0) {
+                    throw new ArgumentException(
+                        "Slack chart values must be finite, and pie slices larger than zero.", nameof(chart));
+                }
+            }
+        }
+        if (chart.Kind == SlackChartKind.Pie) {
+            if (chart.XAxisTitle is not null || chart.YAxisTitle is not null) {
+                throw new ArgumentException("Slack pie charts have no axis titles.", nameof(chart));
+            }
+            return;
+        }
+        if (chart.XAxisTitle is not null) {
+            ValidateLabel(chart.XAxisTitle, 50, "Slack chart axis titles");
+        }
+        if (chart.YAxisTitle is not null) {
+            ValidateLabel(chart.YAxisTitle, 50, "Slack chart axis titles");
+        }
+        foreach (var series in chart.Series) {
+            ValidateLabel(series.Name, 20, "Slack chart series names");
+        }
+        if (chart.Series.Select(static series => series.Name).Distinct(StringComparer.Ordinal).Count() != chart.Series.Count) {
+            throw new ArgumentException("Slack chart series names must be unique.", nameof(chart));
+        }
+        var categories = new HashSet<string>(
+            chart.Series[0].Points.Select(static point => point.Label), StringComparer.Ordinal);
+        if (chart.Series.Any(series => series.Points.Count != categories.Count ||
+            !categories.SetEquals(series.Points.Select(static point => point.Label)))) {
+            throw new ArgumentException("Every Slack chart series requires the same labels, each used once.", nameof(chart));
+        }
+    }
+
+    private static void ValidateOptions(IList<SlackOption> options, int maximum, bool allowUrl, string label) {
+        if (options.Count < 1 || options.Count > maximum || options.Any(static option => option is null)) {
+            throw new ArgumentException($"{label} require one to {maximum} options.", nameof(options));
+        }
+        foreach (var option in options) {
+            ValidateLabel(option.Text, 75, "Slack option texts");
+            ValidateLabel(option.Value, 150, "Slack option values");
+            if (option.Description is not null) {
+                ValidateLabel(option.Description, 75, "Slack option descriptions");
+            }
+            if (option.Url is not null && (!allowUrl || !option.Url.IsAbsoluteUri ||
+                option.Url.Scheme != Uri.UriSchemeHttps || option.Url.AbsoluteUri.Length > 3000)) {
+                throw new ArgumentException(
+                    "Slack option addresses work only in overflow menus and must be absolute HTTPS URIs of at most 3000 characters.",
+                    nameof(options));
+            }
+        }
+        if (options.Select(static option => option.Value).Distinct(StringComparer.Ordinal).Count() != options.Count) {
+            throw new ArgumentException("Slack option values must be unique.", nameof(options));
+        }
+    }
+
+    private static void ValidateInitialValues(IList<string> values, IList<SlackOption>? options, bool multiple) {
+        if (!multiple && values.Count > 1) {
+            throw new ArgumentException("This Slack element accepts one initial value.", nameof(values));
+        }
+        if (values.Any(string.IsNullOrWhiteSpace) ||
+            options is not null && values.Any(value => options.All(option => option.Value != value))) {
+            throw new ArgumentException("Slack initial values must match the value of an option.", nameof(values));
+        }
+    }
+
+    private static void ValidateInteractive(SlackInteractiveElement element, string? placeholder = null) {
+        ValidateIdentifier(element.ActionId, 255, "Slack action identifiers");
+        if (placeholder is not null) {
+            ValidateLabel(placeholder, 150, "Slack placeholders");
+        }
+        if (element.Confirm is { } dialog) {
+            ValidateLabel(dialog.Title, 100, "Slack confirmation titles");
+            ValidateLabel(dialog.Text, 300, "Slack confirmation texts");
+            ValidateLabel(dialog.Confirm, 30, "Slack confirmation buttons");
+            ValidateLabel(dialog.Deny, 30, "Slack confirmation buttons");
+        }
+    }
+
+    private static void ValidateLabel(string? value, int maximumLength, string label) {
+        if (string.IsNullOrWhiteSpace(value) || value!.Length > maximumLength) {
+            throw new ArgumentException($"{label} must contain between 1 and {maximumLength} characters.", nameof(value));
+        }
+    }
+
+    private enum ElementPlace {
+        Section,
+        Actions,
+        Input
+    }
+
+    private static void ValidateElement(SlackBlockElement element, ElementPlace place) {
         if (element is null) {
             throw new ArgumentException("Slack element collections cannot contain null values.", nameof(element));
         }
+        if (element is SlackSelectElement select) {
+            ValidateInteractive(select, select.Placeholder);
+            var isStatic = select.Source == SlackSelectSource.Options;
+            if (isStatic) {
+                ValidateOptions(select.Options, 100, allowUrl: false, "Slack select menus");
+            } else if (select.Options.Count > 0) {
+                throw new ArgumentException("Slack menus for people and channels cannot list options.", nameof(element));
+            }
+            ValidateInitialValues(select.InitialValues, isStatic ? select.Options : null, select.Multiple);
+            if (select.MaximumSelected is not null && (!select.Multiple || select.MaximumSelected < 1)) {
+                throw new ArgumentException(
+                    "A Slack selection limit must be positive and requires a menu with multiple choices.", nameof(element));
+            }
+            return;
+        }
+        if (element is SlackOverflowElement overflow && place != ElementPlace.Input) {
+            ValidateInteractive(overflow);
+            ValidateOptions(overflow.Options, 5, allowUrl: true, "Slack overflow menus");
+            return;
+        }
+        if (element is SlackChoicesElement choices) {
+            ValidateInteractive(choices);
+            ValidateOptions(choices.Options, 10, allowUrl: false, "Slack checkbox and radio button lists");
+            ValidateInitialValues(choices.InitialValues, choices.Options, choices.Multiple);
+            return;
+        }
+        if (element is SlackDatePickerElement picker) {
+            ValidateInteractive(picker, picker.Placeholder);
+            if (picker.Kind == SlackDatePickerKind.DateTime && (place == ElementPlace.Section || picker.Placeholder is not null)) {
+                throw new ArgumentException(
+                    "Slack date and time pickers cannot stand next to a section and have no placeholder.", nameof(element));
+            }
+            return;
+        }
         if (element is SlackButtonElement button) {
-            if (allowTextInput) {
+            ValidateInteractive(button);
+            if (place == ElementPlace.Input) {
                 throw new ArgumentException("Slack input blocks require an input-capable element.", nameof(element));
             }
             ValidatePlainText(button.Text, 75, "Slack button text");
-            ValidateIdentifier(button.ActionId, 255, "Slack button action identifiers");
             if (button.Value?.Length > 2000 || button.Value?.Any(char.IsControl) == true ||
                 button.AccessibilityLabel?.Length > 75 || button.AccessibilityLabel?.Any(char.IsControl) == true) {
                 throw new ArgumentException("Slack button value or accessibility label exceeds provider limits.", nameof(element));
@@ -190,7 +349,7 @@ internal static class SlackMessageValidator {
             }
             return;
         }
-        if (element is SlackPlainTextInputElement input && allowTextInput) {
+        if (element is SlackPlainTextInputElement input && place == ElementPlace.Input) {
             ValidateIdentifier(input.ActionId, 255, "Slack input action identifiers");
             if (input.InitialValue?.Length > 3000 || input.MinimumLength is < 0 or > 3000 ||
                 input.MaximumLength is < 1 or > 3000 || input.MinimumLength is not null &&
@@ -202,7 +361,7 @@ internal static class SlackMessageValidator {
             }
             return;
         }
-        throw new ArgumentException($"Unsupported Slack element type '{element.GetType().Name}'.", nameof(element));
+        throw new ArgumentException($"Slack does not support '{element.GetType().Name}' in this place.", nameof(element));
     }
 
     private static void ValidatePlainText(SlackTextObject text, int maximumLength, string label) {

@@ -122,7 +122,7 @@ internal sealed class DiscordBotMessageSender :
         CancellationToken cancellationToken) {
         using var request = CreateAuthorizedRequest(
             HttpMethod.Post,
-            $"channels/{Uri.EscapeDataString(channelId)}/messages");
+            $"channels/{Uri.EscapeDataString(channelId)}/{(message.ForumPost is null ? "messages" : "threads")}");
         request.Content = DiscordHttpContentFactory.Create(message, target);
         using var response = await _httpClient
             .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
@@ -130,7 +130,9 @@ internal sealed class DiscordBotMessageSender :
         var responseBody = await MessageHttpResponseReader
             .ReadUtf8BodyAsync(response, cancellationToken)
             .ConfigureAwait(false);
-        return DiscordHttpResponseSupport.CreateResult(response, responseBody, target, target.DeliveryMethod);
+        return message.ForumPost is null
+            ? DiscordHttpResponseSupport.CreateResult(response, responseBody, target, target.DeliveryMethod)
+            : DiscordHttpResponseSupport.CreateForumPostResult(response, responseBody, target);
     }
 
     private HttpRequestMessage CreateAuthorizedRequest(HttpMethod method, string relativeUri) {

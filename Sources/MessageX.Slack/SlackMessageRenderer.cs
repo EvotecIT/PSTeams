@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -194,6 +195,19 @@ internal static class SlackMessageRenderer {
             }
             return payload;
         }
+        if (block is SlackMarkdownBlock markdown) {
+            // Slack ignores block identifiers on Markdown blocks.
+            return new Dictionary<string, object?> { ["type"] = markdown.Type, ["text"] = markdown.Text };
+        }
+        if (block is SlackChartBlock chart) {
+            var payload = new Dictionary<string, object?> {
+                ["type"] = chart.Type,
+                ["title"] = chart.Title,
+                ["chart"] = RenderChart(chart)
+            };
+            AddOptional(payload, "block_id", chart.BlockId);
+            return payload;
+        }
         if (block is SlackInputBlock input) {
             var payload = new Dictionary<string, object?> {
                 ["type"] = input.Type,
@@ -208,6 +222,33 @@ internal static class SlackMessageRenderer {
 
         throw new ArgumentException($"Unsupported Slack block type '{block.GetType().Name}'.", nameof(block));
     }
+
+    private static Dictionary<string, object?> RenderChart(SlackChartBlock chart) {
+        if (chart.Kind == SlackChartKind.Pie) {
+            return new Dictionary<string, object?> {
+                ["type"] = "pie",
+                ["segments"] = RenderPoints(chart.Series[0])
+            };
+        }
+        var axis = new Dictionary<string, object?> {
+            ["categories"] = chart.Series[0].Points.Select(static point => point.Label).ToArray()
+        };
+        AddOptional(axis, "x_label", chart.XAxisTitle);
+        AddOptional(axis, "y_label", chart.YAxisTitle);
+        return new Dictionary<string, object?> {
+            ["type"] = chart.Kind.ToString().ToLowerInvariant(),
+            ["series"] = chart.Series.Select(static series => new Dictionary<string, object?> {
+                ["name"] = series.Name,
+                ["data"] = RenderPoints(series)
+            }).ToArray(),
+            ["axis_config"] = axis
+        };
+    }
+
+    private static Dictionary<string, object?>[] RenderPoints(SlackChartSeries series) =>
+        series.Points.Select(static point => new Dictionary<string, object?> {
+            ["label"] = point.Label, ["value"] = point.Value
+        }).ToArray();
 
     internal static Dictionary<string, object?> RenderText(SlackTextObject text) {
         var payload = new Dictionary<string, object?> {
@@ -237,6 +278,50 @@ internal static class SlackMessageRenderer {
                 _ => null
             });
             AddOptional(payload, "accessibility_label", button.AccessibilityLabel);
+            AddOptional(payload, "confirm", RenderConfirm(button.Confirm));
+            return payload;
+        }
+        if (element is SlackSelectElement select) {
+            var payload = CreateInteractive(select, select.Placeholder);
+            if (select.Source == SlackSelectSource.Options) {
+                AddOptions(payload, select.Options, select.InitialValues, select.Multiple);
+            } else if (select.InitialValues.Count > 0) {
+                var name = select.Source switch {
+                    SlackSelectSource.Users => "initial_user",
+                    SlackSelectSource.Channels => "initial_channel",
+                    _ => "initial_conversation"
+                };
+                payload[select.Multiple ? name + "s" : name] =
+                    select.Multiple ? select.InitialValues.ToArray() : select.InitialValues[0];
+            }
+            AddOptional(payload, "max_selected_items", select.MaximumSelected);
+            return payload;
+        }
+        if (element is SlackOverflowElement overflow) {
+            var payload = CreateInteractive(overflow);
+            payload["options"] = overflow.Options.Select(RenderOption).ToArray();
+            return payload;
+        }
+        if (element is SlackChoicesElement choices) {
+            var payload = CreateInteractive(choices);
+            AddOptions(payload, choices.Options, choices.InitialValues, choices.Multiple);
+            return payload;
+        }
+        if (element is SlackDatePickerElement picker) {
+            var payload = CreateInteractive(picker, picker.Placeholder);
+            if (picker.InitialValue is { } initial) {
+                switch (picker.Kind) {
+                    case SlackDatePickerKind.Time:
+                        payload["initial_time"] = initial.ToString("HH:mm", CultureInfo.InvariantCulture);
+                        break;
+                    case SlackDatePickerKind.DateTime:
+                        payload["initial_date_time"] = initial.ToUnixTimeSeconds();
+                        break;
+                    default:
+                        payload["initial_date"] = initial.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                        break;
+                }
+            }
             return payload;
         }
         if (element is SlackPlainTextInputElement input) {
@@ -252,6 +337,56 @@ internal static class SlackMessageRenderer {
             return payload;
         }
         throw new ArgumentException($"Unsupported Slack element type '{element.GetType().Name}'.", nameof(element));
+    }
+
+    private static Dictionary<string, object?> CreateInteractive(
+        SlackInteractiveElement element,
+        string? placeholder = null) {
+        var payload = new Dictionary<string, object?> {
+            ["type"] = element.Type,
+            ["action_id"] = element.ActionId
+        };
+        AddOptional(payload, "placeholder", placeholder is null ? null : RenderText(SlackTextObject.Plain(placeholder)));
+        AddOptional(payload, "confirm", RenderConfirm(element.Confirm));
+        return payload;
+    }
+
+    private static void AddOptions(
+        Dictionary<string, object?> payload,
+        List<SlackOption> options,
+        List<string> initialValues,
+        bool multiple) {
+        payload["options"] = options.Select(RenderOption).ToArray();
+        // Slack compares the complete option, so the chosen ones are written out again.
+        var initial = options.Where(option => initialValues.Contains(option.Value)).Select(RenderOption).ToArray();
+        if (initial.Length > 0) {
+            payload[multiple ? "initial_options" : "initial_option"] = multiple ? initial : initial[0];
+        }
+    }
+
+    private static Dictionary<string, object?> RenderOption(SlackOption option) {
+        var payload = new Dictionary<string, object?> {
+            ["text"] = RenderText(SlackTextObject.Plain(option.Text)),
+            ["value"] = option.Value
+        };
+        AddOptional(payload, "description",
+            option.Description is null ? null : RenderText(SlackTextObject.Plain(option.Description)));
+        AddOptional(payload, "url", option.Url?.AbsoluteUri);
+        return payload;
+    }
+
+    private static Dictionary<string, object?>? RenderConfirm(SlackConfirmDialog? dialog) {
+        if (dialog is null) {
+            return null;
+        }
+        var payload = new Dictionary<string, object?> {
+            ["title"] = RenderText(SlackTextObject.Plain(dialog.Title)),
+            ["text"] = RenderText(SlackTextObject.Plain(dialog.Text)),
+            ["confirm"] = RenderText(SlackTextObject.Plain(dialog.Confirm)),
+            ["deny"] = RenderText(SlackTextObject.Plain(dialog.Deny))
+        };
+        AddOptional(payload, "style", dialog.Danger ? "danger" : null);
+        return payload;
     }
 
     private static void AddOptional(Dictionary<string, object?> payload, string name, object? value) {
