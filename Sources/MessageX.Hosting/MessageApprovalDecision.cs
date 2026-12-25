@@ -26,7 +26,7 @@ public sealed class MessageApprovalDecision {
         Comment = string.IsNullOrWhiteSpace(comment) ? null : comment;
         SenderId = senderId!;
         SenderName = senderName;
-        Message = message ?? throw new ArgumentNullException(nameof(message));
+        Message = OwnMessage(message ?? throw new ArgumentNullException(nameof(message)));
     }
 
     /// <summary>Your identifier of the request.</summary>
@@ -49,4 +49,18 @@ public sealed class MessageApprovalDecision {
 
     /// <summary>Message with the card. Use it to update the card for everyone.</summary>
     public MessageReference Message { get; }
+
+    // Received events grant no operations. Providers send button events only to the app that owns the message, so
+    // the app can change this one.
+    private static MessageReference OwnMessage(MessageReference source) => new(source.Provider, source.MessageId) {
+        InstallationId = source.InstallationId,
+        ScopeId = source.ScopeId,
+        ConversationId = source.ConversationId,
+        ConversationKind = source.ConversationKind,
+        ThreadId = source.ThreadId,
+        CorrelationId = source.CorrelationId,
+        Timestamp = source.Timestamp,
+        Capabilities = source.Capabilities |
+            MessageCapabilities.Reply | MessageCapabilities.Update | MessageCapabilities.Delete
+    };
 }

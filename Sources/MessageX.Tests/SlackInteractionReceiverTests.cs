@@ -464,6 +464,20 @@ public sealed class SlackInteractionReceiverTests {
         Assert.Equal("U123", decision.SenderId);
         Assert.Equal("1787418599.000100", decision.Message.MessageId);
         Assert.Contains("hooks.slack.com", response!.ResponseUrl);
+
+        var api = new RecordingApi("""{"ok":true,"channel":"C123","ts":"1787418599.000100"}""");
+        using var http = new HttpClient(api);
+        var destination = new SlackDestination(
+            SlackMessageTarget.ForConversation("C123"),
+            client: new SlackClient(SlackConnection.ForBotToken("xoxb-test"), http));
+        var updated = await destination.UpdateAsync(
+            new MessageCard { Title = "Deploy?" }.ToDecided("Rejected", approved: false, decision.Comment),
+            decision.Message,
+            TestContext.Current.CancellationToken);
+        Assert.True(updated.IsSuccess);
+        var request = Assert.Single(api.Requests);
+        Assert.EndsWith("/chat.update", request.Address);
+        Assert.Contains("1787418599.000100", request.Body);
     }
 
     private static MessageReceiveResult<SlackInteractionEvent> Receive(string body) =>
@@ -491,5 +505,17 @@ public sealed class SlackInteractionReceiverTests {
         Buffer.BlockCopy(requestBody, 0, signed, prefix.Length, requestBody.Length);
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(SigningSecret));
         return "v0=" + string.Concat(hmac.ComputeHash(signed).Select(value => value.ToString("x2")));
+    }
+
+    private sealed class RecordingApi(string response) : HttpMessageHandler {
+        public List<(string Address, string Body)> Requests { get; } = new();
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken) {
+            Requests.Add((request.RequestUri!.AbsoluteUri, await request.Content!.ReadAsStringAsync(cancellationToken)));
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK) {
+                Content = new StringContent(response, Encoding.UTF8, "application/json")
+            };
+        }
     }
 }
