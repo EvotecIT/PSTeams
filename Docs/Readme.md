@@ -127,8 +127,14 @@ Creates a Discord incoming-webhook target, optionally within an existing thread.
 ### [New-MessageAlert](New-MessageAlert.md)
 Creates an alert card, or its recovery message, with a consistent layout.
 
+### [New-MessageApproval](New-MessageApproval.md)
+Creates Approve and Reject buttons with your own texts or a comment field, for any message card.
+
 ### [New-MessageCard](New-MessageCard.md)
 Creates a card that looks right in Teams, Slack, and Discord.
+
+### [New-MessageDigest](New-MessageDigest.md)
+Creates one card from many events. The most serious items are listed first and decide the severity.
 
 ### [New-MessageMention](New-MessageMention.md)
 Creates a mention that notifies a person or group in Teams, Slack, and Discord.
@@ -173,7 +179,7 @@ Creates a Slack Block Kit header.
 Creates a Slack Block Kit image.
 
 ### [New-SlackInput](New-SlackInput.md)
-Creates a Slack modal input block.
+Creates a labeled input field for a Slack message or modal.
 
 ### [New-SlackMarkdown](New-SlackMarkdown.md)
 Creates a Slack block with standard Markdown, including headings, lists, tables, and code blocks.
@@ -191,7 +197,7 @@ Creates an option for a Slack menu, checkbox list, or radio button list. Plain s
 Creates a compact Slack "..." menu.
 
 ### [New-SlackPlainTextInput](New-SlackPlainTextInput.md)
-Creates a Slack modal plain-text input element.
+Creates a plain-text element for New-SlackInput.
 
 ### [New-SlackSection](New-SlackSection.md)
 Creates a Slack Block Kit section.
@@ -288,9 +294,6 @@ Creates a checkbox for a card that a Teams bot sends. The bot receives true or f
 
 ### [New-TeamsAdaptiveToggleVisibilityAction](New-TeamsAdaptiveToggleVisibilityAction.md)
 Creates a button that shows or hides card elements.
-
-### [New-TeamsApproval](New-TeamsApproval.md)
-Creates a message with Approve and Reject buttons for a Teams bot.
 
 ### [New-TeamsConnection](New-TeamsConnection.md)
 Creates a Teams bot connection without exposing its client secret.

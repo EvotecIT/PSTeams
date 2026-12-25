@@ -4,25 +4,26 @@ Module Name: MessageX
 online version: https://github.com/EvotecIT/MessageX
 schema: 2.0.0
 ---
-# New-TeamsApproval
+# New-MessageApproval
 ## SYNOPSIS
-Creates a message with Approve and Reject buttons for a Teams bot.
+Creates Approve and Reject buttons with your own texts or a comment field, for any message card.
 
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-TeamsApproval [-Card] <MessageCard> [-RequestId] <string> [-CommentLabel <string>] [-ApproveText <string>] [-RejectText <string>] [<CommonParameters>]
+New-MessageApproval [-RequestId] <string> [-CommentLabel <string>] [-ApproveText <string>] [-RejectText <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
-PowerShell sends the message, but it cannot wait for the answer. The application that hosts the bot receives it,
-for example with OnTeamsApproval from MessageX.Teams.Hosting.AspNetCore.
+Teams needs a bot. In Slack and Discord, the app or bot that sends the card must receive its interactions.
+PowerShell sends the card, but it cannot wait for the answer. The application that hosts the bot receives it with
+OnTeamsApproval, OnSlackApproval, or OnDiscordApproval from the hosting packages.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 ```powershell
-$card = New-MessageCard -Title 'Deploy version 2.1?' -Text 'All tests passed.'; New-TeamsApproval $card -RequestId 'deploy-42' -CommentLabel 'Comment' | Send-TeamsMessage -Target $channel -Connection $bot
+New-MessageCard 'Deploy version 2.1?' 'All tests passed.' -Approval (New-MessageApproval 'deploy-42' -CommentLabel 'Comment') | Send-Message -To Releases
 ```
 
 
@@ -44,24 +45,8 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -Card
-Description of the request, created by New-MessageCard.
-
-```yaml
-Type: MessageCard
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values:
-
-Required: True
-Position: 0
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
-```
-
 ### -CommentLabel
-Adds a comment field with this label.
+Adds a comment field with this label in Teams and Slack. Discord messages cannot contain fields.
 
 ```yaml
 Type: String
@@ -93,7 +78,7 @@ Accept wildcard characters: False
 ```
 
 ### -RequestId
-Your identifier of the request. The bot receives it with the answer.
+Your identifier of the request, with up to 80 characters. It comes back with the answer.
 
 ```yaml
 Type: String
@@ -102,7 +87,7 @@ Aliases: None
 Possible values:
 
 Required: True
-Position: 1
+Position: 0
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
@@ -113,11 +98,11 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## INPUTS
 
-- `MessageX.Core.MessageCard`
+- `None`
 
 ## OUTPUTS
 
-- `MessageX.Teams.TeamsMessageRequest`
+- `MessageX.Core.MessageCardApproval`
 
 ## RELATED LINKS
 

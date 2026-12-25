@@ -21,12 +21,17 @@ public abstract class NewMessageCardCmdletBase : PSCmdlet {
     [Parameter]
     public object[]? Files { get; set; }
 
+    /// <summary>Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.</summary>
+    [Parameter]
+    public MessageCardApproval? Approval { get; set; }
+
     /// <summary>Adds the shared content, checks the card, and writes it.</summary>
     protected void WriteCard(MessageCard card) {
         MessageCardPowerShellSupport.AddFacts(card, Facts);
         MessageCardPowerShellSupport.AddLinks(card, Links);
         MessageCardPowerShellSupport.AddMentions(card, Mentions);
         MessageCardPowerShellSupport.AddFiles(card, Files, SessionState);
+        card.Approval = Approval;
         card.Prepare();
         WriteObject(card);
     }

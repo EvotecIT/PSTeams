@@ -6,7 +6,7 @@ schema: 2.0.0
 ---
 # New-SlackPlainTextInput
 ## SYNOPSIS
-Creates a Slack modal plain-text input element.
+Creates a plain-text element for New-SlackInput.
 
 ## SYNTAX
 ### __AllParameterSets

@@ -50,6 +50,9 @@ public static class SlackCardRenderer {
         if (card.ImageUrl is not null) {
             message.Blocks.Add(new SlackImageBlock { ImageUrl = card.ImageUrl, AltText = card.ImageDescription! });
         }
+        if (card.Approval is not null) {
+            AddApproval(message, card.Approval);
+        }
         if (card.Links.Count > 0) {
             var actions = new SlackActionsBlock();
             for (var index = 0; index < card.Links.Count; index++) {
@@ -89,6 +92,34 @@ public static class SlackCardRenderer {
                     : Literal(string.Join(" ", group.Select(static mention => "@" + mention.Name)))
             });
         }
+    }
+
+    private static void AddApproval(SlackMessageRequest message, MessageCardApproval approval) {
+        if (approval.CommentLabel is not null) {
+            message.Blocks.Add(new SlackInputBlock {
+                Label = Literal(approval.CommentLabel),
+                Optional = true,
+                Element = new SlackPlainTextInputElement {
+                    ActionId = MessageCardApproval.CommentKey,
+                    Multiline = true,
+                    MaximumLength = MessageCardApproval.MaximumCommentLength
+                }
+            });
+        }
+        var actions = new SlackActionsBlock();
+        actions.Elements.Add(new SlackButtonElement {
+            ActionId = MessageCardApproval.ApproveAction,
+            Text = Literal(approval.ApproveText),
+            Value = approval.RequestId,
+            Style = SlackButtonStyle.Primary
+        });
+        actions.Elements.Add(new SlackButtonElement {
+            ActionId = MessageCardApproval.RejectAction,
+            Text = Literal(approval.RejectText),
+            Value = approval.RequestId,
+            Style = SlackButtonStyle.Danger
+        });
+        message.Blocks.Add(actions);
     }
 
     private static void AddNote(SlackMessageRequest message, string? text) {

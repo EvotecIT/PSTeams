@@ -178,31 +178,6 @@ public sealed class TeamsBotTests {
     }
 
     [Fact]
-    public async Task ApprovalButtonsCarryTheRequestAndNeedABot() {
-        var approval = new TeamsApproval("deploy-42", new MessageCard { Title = "Deploy?" }) { CommentLabel = "Comment" };
-        var message = approval.ToTeamsMessage();
-        using var json = JsonDocument.Parse(TeamsJsonSerializer.SerializeCard(message.AdaptiveCard!));
-        var actions = json.RootElement.GetProperty("actions");
-
-        Assert.Equal("1.4", json.RootElement.GetProperty("version").GetString());
-        Assert.Equal("Action.Execute", actions[0].GetProperty("type").GetString());
-        Assert.Equal(TeamsApproval.ApproveVerb, actions[0].GetProperty("verb").GetString());
-        Assert.Equal("deploy-42", actions[1].GetProperty("data").GetProperty(TeamsApproval.RequestIdKey).GetString());
-        Assert.Contains(json.RootElement.GetProperty("body").EnumerateArray(),
-            element => element.GetProperty("type").GetString() == "Input.Text");
-
-        var decided = TeamsJsonSerializer.Serialize(approval.ToDecidedMessage("Approved by Anna", approved: true, "Go"));
-        Assert.DoesNotContain("Action.Execute", decided);
-        Assert.Contains("Approved by Anna", decided);
-
-        var handler = new Handler();
-        using var webhook = new TeamsClient(new HttpClient(handler));
-        await Assert.ThrowsAsync<ArgumentException>(() => webhook.SendAsync(
-            message, TeamsMessageTarget.ForWorkflowWebhook(new Uri("https://example.test/secret")), Token));
-        Assert.Empty(handler.Requests);
-    }
-
-    [Fact]
     public async Task RefreshInANestedCardNeedsABot() {
         var card = new TeamsAdaptiveCard();
         card.Actions.Add(new TeamsAdaptiveShowCardAction {

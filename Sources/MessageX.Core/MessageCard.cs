@@ -4,7 +4,7 @@ namespace MessageX.Core;
 
 /// <summary>
 /// A simple card that every provider can render: a title, mentions, text, facts, a table,
-/// an image, files, links, and a footer.
+/// an image, files, links, approval buttons, and a footer.
 /// All text is literal. Providers escape their own markup, so names such as <c>app_pool_01</c> stay intact.
 /// Use the provider-native message types when a card needs layout or interaction beyond this.
 /// </summary>
@@ -36,6 +36,7 @@ public sealed class MessageCard {
     private const int MaximumLinkTitleLength = 75;
     private const int MaximumCardLength = 5900;
     private const int MaximumMentionLength = 80;
+    private const int DecisionFacts = 2;
 
     /// <summary>Severity used for the accent color and title symbol.</summary>
     public MessageSeverity Severity { get; set; }
@@ -65,6 +66,12 @@ public sealed class MessageCard {
 
     /// <summary>Link buttons, in display order.</summary>
     public IList<MessageCardLink> Links { get; } = new List<MessageCardLink>();
+
+    /// <summary>
+    /// Optional Approve and Reject buttons. Teams needs a bot for them. In Slack and Discord, the app or bot that
+    /// sends the card must receive its interactions.
+    /// </summary>
+    public MessageCardApproval? Approval { get; set; }
 
     /// <summary>Optional HTTPS image shown below the content.</summary>
     public Uri? ImageUrl { get; set; }
@@ -98,6 +105,43 @@ public sealed class MessageCard {
     }
 
     /// <summary>
+    /// Returns a copy that shows the decision instead of the buttons of <see cref="Approval"/>. Use it to update the
+    /// message. The copy has no files, because an update cannot send them again.
+    /// </summary>
+    /// <param name="decision">Decision, such as <c>Approved by Anna Nowak</c>.</param>
+    /// <param name="approved">Whether the request was approved. It decides the severity of the card.</param>
+    /// <param name="comment">Comment of the person who decided.</param>
+    public MessageCard ToDecided(string decision, bool approved, string? comment = null) {
+        if (string.IsNullOrWhiteSpace(decision)) {
+            throw new ArgumentException("The text of the decision is required.", nameof(decision));
+        }
+        var card = new MessageCard {
+            Severity = approved ? MessageSeverity.Success : MessageSeverity.Error,
+            Title = Title,
+            Text = Text,
+            Table = Table,
+            ImageUrl = ImageUrl,
+            ImageDescription = ImageDescription,
+            Footer = Footer,
+            Timestamp = Timestamp
+        };
+        foreach (var mention in Mentions) {
+            card.Mentions.Add(mention);
+        }
+        foreach (var fact in Facts) {
+            card.Facts.Add(fact);
+        }
+        card.Facts.Add(new MessageCardFact("Decision", decision));
+        if (!string.IsNullOrWhiteSpace(comment)) {
+            card.Facts.Add(new MessageCardFact("Comment", comment));
+        }
+        foreach (var link in Links) {
+            card.Links.Add(link);
+        }
+        return card;
+    }
+
+    /// <summary>
     /// Validates the card and returns a copy that fits every supported provider.
     /// Overlong text is shortened with an ellipsis, so an alert is still delivered.
     /// </summary>
@@ -111,6 +155,11 @@ public sealed class MessageCard {
         }
         if (Facts.Count > MaximumFacts || Facts.Any(static fact => fact is null)) {
             throw new ArgumentException($"A message card supports up to {MaximumFacts} non-null facts.", nameof(Facts));
+        }
+        if (Approval is not null && Facts.Count > MaximumFacts - DecisionFacts) {
+            throw new ArgumentException(
+                $"A message card with an approval supports up to {MaximumFacts - DecisionFacts} facts, because the decision needs the others.",
+                nameof(Facts));
         }
         if (Links.Count > MaximumLinks || Links.Any(static link => link is null)) {
             throw new ArgumentException($"A message card supports up to {MaximumLinks} non-null links.", nameof(Links));
@@ -139,7 +188,8 @@ public sealed class MessageCard {
             ImageDescription = Shorten(SingleLine(ImageDescription), MaximumTitleLength) ?? title ?? "Image",
             Footer = Shorten(SingleLine(Footer), MaximumFooterLength),
             Timestamp = Timestamp,
-            Table = Table?.Prepare()
+            Table = Table?.Prepare(),
+            Approval = Approval?.Prepare()
         };
         AddMentions(card);
         foreach (var file in Files) {

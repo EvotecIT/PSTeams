@@ -1,6 +1,6 @@
 namespace MessageX.Slack;
 
-/// <summary>An input block used inside a Slack modal view.</summary>
+/// <summary>A labeled input field in a Slack message or modal view. A message sends its values when a button is selected.</summary>
 public sealed class SlackInputBlock : SlackBlock {
     /// <inheritdoc />
     public override string Type => "input";

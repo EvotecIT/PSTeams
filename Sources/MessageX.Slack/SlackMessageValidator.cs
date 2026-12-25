@@ -24,7 +24,7 @@ internal static class SlackMessageValidator {
         }
 
         foreach (var block in message.Blocks) {
-            ValidateBlock(block, allowInput: false);
+            ValidateBlock(block, isModal: false);
         }
         ValidateSharedLimits(message.Blocks);
     }
@@ -48,7 +48,7 @@ internal static class SlackMessageValidator {
             throw new ArgumentException("Slack modal views containing input blocks require a submit label.", nameof(view));
         }
         foreach (var block in view.Blocks) {
-            ValidateBlock(block, allowInput: true);
+            ValidateBlock(block, isModal: true);
         }
         ValidateSharedLimits(view.Blocks);
     }
@@ -67,7 +67,7 @@ internal static class SlackMessageValidator {
         }
     }
 
-    private static void ValidateBlock(SlackBlock block, bool allowInput) {
+    private static void ValidateBlock(SlackBlock block, bool isModal) {
         if (block is null) {
             throw new ArgumentException("Slack Block Kit collections cannot contain null blocks.", nameof(block));
         }
@@ -137,16 +137,13 @@ internal static class SlackMessageValidator {
             return;
         }
         if (block is SlackChartBlock chart) {
-            if (allowInput) {
+            if (isModal) {
                 throw new ArgumentException("Slack modal views cannot contain charts.", nameof(block));
             }
             ValidateChart(chart);
             return;
         }
         if (block is SlackInputBlock input) {
-            if (!allowInput) {
-                throw new ArgumentException("Slack input blocks are supported only inside modal views.", nameof(block));
-            }
             ValidatePlainText(input.Label, 2000, "Slack input labels");
             if (input.Hint is not null) {
                 ValidatePlainText(input.Hint, 2000, "Slack input hints");

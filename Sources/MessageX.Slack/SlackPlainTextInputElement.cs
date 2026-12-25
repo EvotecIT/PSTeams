@@ -1,6 +1,6 @@
 namespace MessageX.Slack;
 
-/// <summary>A plain-text input used by Slack modal views.</summary>
+/// <summary>A plain-text input inside a Slack input block.</summary>
 public sealed class SlackPlainTextInputElement : SlackBlockElement {
     /// <inheritdoc />
     public override string Type => "plain_text_input";

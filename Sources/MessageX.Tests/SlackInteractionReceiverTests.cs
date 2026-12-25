@@ -437,6 +437,35 @@ public sealed class SlackInteractionReceiverTests {
             otherInstallation.Envelope?.DeduplicationKey);
     }
 
+    [Fact]
+    public async Task ApprovalHandlerReceivesTheDecisionAndTheCardMessage() {
+        const string json = """
+            {
+              "type":"block_actions","team":{"id":"T123"},"user":{"id":"U123"},"channel":{"id":"C123"},
+              "message":{"ts":"1787418599.000100"},"response_url":"https://hooks.slack.com/actions/T123/1/secret",
+              "actions":[{"type":"button","action_id":"messagex.reject","value":"deploy-42"}],
+              "state":{"values":{"field":{"messagex.comment":{"type":"plain_text_input","value":"Not today"}}}}
+            }
+            """;
+        var received = Receive(PayloadForm(json));
+        var router = new MessageRouter();
+        MessageApprovalDecision? decision = null;
+        SlackTransientInteractionContext? response = null;
+        router.OnSlackApproval((answer, context, _) => {
+            (decision, response) = (answer, context);
+            return Task.CompletedTask;
+        });
+
+        await router.DispatchAsync(received.Route!, received.Envelope!, TestContext.Current.CancellationToken);
+
+        Assert.False(decision!.Approved);
+        Assert.Equal("deploy-42", decision.RequestId);
+        Assert.Equal("Not today", decision.Comment);
+        Assert.Equal("U123", decision.SenderId);
+        Assert.Equal("1787418599.000100", decision.Message.MessageId);
+        Assert.Contains("hooks.slack.com", response!.ResponseUrl);
+    }
+
     private static MessageReceiveResult<SlackInteractionEvent> Receive(string body) =>
         SlackInteractionReceiver.Receive(
             Request(body),

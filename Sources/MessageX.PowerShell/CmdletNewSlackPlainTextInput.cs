@@ -2,7 +2,7 @@ using System.Management.Automation;
 
 namespace MessageX.PowerShell;
 
-/// <summary>Creates a Slack modal plain-text input element.</summary>
+/// <summary>Creates a plain-text element for New-SlackInput.</summary>
 /// <example>
 /// <summary>Create a bounded multiline reason input</summary>
 /// <code>New-SlackPlainTextInput -ActionId 'reason' -Multiline -MaximumLength 500 -Placeholder 'Explain the change'</code>

@@ -2,7 +2,7 @@ using System.Text;
 
 namespace MessageX.Discord;
 
-/// <summary>Turns a shared <see cref="MessageCard"/> into a Discord embed with link buttons.</summary>
+/// <summary>Turns a shared <see cref="MessageCard"/> into a Discord embed with buttons.</summary>
 public static class DiscordCardRenderer {
     private const int MaximumEmbedLength = 6000;
     private const int MaximumFactsLength = 4800;
@@ -73,6 +73,14 @@ public static class DiscordCardRenderer {
             message.Attachments.Add(DiscordAttachment.FromBytes(file.Name, file.ToArray(), file.Description));
         }
         message.Embeds.Add(embed);
+        if (card.Approval is not null) {
+            var row = new DiscordActionRow();
+            row.Components.Add(ApprovalButton(
+                DiscordButtonStyle.Success, card.Approval.ApproveText, MessageCardApproval.ApproveAction, card.Approval));
+            row.Components.Add(ApprovalButton(
+                DiscordButtonStyle.Danger, card.Approval.RejectText, MessageCardApproval.RejectAction, card.Approval));
+            message.Components.Add(row);
+        }
         if (card.Links.Any(FitsButton)) {
             var row = new DiscordActionRow();
             foreach (var link in card.Links.Where(FitsButton)) {
@@ -84,6 +92,11 @@ public static class DiscordCardRenderer {
         }
         return message;
     }
+
+    private static DiscordButton ApprovalButton(
+        DiscordButtonStyle style, string label, string action, MessageCardApproval approval) => new() {
+        Style = style, Label = label, CustomId = $"{action}:{approval.RequestId}"
+    };
 
     private static void AddMentions(DiscordMessageRequest message, IList<MessageCardMention> mentions) {
         if (mentions.Count == 0) {

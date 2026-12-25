@@ -11,7 +11,7 @@ Creates a card that announces a new product version.
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-MessageRelease [-Product] <string> [-Version] <string> [[-Text] <string>] [-BreakingChanges <string[]>] [-Changes <string[]>] [-PublishedAt <DateTimeOffset>] [-ReleaseNotesUrl <uri>] [-DownloadUrl <uri>] [-Facts <IDictionary>] [-Links <Object>] [-Mentions <MessageCardMention[]>] [-Files <Object[]>] [<CommonParameters>]
+New-MessageRelease [-Product] <string> [-Version] <string> [[-Text] <string>] [-BreakingChanges <string[]>] [-Changes <string[]>] [-PublishedAt <DateTimeOffset>] [-ReleaseNotesUrl <uri>] [-DownloadUrl <uri>] [-Facts <IDictionary>] [-Links <Object>] [-Mentions <MessageCardMention[]>] [-Files <Object[]>] [-Approval <MessageCardApproval>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -26,6 +26,22 @@ New-MessageRelease 'Contoso Agent' '2.1.0' -Changes 'Faster startup', 'New dashb
 
 
 ## PARAMETERS
+
+### -Approval
+Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.
+
+```yaml
+Type: MessageCardApproval
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
 
 ### -BreakingChanges
 Changes that need action from users. They are listed first.

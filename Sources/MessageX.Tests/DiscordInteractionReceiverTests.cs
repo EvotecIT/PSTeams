@@ -506,6 +506,37 @@ public sealed class DiscordInteractionReceiverTests {
             otherInstallation.Envelope?.DeduplicationKey);
     }
 
+    [Fact]
+    public async Task ApprovalKeepsItsRequestThroughDurableStorage() {
+        const string json = """
+            {
+              "id":"100000000000000051","application_id":"100000000000000052","type":3,
+              "token":"token","guild_id":"100000000000000053","channel_id":"100000000000000054",
+              "channel":{"id":"100000000000000054","type":0},
+              "member":{"user":{"id":"100000000000000055"}},
+              "message":{"id":"100000000000000056"},
+              "data":{"custom_id":"messagex.approve:deploy:42","component_type":2}
+            }
+            """;
+        var received = Receive(json);
+        var codec = new DiscordInteractionDurableCodec();
+        var restored = codec.Decode(codec.Encode(received.Route!, received.Envelope!));
+        var router = new MessageRouter();
+        MessageApprovalDecision? decision = null;
+        router.OnDiscordApproval((answer, _, _) => {
+            decision = answer;
+            return Task.CompletedTask;
+        });
+
+        var result = await router.DispatchAsync(received.Route!, restored, TestContext.Current.CancellationToken);
+
+        Assert.True(result.RouteMatched);
+        Assert.True(decision!.Approved);
+        Assert.Equal("deploy:42", decision.RequestId);
+        Assert.Equal("100000000000000055", decision.SenderId);
+        Assert.Equal("100000000000000056", decision.Message.MessageId);
+    }
+
     private static MessageReceiveResult<DiscordInboundInteraction> Receive(string json) {
         var signature = Sign(Timestamp, json);
         return DiscordInteractionReceiver.Receive(

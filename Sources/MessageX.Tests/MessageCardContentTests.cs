@@ -175,6 +175,78 @@ public class MessageCardContentTests {
         Assert.Equal("Breaking changes\n\u2022 New config\n\nWhat's new\n\u2022 Faster", release.ToCard().Text);
     }
 
+    [Fact]
+    public void ApprovalAddsButtonsThatIdentifyTheRequest() {
+        var card = new MessageCard { Title = "Deploy?", Approval = new MessageCardApproval("deploy-42") { CommentLabel = "Comment" } };
+        card.Links.Add(new MessageCardLink("Changes", new Uri("https://example.test/changes")));
+
+        using var teams = JsonDocument.Parse(TeamsJsonSerializer.SerializeCard(card.ToTeamsMessage().AdaptiveCard!));
+        var actions = teams.RootElement.GetProperty("actions");
+        Assert.Equal("1.4", teams.RootElement.GetProperty("version").GetString());
+        Assert.Equal(
+            new[] { "messagex.approve", "messagex.reject" },
+            actions.EnumerateArray().Take(2).Select(action => action.GetProperty("verb").GetString()));
+        Assert.Equal("deploy-42", actions[1].GetProperty("data").GetProperty(TeamsCardRenderer.RequestIdKey).GetString());
+        Assert.Contains(teams.RootElement.GetProperty("body").EnumerateArray(),
+            element => element.GetProperty("type").GetString() == "Input.Text");
+
+        var slack = SlackJsonSerializer.Serialize(card.ToSlackMessage(), SlackWebhook);
+        Assert.Contains("\"type\":\"input\"", slack);
+        Assert.Contains("\"action_id\":\"messagex.approve\"", slack);
+        Assert.Contains("\"value\":\"deploy-42\"", slack);
+
+        var discord = DiscordJsonSerializer.Serialize(card.ToDiscordMessage(), DiscordChannel);
+        Assert.Contains("\"custom_id\":\"messagex.approve:deploy-42\"", discord);
+        Assert.Contains("\"custom_id\":\"messagex.reject:deploy-42\"", discord);
+    }
+
+    [Fact]
+    public async Task ApprovalIsNotSentWhereNobodyCanReceiveTheAnswer() {
+        var card = new MessageCard { Title = "Deploy?", Approval = new MessageCardApproval("deploy-42") };
+        var teams = new TeamsDestination(TeamsMessageTarget.ForWorkflowWebhook(new Uri("https://example.test/secret")));
+        await Assert.ThrowsAsync<ArgumentException>(() => teams.SendAsync(card, TestContext.Current.CancellationToken));
+
+        var discord = new DiscordDestination(
+            DiscordMessageTarget.ForIncomingWebhook(new Uri("https://discord.com/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwxyz123456")));
+        await Assert.ThrowsAsync<ArgumentException>(() => discord.SendAsync(card, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void DecidedCardReplacesTheButtonsWithTheDecision() {
+        var card = CardWithFiles();
+        card.Approval = new MessageCardApproval("deploy-42");
+        for (var index = 0; index < 18; index++) {
+            card.Facts.Add(new MessageCardFact("Fact " + index, "Value"));
+        }
+
+        var decided = card.ToDecided("Rejected by Anna", approved: false, "Not today").Prepare();
+
+        Assert.Null(decided.Approval);
+        Assert.Empty(decided.Files);
+        Assert.Equal(MessageSeverity.Error, decided.Severity);
+        Assert.Equal(new[] { "Rejected by Anna", "Not today" }, decided.Facts.Skip(18).Select(fact => fact.Value));
+        // The approval must not be sent when the decision could not be shown later.
+        card.Facts.Add(new MessageCardFact("One too many", "Value"));
+        Assert.Throws<ArgumentException>(() => card.Prepare());
+    }
+
+    [Fact]
+    public void DigestListsTheMostSeriousItemsFirst() {
+        var digest = new MessageDigest { Title = "Daily checks", Period = "Last 24 hours" };
+        digest.Items.Add(new MessageDigestItem("Backup finished", MessageSeverity.Success));
+        digest.Add(new MessageAlert { Title = "Disk is full", Text = "SQL01", Severity = MessageSeverity.Critical }.ToCard());
+        digest.Add(new MessageAlert { Title = "Was down", ResolvedAt = DateTimeOffset.UtcNow }.ToCard());
+        digest.Items.Add(new MessageDigestItem("Certificate expires", MessageSeverity.Warning));
+
+        var card = digest.ToCard();
+
+        Assert.Equal(MessageSeverity.Critical, card.Severity);
+        Assert.Equal(
+            new[] { "Disk is full", "Certificate expires", "Was down", "Backup finished" }, card.Table!.Rows.Select(row => row[1]));
+        Assert.Equal("SQL01", card.Table.Rows[0][2]);
+        Assert.Equal("Nothing to report.", new MessageDigest { Title = "Daily checks" }.ToCard().Prepare().Text);
+    }
+
     private static MessageCard CardWithFiles() {
         var card = new MessageCard { Title = "Build log" };
         card.Files.Add(MessageCardFile.FromText("a.log", "failed"));

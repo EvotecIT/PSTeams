@@ -127,7 +127,7 @@ public sealed class TeamsHostingAdapterTests {
     [Fact]
     public async Task ApprovalHandlerReceivesTheDecisionAndTheCardMessage() {
         var router = new MessageRouter();
-        TeamsApprovalDecision? received = null;
+        MessageApprovalDecision? received = null;
         router.OnTeamsApproval((decision, _) => {
             received = decision;
             return Task.FromResult(TeamsCardActionResponse.ShowMessage("Thank you"));
@@ -138,9 +138,9 @@ public sealed class TeamsHostingAdapterTests {
             activity,
             "tenant-installation",
             ReceivedAt,
-            TeamsApproval.RejectVerb,
+            MessageCardApproval.RejectAction,
             new Dictionary<string, string?> {
-                [TeamsApproval.RequestIdKey] = "deploy-42", [TeamsApproval.CommentKey] = "Not today"
+                [TeamsCardRenderer.RequestIdKey] = "deploy-42", [MessageCardApproval.CommentKey] = "Not today"
             });
 
         var result = await router.DispatchAsync(

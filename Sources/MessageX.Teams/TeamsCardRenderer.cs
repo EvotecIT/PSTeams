@@ -5,6 +5,9 @@ namespace MessageX.Teams;
 
 /// <summary>Turns a shared <see cref="MessageCard"/> into a Teams message with an Adaptive Card.</summary>
 public static class TeamsCardRenderer {
+    /// <summary>Name of the value that holds the request identifier of an approval.</summary>
+    public const string RequestIdKey = "messagex.requestId";
+
     // Teams documents a limit of 28 KB for webhook messages. The difference leaves room for small later changes.
     private const int MaximumMessageBytes = 27 * 1024;
     private const int MaximumFallbackLength = 500;
@@ -100,6 +103,20 @@ public static class TeamsCardRenderer {
                 Text = footer, Size = TeamsTextSize.Small, Subtle = true, Separator = true
             });
         }
+        if (card.Approval is not null) {
+            if (card.Approval.CommentLabel is not null) {
+                adaptive.Body.Add(new TeamsAdaptiveTextInput {
+                    Id = MessageCardApproval.CommentKey,
+                    Label = card.Approval.CommentLabel,
+                    Multiline = true,
+                    MaximumLength = MessageCardApproval.MaximumCommentLength
+                });
+            }
+            adaptive.Actions.Add(ApprovalButton(
+                card.Approval.ApproveText, MessageCardApproval.ApproveAction, TeamsActionStyle.Positive, card.Approval));
+            adaptive.Actions.Add(ApprovalButton(
+                card.Approval.RejectText, MessageCardApproval.RejectAction, TeamsActionStyle.Destructive, card.Approval));
+        }
         foreach (var link in card.Links) {
             adaptive.Actions.Add(new TeamsAdaptiveOpenUrlAction { Title = link.Title, Url = link.Url });
         }
@@ -109,6 +126,11 @@ public static class TeamsCardRenderer {
             AdaptiveCard = adaptive
         };
     }
+
+    private static TeamsAdaptiveExecuteAction ApprovalButton(
+        string title, string verb, TeamsActionStyle style, MessageCardApproval approval) => new() {
+        Title = title, Verb = verb, Style = style, Data = { [RequestIdKey] = approval.RequestId }
+    };
 
     private static string RenderMention(MessageCardMention mention, TeamsAdaptiveCard card) {
         if (mention.TeamsUserId is null) {

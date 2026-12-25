@@ -6,7 +6,7 @@ schema: 2.0.0
 ---
 # New-SlackInput
 ## SYNOPSIS
-Creates a Slack modal input block.
+Creates a labeled input field for a Slack message or modal.
 
 ## SYNTAX
 ### __AllParameterSets
