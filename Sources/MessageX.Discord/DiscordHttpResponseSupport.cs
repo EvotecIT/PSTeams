@@ -71,6 +71,34 @@ internal static class DiscordHttpResponseSupport {
         return result;
     }
 
+    /// <summary>Reads the channel that Discord returns for a new or changed thread.</summary>
+    public static DiscordDeliveryResult CreateThreadResult(
+        HttpResponseMessage response,
+        string responseBody,
+        string? guildId) {
+        var hasThread = DiscordSnowflake.TryNormalize(Parse(responseBody).MessageId, out var threadId);
+        var result = CreateStatusResult(
+            response,
+            responseBody,
+            hasThread ? $"Discord thread {threadId}" : "Discord thread",
+            DiscordDeliveryMethod.BotThread,
+            correlationId => !hasThread ? null : new MessageReference(MessageProviders.Discord) {
+                ScopeId = guildId,
+                ConversationId = threadId,
+                ConversationKind = MessageConversationKind.Thread,
+                ThreadId = threadId,
+                CorrelationId = correlationId,
+                Capabilities = MessageCapabilities.Send
+            });
+        if (result.IsSuccess && !hasThread) {
+            result.IsSuccess = false;
+            result.ErrorKind = MessageErrorKind.Transient;
+            result.ProviderCode = "invalid_response";
+            result.ErrorMessage = "Discord returned an invalid thread response.";
+        }
+        return result;
+    }
+
     private static string ReadFirstMessage(string responseBody) {
         try {
             using var document = JsonDocument.Parse(responseBody);
@@ -92,12 +120,25 @@ internal static class DiscordHttpResponseSupport {
         DiscordMessageTarget target,
         DiscordDeliveryMethod deliveryMethod,
         MessageReference reference,
-        MessageCapabilities successCapabilities) {
+        MessageCapabilities successCapabilities) =>
+        CreateStatusResult(
+            response,
+            responseBody,
+            target.SafeLabel(),
+            deliveryMethod,
+            correlationId => CloneReference(reference, successCapabilities, correlationId));
+
+    private static DiscordDeliveryResult CreateStatusResult(
+        HttpResponseMessage response,
+        string responseBody,
+        string targetLabel,
+        DiscordDeliveryMethod deliveryMethod,
+        Func<string?, MessageReference?> createReference) {
         var statusCode = (int)response.StatusCode;
         var parsed = Parse(responseBody);
         var result = new DiscordDeliveryResult {
             DeliveryMethod = deliveryMethod,
-            Target = target.SafeLabel(),
+            Target = targetLabel,
             IsSuccess = response.IsSuccessStatusCode,
             StatusCode = statusCode,
             ResponseBody = responseBody,
@@ -109,7 +150,7 @@ internal static class DiscordHttpResponseSupport {
             IsGlobalRateLimit = parsed.Global || ReadBooleanHeader(response, "x-ratelimit-global")
         };
         if (result.IsSuccess) {
-            result.Reference = CloneReference(reference, successCapabilities, result.CorrelationId);
+            result.Reference = createReference(result.CorrelationId);
             return result;
         }
         result.ErrorKind = Classify(statusCode, result.IsGlobalRateLimit);

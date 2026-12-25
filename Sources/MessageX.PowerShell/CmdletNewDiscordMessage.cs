@@ -30,6 +30,14 @@ public sealed class CmdletNewDiscordMessage : PSCmdlet {
     [Parameter(Mandatory = false)]
     public DiscordComponent[] Components { get; set; } = Array.Empty<DiscordComponent>();
 
+    /// <summary>A poll from New-DiscordPoll. It cannot be combined with a layout.</summary>
+    [Parameter(Mandatory = false)]
+    public DiscordPoll? Poll { get; set; }
+
+    /// <summary>Delivers the message without a push or desktop notification.</summary>
+    [Parameter(Mandatory = false)]
+    public SwitchParameter Silent { get; set; }
+
     /// <summary>Creates a post with this title in a forum or media channel.</summary>
     [Parameter(Mandatory = false)]
     public string? PostTitle { get; set; }
@@ -80,6 +88,8 @@ public sealed class CmdletNewDiscordMessage : PSCmdlet {
     protected override void ProcessRecord() {
         var message = new DiscordMessageRequest {
             Content = Content,
+            Poll = Poll,
+            Silent = Silent,
             AllowedMentions = AllowedMentions ?? DiscordAllowedMentions.None,
             ReplyToMessageId = ReplyToMessageId,
             FailIfReplyMissing = !AllowMissingReply,

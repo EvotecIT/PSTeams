@@ -16,14 +16,9 @@ public abstract class SlackMessageCmdletBase : MessageHttpCmdletBase {
         return Task.CompletedTask;
     }
 
-    /// <summary>Sends through the lifecycle-scoped Slack client.</summary>
-    protected Task<SlackDeliveryResult> SendWithClientAsync(
-        SlackMessageRequest message,
-        SlackMessageTarget target) {
-        var client = _client ?? throw new InvalidOperationException(
-            "The Slack client is not available outside the cmdlet processing lifecycle.");
-        return client.SendAsync(message, target, CancelToken);
-    }
+    /// <summary>Client for the current command.</summary>
+    protected SlackClient Client => _client ??
+        throw new InvalidOperationException("The client is not available outside the cmdlet processing lifecycle.");
 
     /// <inheritdoc />
     protected override Task EndProcessingAsync() {

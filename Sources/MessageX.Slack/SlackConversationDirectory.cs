@@ -96,7 +96,7 @@ internal sealed class SlackConversationDirectory : IDisposable {
         return normalized;
     }
 
-    private static string ValidateUserId(string userId) {
+    internal static string ValidateUserId(string userId) {
         var normalized = SlackMessageTarget.ValidateConversationId(userId);
         if (normalized[0] is not ('U' or 'W')) {
             throw new ArgumentException(

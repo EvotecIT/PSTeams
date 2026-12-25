@@ -42,6 +42,12 @@ public sealed class DiscordMessageRequest {
     /// </summary>
     public IList<DiscordComponent> Components { get; } = new List<DiscordComponent>();
 
+    /// <summary>A poll. It cannot be part of a layout, a bot's forum post, or an update.</summary>
+    public DiscordPoll? Poll { get; set; }
+
+    /// <summary>Delivers the message without a push or desktop notification.</summary>
+    public bool Silent { get; set; }
+
     /// <summary>Creates a new post in a forum or media channel instead of a message in a text channel.</summary>
     public DiscordForumPost? ForumPost { get; set; }
 

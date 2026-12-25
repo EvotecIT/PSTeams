@@ -12,7 +12,26 @@ internal static class SlackMessageRenderer {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
-    public static string Render(SlackMessageRequest message, SlackMessageTarget target) {
+    public static string Render(SlackMessageRequest message, SlackMessageTarget target) =>
+        JsonSerializer.Serialize(CreateSendPayload(message, target), Options);
+
+    public static string RenderScheduled(SlackMessageRequest message, SlackMessageTarget target, DateTimeOffset sendAt) {
+        var payload = CreateSendPayload(message, target);
+        payload["post_at"] = sendAt.ToUnixTimeSeconds();
+        return JsonSerializer.Serialize(payload, Options);
+    }
+
+    public static string RenderEphemeral(SlackMessageRequest message, SlackMessageTarget target, string userId) {
+        if (message is { ReplyBroadcast: true } or { UnfurlLinks: not null } or { UnfurlMedia: not null }) {
+            throw new ArgumentException(
+                "Slack messages for one person do not accept reply broadcasts or link preview options.", nameof(message));
+        }
+        var payload = CreateSendPayload(message, target);
+        payload["user"] = userId;
+        return JsonSerializer.Serialize(payload, Options);
+    }
+
+    private static Dictionary<string, object?> CreateSendPayload(SlackMessageRequest message, SlackMessageTarget target) {
         SlackMessageValidator.Validate(message);
         ValidateTarget(target);
 
@@ -33,7 +52,7 @@ internal static class SlackMessageRenderer {
             payload["unfurl_media"] = message.UnfurlMedia;
         }
 
-        return JsonSerializer.Serialize(payload, Options);
+        return payload;
     }
 
     public static string RenderUpdate(SlackMessageRequest message, string conversationId, string timestamp) {

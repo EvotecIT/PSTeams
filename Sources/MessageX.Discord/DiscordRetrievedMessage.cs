@@ -10,4 +10,7 @@ public sealed class DiscordRetrievedMessage {
 
     /// <summary>Provider message timestamp, when present.</summary>
     public DateTimeOffset? Timestamp { get; set; }
+
+    /// <summary>Poll with its votes, when the message contains one.</summary>
+    public DiscordPollResults? Poll { get; set; }
 }

@@ -10,8 +10,8 @@ internal static class DiscordMessageValidator {
         }
         ValidateTarget(target);
         if (string.IsNullOrWhiteSpace(message.Content) && message.Embeds.Count == 0 &&
-            message.Attachments.Count == 0 && message.Components.Count == 0) {
-            throw new ArgumentException("A Discord message requires content, an embed, an attachment, or components.", nameof(message));
+            message.Attachments.Count == 0 && message.Components.Count == 0 && message.Poll is null) {
+            throw new ArgumentException("A Discord message requires content, an embed, an attachment, components, or a poll.", nameof(message));
         }
         if (message.Content?.Length > 2000) {
             throw new ArgumentException("Discord message content cannot exceed 2000 characters.", nameof(message));
@@ -70,6 +70,7 @@ internal static class DiscordMessageValidator {
         }
         ValidateAttachmentReferences(message);
         ValidateMessageComponents(message);
+        ValidatePoll(message, target);
         ValidateForumPost(message, target);
         if (message.UsesLayout && message.Attachments.Count > 0 &&
             target.DeliveryMethod == DiscordDeliveryMethod.IncomingWebhook) {
@@ -244,6 +245,29 @@ internal static class DiscordMessageValidator {
             foreach (var child in children) {
                 yield return child;
             }
+        }
+    }
+
+    private static void ValidatePoll(DiscordMessageRequest message, DiscordMessageTarget target) {
+        if (message.Poll is not { } poll) {
+            return;
+        }
+        if (message.UsesLayout ||
+            message.ForumPost is not null && target.DeliveryMethod != DiscordDeliveryMethod.IncomingWebhook) {
+            throw new ArgumentException("Discord polls cannot be part of a layout or a bot's forum post.", nameof(message));
+        }
+        ValidateBoundedText(poll.Question, 300, "Discord poll questions");
+        if (poll.Answers.Count is < 1 or > 10) {
+            throw new ArgumentException("Discord polls require one to ten answers.", nameof(message));
+        }
+        foreach (var answer in poll.Answers) {
+            ValidateBoundedText(answer?.Text, 55, "Discord poll answers");
+            if (!string.IsNullOrWhiteSpace(answer!.Emoji)) {
+                DiscordReaction.Normalize(answer.Emoji);
+            }
+        }
+        if (poll.DurationHours is < 1 or > 768) {
+            throw new ArgumentException("Discord polls stay open for 1 to 768 hours.", nameof(message));
         }
     }
 

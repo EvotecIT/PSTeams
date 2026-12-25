@@ -11,7 +11,7 @@ Sends simple or typed messages through Slack incoming webhooks or the authentica
 ## SYNTAX
 ### Typed (Default)
 ```powershell
-Send-SlackMessage [-Message] <SlackMessageRequest> [-Target] <SlackMessageTarget> [-PassThru] [-Connection <SlackConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-SlackMessage [-Message] <SlackMessageRequest> [-Target] <SlackMessageTarget> [-SendAt <DateTimeOffset>] [-VisibleTo <string>] [-PassThru] [-Connection <SlackConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### WebhookText
@@ -21,7 +21,12 @@ Send-SlackMessage [-Text] <string> [-WebhookUri] <uri> [-PassThru] [-Connection 
 
 ### ConversationText
 ```powershell
-Send-SlackMessage [-Text] <string> [-ConversationId] <string> [-ThreadTimestamp <string>] [-ReplyBroadcast] [-PassThru] [-Connection <SlackConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-SlackMessage [-Text] <string> [-ConversationId] <string> [-SendAt <DateTimeOffset>] [-VisibleTo <string>] [-ThreadTimestamp <string>] [-ReplyBroadcast] [-PassThru] [-Connection <SlackConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### EmailText
+```powershell
+Send-SlackMessage [-Text] <string> -Email <string> [-SendAt <DateTimeOffset>] [-PassThru] [-Connection <SlackConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -35,6 +40,18 @@ Send-SlackMessage 'Build finished' -ConversationId 'C0123456789' -Connection $co
 ```
 
 
+### EXAMPLE 2
+```powershell
+Send-SlackMessage 'The maintenance starts at noon.' -Email 'anna@example.com' -SendAt (Get-Date).Date.AddDays(1).AddHours(8) -Connection $connection
+```
+
+
+### EXAMPLE 3
+```powershell
+Send-SlackMessage 'Your request was received.' -ConversationId 'C0123456789' -VisibleTo 'U0123456789' -Connection $connection
+```
+
+
 ## PARAMETERS
 
 ### -Connection
@@ -42,7 +59,7 @@ Authenticated Slack bot connection used for Web API targets.
 
 ```yaml
 Type: SlackConnection
-Parameter Sets: Typed, WebhookText, ConversationText
+Parameter Sets: Typed, WebhookText, ConversationText, EmailText
 Aliases: None
 Possible values:
 
@@ -69,6 +86,22 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
+### -Email
+Email address of the person who receives a direct message. The bot needs the users:read.email scope.
+
+```yaml
+Type: String
+Parameter Sets: EmailText
+Aliases: None
+Possible values:
+
+Required: True
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -Message
 Typed Slack message.
 
@@ -90,7 +123,7 @@ Returns the typed delivery result.
 
 ```yaml
 Type: SwitchParameter
-Parameter Sets: Typed, WebhookText, ConversationText
+Parameter Sets: Typed, WebhookText, ConversationText, EmailText
 Aliases: None
 Possible values:
 
@@ -106,7 +139,7 @@ HTTP proxy used for provider requests.
 
 ```yaml
 Type: Uri
-Parameter Sets: Typed, WebhookText, ConversationText
+Parameter Sets: Typed, WebhookText, ConversationText, EmailText
 Aliases: None
 Possible values:
 
@@ -123,6 +156,22 @@ Broadcasts a simple conversation reply to the parent conversation.
 ```yaml
 Type: SwitchParameter
 Parameter Sets: ConversationText
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -SendAt
+Slack sends the message at this time, up to 120 days ahead. Use Get-SlackScheduledMessage to see it.
+
+```yaml
+Type: DateTimeOffset
+Parameter Sets: Typed, ConversationText, EmailText
 Aliases: None
 Possible values:
 
@@ -154,7 +203,7 @@ Simple message text.
 
 ```yaml
 Type: String
-Parameter Sets: WebhookText, ConversationText
+Parameter Sets: WebhookText, ConversationText, EmailText
 Aliases: None
 Possible values:
 
@@ -186,7 +235,7 @@ HTTP request timeout in seconds.
 
 ```yaml
 Type: Int32
-Parameter Sets: Typed, WebhookText, ConversationText
+Parameter Sets: Typed, WebhookText, ConversationText, EmailText
 Aliases: None
 Possible values:
 
@@ -202,7 +251,24 @@ Optional product user-agent sent with provider requests.
 
 ```yaml
 Type: String
-Parameter Sets: Typed, WebhookText, ConversationText
+Parameter Sets: Typed, WebhookText, ConversationText, EmailText
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -VisibleTo
+Identifier of the only channel member who sees the message. Slack shows it while the person is active and
+cannot change or delete it later.
+
+```yaml
+Type: String
+Parameter Sets: Typed, ConversationText
 Aliases: None
 Possible values:
 

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace MessageX.Slack;
@@ -16,6 +17,12 @@ internal sealed class SlackApiResponse {
     public string? Timestamp { get; private set; }
 
     public string? ViewId { get; private set; }
+
+    public string? EphemeralTimestamp { get; private set; }
+
+    public string? ScheduledMessageId { get; private set; }
+
+    public DateTimeOffset? PostAt { get; private set; }
 
     public bool? NoOp { get; private set; }
 
@@ -45,6 +52,9 @@ internal sealed class SlackApiResponse {
                 ViewId = root.TryGetProperty("view", out var view) && view.ValueKind == JsonValueKind.Object
                     ? ReadString(view, "id")
                     : null,
+                EphemeralTimestamp = ReadString(root, "message_ts"),
+                ScheduledMessageId = ReadText(root, "scheduled_message_id"),
+                PostAt = ReadUnixTime(root, "post_at"),
                 NoOp = ReadBoolean(root, "no_op"),
                 AlreadyOpen = ReadBoolean(root, "already_open")
             };
@@ -72,7 +82,25 @@ internal sealed class SlackApiResponse {
             : null;
     }
 
-    private static bool? ReadBoolean(JsonElement root, string propertyName) {
+    /// <summary>Reads a value that Slack sends as text in some responses and as a number in others.</summary>
+    internal static string? ReadText(JsonElement root, string propertyName) {
+        if (!root.TryGetProperty(propertyName, out var value)) {
+            return null;
+        }
+        return value.ValueKind switch {
+            JsonValueKind.String => value.GetString(),
+            JsonValueKind.Number => value.GetRawText(),
+            _ => null
+        };
+    }
+
+    internal static DateTimeOffset? ReadUnixTime(JsonElement root, string propertyName) =>
+        long.TryParse(ReadText(root, propertyName), NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) &&
+        seconds <= 253402300799
+            ? DateTimeOffset.FromUnixTimeSeconds(seconds)
+            : null;
+
+    internal static bool? ReadBoolean(JsonElement root, string propertyName) {
         if (!root.TryGetProperty(propertyName, out var value)) {
             return null;
         }

@@ -68,6 +68,63 @@ public sealed class SlackClient :
             : new SlackWebApiMessageSender(Connection, _httpClient).SendAsync(message, target, cancellationToken);
     }
 
+    /// <summary>
+    /// Shows a message to one member of a conversation. Slack delivers it only while that person is active and
+    /// cannot change or delete it later.
+    /// </summary>
+    /// <param name="message">Message without reply broadcast or link preview options.</param>
+    /// <param name="target">Channel or open conversation that includes the person.</param>
+    /// <param name="userId">Slack user identifier.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    public Task<SlackDeliveryResult> SendEphemeralAsync(
+        SlackMessageRequest message,
+        SlackMessageTarget target,
+        string userId,
+        CancellationToken cancellationToken = default) =>
+        Lifecycle.SendEphemeralAsync(
+            message ?? throw new ArgumentNullException(nameof(message)),
+            target ?? throw new ArgumentNullException(nameof(target)),
+            userId,
+            cancellationToken);
+
+    /// <summary>Asks Slack to send a message later. The result describes the scheduled message.</summary>
+    /// <param name="message">Message to send.</param>
+    /// <param name="target">Conversation, or a user identifier for a direct message.</param>
+    /// <param name="sendAt">Time in the future, up to 120 days ahead.</param>
+    /// <param name="cancellationToken">Cancels the request, not the scheduled message.</param>
+    public Task<SlackDeliveryResult> ScheduleAsync(
+        SlackMessageRequest message,
+        SlackMessageTarget target,
+        DateTimeOffset sendAt,
+        CancellationToken cancellationToken = default) =>
+        Schedule.ScheduleAsync(
+            message ?? throw new ArgumentNullException(nameof(message)),
+            target ?? throw new ArgumentNullException(nameof(target)),
+            sendAt,
+            cancellationToken);
+
+    /// <summary>Lists messages that this bot scheduled and Slack has not sent yet.</summary>
+    /// <param name="conversationId">Limits the list to one conversation.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    public Task<IReadOnlyList<SlackScheduledMessage>> GetScheduledAsync(
+        string? conversationId = null,
+        CancellationToken cancellationToken = default) =>
+        Schedule.ListAsync(conversationId, cancellationToken);
+
+    /// <summary>Cancels a scheduled message. Slack refuses this in the last 60 seconds before it is sent.</summary>
+    public Task<SlackDeliveryResult> CancelScheduledAsync(
+        SlackScheduledMessage message,
+        CancellationToken cancellationToken = default) {
+        if (message is null) {
+            throw new ArgumentNullException(nameof(message));
+        }
+        return Schedule.CancelAsync(message.ConversationId, message.Id, cancellationToken);
+    }
+
+    /// <summary>Finds an active person by email address, or returns null. The bot needs the users:read.email scope.</summary>
+    public Task<SlackUser?> FindUserByEmailAsync(string email, CancellationToken cancellationToken = default) =>
+        new SlackUserDirectory(Connection, _httpClient).FindByEmailAsync(email, cancellationToken);
+
     /// <summary>Replaces the content of a message sent by the bot.</summary>
     public Task<SlackDeliveryResult> UpdateAsync(
         SlackMessageRequest message,
@@ -135,6 +192,8 @@ public sealed class SlackClient :
 
     private SlackConnection Connection => _connection ?? throw new InvalidOperationException(
         "This Slack operation requires a client created with a SlackConnection.");
+
+    private SlackScheduleClient Schedule => new(Connection, _httpClient);
 
     private SlackWebApiLifecycleClient Lifecycle => new(Connection, _httpClient);
 

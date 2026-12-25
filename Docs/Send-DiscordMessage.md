@@ -16,22 +16,22 @@ Send-DiscordMessage [-Message] <DiscordMessageRequest> [-Target] <DiscordMessage
 
 ### WebhookText
 ```powershell
-Send-DiscordMessage [-Text] <string> [-WebhookUri] <uri> [-ThreadId <string>] [-AllowedMentions <DiscordAllowedMentions>] [-PassThru] [-Connection <DiscordConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-DiscordMessage [-Text] <string> [-WebhookUri] <uri> [-ThreadId <string>] [-AllowedMentions <DiscordAllowedMentions>] [-Silent] [-PassThru] [-Connection <DiscordConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ChannelText
 ```powershell
-Send-DiscordMessage [-Text] <string> [-ChannelId] <string> [-GuildId <string>] [-ReplyToMessageId <string>] [-AllowMissingReply] [-AllowedMentions <DiscordAllowedMentions>] [-PassThru] [-Connection <DiscordConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-DiscordMessage [-Text] <string> [-ChannelId] <string> [-GuildId <string>] [-ReplyToMessageId <string>] [-AllowMissingReply] [-AllowedMentions <DiscordAllowedMentions>] [-Silent] [-PassThru] [-Connection <DiscordConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ThreadText
 ```powershell
-Send-DiscordMessage [-Text] <string> [-ThreadId] <string> [-GuildId <string>] [-ReplyToMessageId <string>] [-AllowMissingReply] [-AllowedMentions <DiscordAllowedMentions>] [-PassThru] [-Connection <DiscordConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-DiscordMessage [-Text] <string> [-ThreadId] <string> [-GuildId <string>] [-ReplyToMessageId <string>] [-AllowMissingReply] [-AllowedMentions <DiscordAllowedMentions>] [-Silent] [-PassThru] [-Connection <DiscordConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### DirectMessageText
 ```powershell
-Send-DiscordMessage [-Text] <string> [-UserId] <string> [-ReplyToMessageId <string>] [-AllowMissingReply] [-AllowedMentions <DiscordAllowedMentions>] [-PassThru] [-Connection <DiscordConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-DiscordMessage [-Text] <string> [-UserId] <string> [-ReplyToMessageId <string>] [-AllowMissingReply] [-AllowedMentions <DiscordAllowedMentions>] [-Silent] [-PassThru] [-Connection <DiscordConnection>] [-Proxy <uri>] [-TimeoutSeconds <int>] [-UserAgent <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -181,6 +181,22 @@ Existing message identifier when creating a bot reply.
 ```yaml
 Type: String
 Parameter Sets: ChannelText, ThreadText, DirectMessageText
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Silent
+Delivers the message without a push or desktop notification.
+
+```yaml
+Type: SwitchParameter
+Parameter Sets: WebhookText, ChannelText, ThreadText, DirectMessageText
 Aliases: None
 Possible values:
 

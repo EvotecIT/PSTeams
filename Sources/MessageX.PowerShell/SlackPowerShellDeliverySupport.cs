@@ -25,6 +25,13 @@ internal static class SlackPowerShellDeliverySupport {
         };
     }
 
+    public static ErrorRecord CreateUserNotFoundError(string email) => new(
+        new MessageDeliveryException(
+            $"Slack has no active account with the email address '{email}'.", MessageErrorKind.NotFound),
+        "SlackUserNotFound",
+        ErrorCategory.ObjectNotFound,
+        email);
+
     public static ErrorRecord CreateFileUploadFailureError(SlackFileUploadResult result, string commandName) {
         var statusCode = result.StatusCode?.ToString() ?? "unknown";
         var message = string.IsNullOrWhiteSpace(result.ErrorMessage)
