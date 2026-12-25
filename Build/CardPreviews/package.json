@@ -1,0 +1,12 @@
+{
+  "name": "messagex-card-previews",
+  "private": true,
+  "description": "Draws the ready-made cards for the documentation. It is not part of any package.",
+  "type": "module",
+  "scripts": { "render": "node render.mjs" },
+  "dependencies": {
+    "adaptivecards": "3.0.6",
+    "markdown-it": "15.2.1",
+    "playwright-core": "1.66.1"
+  }
+}

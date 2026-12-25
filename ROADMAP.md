@@ -18,7 +18,7 @@ The `0.1.0` NuGet packages were published on 10 December 2026, before the live c
 - [x] Everyday messaging: Slack direct messages by email address, scheduled messages, and messages for one member; Discord polls, threads, and silent messages.
 - [x] Teams bot: channel threads, direct messages, replies, updates, deletion, input fields, and approvals.
 - [x] Approvals on shared cards for every provider, and a digest card.
-- [ ] Reference images for all ready-made cards.
+- [x] Reference images for all ready-made cards.
 - [ ] Live verification and the coordinated `0.2.0` release.
 - [ ] Use MessageX in DomainDetective, then TestimoX, through `IMessageDestination`.
 - [ ] Final PSTeams and PSDiscord releases that point to MessageX.
