@@ -16,6 +16,9 @@ public sealed class SlackDeliveryResult : MessageDeliveryResult {
     /// <summary>Raw provider response for explicit C# diagnostics. PowerShell does not emit it by default.</summary>
     public string? ResponseBody { get; set; }
 
+    /// <summary>The message that Slack sends later, when it was scheduled.</summary>
+    public SlackScheduledMessage? ScheduledMessage { get; set; }
+
     /// <summary>Returned Slack conversation identifier.</summary>
     public string? ConversationId => Reference?.ConversationId;
 

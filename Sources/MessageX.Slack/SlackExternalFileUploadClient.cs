@@ -1,7 +1,7 @@
+using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -77,13 +77,18 @@ internal sealed class SlackExternalFileUploadClient : IDisposable {
     private async Task<UploadTicketResult> RequestUploadTicketAsync(
         SlackFileUploadRequest upload,
         CancellationToken cancellationToken) {
-        var payload = new Dictionary<string, object?> {
+        var arguments = new Dictionary<string, string> {
             ["filename"] = upload.FileName,
-            ["length"] = upload.Length,
-            ["alt_txt"] = upload.AlternativeText,
-            ["snippet_type"] = upload.SnippetType
+            ["length"] = upload.Length.ToString(CultureInfo.InvariantCulture)
         };
-        using var request = CreateApiRequest("files.getUploadURLExternal", payload);
+        if (upload.AlternativeText is not null) {
+            arguments["alt_txt"] = upload.AlternativeText;
+        }
+        if (upload.SnippetType is not null) {
+            arguments["snippet_type"] = upload.SnippetType;
+        }
+        // Slack accepts only form arguments here and ignores JSON.
+        using var request = CreateApiRequest("files.getUploadURLExternal", new FormUrlEncodedContent(arguments));
         using var response = await _httpClient
             .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);
@@ -152,7 +157,9 @@ internal sealed class SlackExternalFileUploadClient : IDisposable {
             ["thread_ts"] = upload.ThreadTimestamp,
             ["initial_comment"] = upload.InitialComment
         };
-        using var request = CreateApiRequest("files.completeUploadExternal", payload);
+        using var request = CreateApiRequest(
+            "files.completeUploadExternal",
+            SlackWebApiInvoker.JsonContent(JsonSerializer.Serialize(payload, JsonOptions)));
         using var response = await _httpClient
             .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);
@@ -178,12 +185,9 @@ internal sealed class SlackExternalFileUploadClient : IDisposable {
         };
     }
 
-    private HttpRequestMessage CreateApiRequest(string method, object payload) {
+    private HttpRequestMessage CreateApiRequest(string method, HttpContent content) {
         var request = new HttpRequestMessage(HttpMethod.Post, new Uri(_connection.ApiBaseUri, method)) {
-            Content = new StringContent(
-                JsonSerializer.Serialize(payload, JsonOptions),
-                Encoding.UTF8,
-                "application/json")
+            Content = content
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _connection.BotToken);
         return request;

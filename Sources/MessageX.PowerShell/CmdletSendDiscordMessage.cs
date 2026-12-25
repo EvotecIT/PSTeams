@@ -66,6 +66,13 @@ public sealed class CmdletSendDiscordMessage : DiscordMessageCmdletBase {
     [Parameter(Mandatory = false, ParameterSetName = "DirectMessageText")]
     public DiscordAllowedMentions? AllowedMentions { get; set; }
 
+    /// <summary>Delivers the message without a push or desktop notification.</summary>
+    [Parameter(Mandatory = false, ParameterSetName = "WebhookText")]
+    [Parameter(Mandatory = false, ParameterSetName = "ChannelText")]
+    [Parameter(Mandatory = false, ParameterSetName = "ThreadText")]
+    [Parameter(Mandatory = false, ParameterSetName = "DirectMessageText")]
+    public SwitchParameter Silent { get; set; }
+
     /// <summary>Returns the typed delivery result.</summary>
     [Parameter(Mandatory = false)]
     public SwitchParameter PassThru { get; set; }
@@ -93,6 +100,7 @@ public sealed class CmdletSendDiscordMessage : DiscordMessageCmdletBase {
         }
         var message = new DiscordMessageRequest {
             Content = Text,
+            Silent = Silent,
             AllowedMentions = AllowedMentions ?? DiscordAllowedMentions.None,
             ReplyToMessageId = ReplyToMessageId,
             FailIfReplyMissing = !AllowMissingReply

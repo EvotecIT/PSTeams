@@ -12,6 +12,9 @@ internal static class DiscordMessageRenderer {
     /// <summary>Discord's IS_COMPONENTS_V2 message flag.</summary>
     private const int LayoutFlag = 1 << 15;
 
+    /// <summary>Discord's SUPPRESS_NOTIFICATIONS message flag.</summary>
+    private const int SilentFlag = 1 << 12;
+
     public static string Render(DiscordMessageRequest message, DiscordMessageTarget target) {
         DiscordMessageValidator.Validate(message, target);
         return JsonSerializer.Serialize(CreatePayload(message, target), Options);
@@ -30,6 +33,12 @@ internal static class DiscordMessageRenderer {
             throw new ArgumentException(
                 "Discord message updates do not accept send-only message options.",
                 nameof(message));
+        }
+        if (message.Silent) {
+            throw new ArgumentException("Discord updates never notify people, so they do not accept Silent.", nameof(message));
+        }
+        if (message.Poll is not null) {
+            throw new ArgumentException("Discord does not allow polls in message updates.", nameof(message));
         }
         if (message.ForumPost is not null) {
             throw new ArgumentException("A Discord update changes the message, not the forum post.", nameof(message));
@@ -93,8 +102,11 @@ internal static class DiscordMessageRenderer {
             payload["components"] = message.Components
                 .Select(component => RenderComponent(component, message.Attachments)).ToArray();
         }
-        if (message.UsesLayout) {
-            payload["flags"] = LayoutFlag;
+        if (message.Poll is not null) {
+            payload["poll"] = RenderPoll(message.Poll);
+        }
+        if (message.UsesLayout || message.Silent) {
+            payload["flags"] = (message.UsesLayout ? LayoutFlag : 0) | (message.Silent ? SilentFlag : 0);
         }
         if (target.DeliveryMethod == DiscordDeliveryMethod.IncomingWebhook) {
             AddOptional(payload, "username", string.IsNullOrWhiteSpace(message.WebhookUsername) ? null : message.WebhookUsername);
@@ -113,6 +125,23 @@ internal static class DiscordMessageRenderer {
         }
         return root;
     }
+
+    private static Dictionary<string, object?> RenderPoll(DiscordPoll poll) => new() {
+        ["question"] = new Dictionary<string, object?> { ["text"] = poll.Question },
+        ["answers"] = poll.Answers.Select(static answer => {
+            var media = new Dictionary<string, object?> { ["text"] = answer.Text };
+            if (!string.IsNullOrWhiteSpace(answer.Emoji)) {
+                var emoji = DiscordReaction.Normalize(answer.Emoji);
+                var colon = emoji.LastIndexOf(':');
+                media["emoji"] = colon < 0
+                    ? new Dictionary<string, object?> { ["name"] = emoji }
+                    : new Dictionary<string, object?> { ["id"] = emoji.Substring(colon + 1) };
+            }
+            return new Dictionary<string, object?> { ["poll_media"] = media };
+        }).ToArray(),
+        ["duration"] = poll.DurationHours,
+        ["allow_multiselect"] = poll.AllowMultiple
+    };
 
     internal static object[] RenderInputs(IEnumerable<DiscordTextInput> inputs) {
         return inputs.Select(input => {

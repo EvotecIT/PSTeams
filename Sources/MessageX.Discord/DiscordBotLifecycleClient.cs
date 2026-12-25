@@ -44,7 +44,7 @@ internal sealed class DiscordBotLifecycleClient :
             new HttpMethod("PATCH"),
             $"channels/{coordinates.ConversationId}/messages/{coordinates.MessageId}");
         request.Content = DiscordHttpContentFactory.CreateUpdate(message, target);
-        return ExecuteMessageAsync(request, target, reference, cancellationToken);
+        return ExecuteMessageAsync(request, target, reference, "bot message update", cancellationToken);
     }
 
     /// <inheritdoc />
@@ -96,6 +96,21 @@ internal sealed class DiscordBotLifecycleClient :
             cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Closes a poll sent by the bot.</summary>
+    public Task<DiscordDeliveryResult> EndPollAsync(
+        MessageReference reference,
+        CancellationToken cancellationToken = default) {
+        var coordinates = DiscordLifecycleReference.Validate(reference, MessageCapabilities.Read);
+        return ExecuteMessageAsync(
+            CreateAuthorizedRequest(
+                HttpMethod.Post,
+                $"channels/{coordinates.ConversationId}/polls/{coordinates.MessageId}/expire"),
+            CreateTarget(reference, coordinates.ConversationId),
+            reference,
+            "poll closing",
+            cancellationToken);
+    }
+
     /// <inheritdoc />
     public Task<DiscordDeliveryResult> AddReactionAsync(
         MessageReference reference,
@@ -135,12 +150,13 @@ internal sealed class DiscordBotLifecycleClient :
         HttpRequestMessage request,
         DiscordMessageTarget target,
         MessageReference reference,
+        string operation,
         CancellationToken cancellationToken) {
         using (request) {
             var result = await DiscordLifecycleHttp.ExecuteAsync(
                 _httpClient,
                 request,
-                "bot message update",
+                operation,
                 (response, body) => DiscordHttpResponseSupport.CreateResult(
                     response,
                     body,

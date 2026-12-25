@@ -37,8 +37,8 @@ public sealed class SlackExternalFileUploadClientTests {
         Assert.Equal("Bearer", handler.Requests[2].Authorization?.Scheme);
         Assert.Equal("https://files.slack.com/upload/v1/ticket-42", handler.Requests[1].Uri.AbsoluteUri);
         Assert.Equal("build output", handler.Requests[1].Body);
-        Assert.Contains("\"filename\":\"build.log\"", handler.Requests[0].Body);
-        Assert.Contains("\"length\":12", handler.Requests[0].Body);
+        // Slack ignores JSON arguments for this method.
+        Assert.StartsWith("filename=build.log&length=12", handler.Requests[0].Body);
         Assert.Contains("\"channel_id\":\"C123ABC456\"", handler.Requests[2].Body);
         Assert.Contains("\"thread_ts\":\"1720000000.000100\"", handler.Requests[2].Body);
         Assert.Contains("\"initial_comment\":\"Attached build output\\nSecond line\"", handler.Requests[2].Body);

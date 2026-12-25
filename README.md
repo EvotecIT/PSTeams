@@ -52,6 +52,7 @@ There are two ways to write a message:
 | Rich content | Adaptive Cards with tables, charts, gauges, code blocks, badges, link buttons, and buttons that show or hide content | Sections, headers, context, images, tables, charts, Markdown, buttons, menus, date pickers, modal inputs | Embeds, layouts with containers and galleries, forum posts, attachments, buttons, menus, modal inputs |
 | Rate limits | Retried after the delay the provider asks for | Same | Same |
 | Message lifecycle | Workflow URLs remain send-only | Reply, update, delete, reactions | Reply, read, update, delete, reactions |
+| Everyday messaging | Not available through Workflow webhooks | Direct messages by email address, scheduled messages, messages for one channel member | Polls, threads, silent messages |
 | File delivery | Card images and media links; no channel file upload | Current external upload workflow | Multipart attachments |
 | Verified HTTP receive | Teams app activities and card actions | Events API, commands, actions, views | Commands, components, autocomplete, modals |
 | Interaction continuation | Verified app activity receipt; bot-owned outbound actions are deferred | Transient response URL and `views.open` | Follow-up, edit, and delete within token lifetime |
@@ -184,6 +185,20 @@ New-SlackMessage 'Build report' -Blocks @(
 )
 ```
 
+### Slack people and schedules
+
+A bot can send a direct message to an email address, let Slack send a message later, or show a message to one member of a channel:
+
+```powershell
+Send-SlackMessage 'Your access expires on Friday.' -Email 'anna@example.com' -Connection $connection
+Send-SlackMessage 'The maintenance starts now.' -ConversationId 'C0123456789' -SendAt (Get-Date).AddHours(6) -Connection $connection
+Send-SlackMessage 'Your request was received.' -ConversationId 'C0123456789' -VisibleTo 'U0123456789' -Connection $connection
+
+Get-SlackScheduledMessage 'C0123456789' -Connection $connection | Remove-SlackScheduledMessage -Connection $connection
+```
+
+Finding people by email address needs the `users:read.email` scope. Slack schedules messages up to 120 days ahead, and cannot cancel them in the last minute. It shows a message for one member only while that person is active.
+
 ### Discord components
 
 ```powershell
@@ -217,7 +232,23 @@ New-DiscordMessage -PostTitle 'Contoso Agent 2.1.0' -Components (
 
 Files inside a layout need a bot, because Discord documents them as unsupported for webhooks.
 
-See [the example](Examples/04-Charts-And-Layouts.ps1) for all three providers.
+### Discord polls and threads
+
+Webhooks and bots can send polls and silent messages, which arrive without a push or desktop notification. Threads and closing a poll early need a bot:
+
+```powershell
+$poll = New-DiscordPoll 'When should we deploy?' 'Today', 'Tomorrow', @{ Text = 'Never'; Emoji = '🙈' } -Hours 8
+$sent = Send-DiscordMessage (New-DiscordMessage -Poll $poll -Silent) $target -Connection $connection -PassThru
+
+$thread = $sent.Reference | New-DiscordThread 'Deployment questions' -Connection $connection
+Send-DiscordMessage (New-DiscordMessage 'Ask here.') $thread -Connection $connection
+
+Stop-DiscordPoll $sent.Reference -Connection $connection
+(Get-DiscordMessage $sent.Reference -Connection $connection).Poll.Answers
+$thread | Set-DiscordThread -Archived $true -Connection $connection
+```
+
+See the examples for [charts and layouts](Examples/04-Charts-And-Layouts.ps1) and [everyday messaging](Examples/05-Everyday-Messaging.ps1).
 
 ## C# example
 

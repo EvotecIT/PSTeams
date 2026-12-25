@@ -28,20 +28,15 @@ internal static class DiscordRetrievedMessageParser {
                 !string.Equals(normalizedChannelId, sourceChannelId, StringComparison.Ordinal)) {
                 throw new JsonException();
             }
-            var timestamp = root.TryGetProperty("timestamp", out var timestampElement) &&
-                timestampElement.ValueKind == JsonValueKind.String &&
-                DateTimeOffset.TryParse(
-                    timestampElement.GetString(),
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.AssumeUniversal,
-                    out var parsedTimestamp)
-                ? parsedTimestamp
-                : (DateTimeOffset?)null;
+            var timestamp = ReadTime(root, "timestamp");
             return new DiscordRetrievedMessage {
                 Content = root.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.String
                     ? content.GetString()
                     : null,
                 Timestamp = timestamp,
+                Poll = root.TryGetProperty("poll", out var poll) && poll.ValueKind == JsonValueKind.Object
+                    ? ParsePoll(poll)
+                    : null,
                 Reference = new MessageReference(MessageProviders.Discord, normalizedId) {
                     InstallationId = source.InstallationId,
                     ScopeId = source.ScopeId,
@@ -56,10 +51,44 @@ internal static class DiscordRetrievedMessageParser {
                 }
             };
         }
-        catch (Exception exception) when (exception is JsonException or InvalidOperationException or KeyNotFoundException) {
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException or KeyNotFoundException or
+            FormatException or ArgumentException) {
             throw new MessageDeliveryException(
                 "Discord returned an invalid message response.",
                 MessageErrorKind.Transient);
         }
     }
+
+    private static DiscordPollResults ParsePoll(JsonElement poll) {
+        // Without results the votes are unknown. With results, Discord leaves out answers that nobody chose.
+        var votes = poll.TryGetProperty("results", out var results) && results.ValueKind == JsonValueKind.Object
+            ? results.GetProperty("answer_counts").EnumerateArray().ToDictionary(
+                static count => count.GetProperty("id").GetInt32(),
+                static count => count.GetProperty("count").GetInt32())
+            : null;
+        return new DiscordPollResults {
+            Question = ReadText(poll.GetProperty("question")) ?? string.Empty,
+            ExpiresAt = ReadTime(poll, "expiry"),
+            IsFinal = votes is not null && results.TryGetProperty("is_finalized", out var final) &&
+                final.ValueKind == JsonValueKind.True,
+            Answers = poll.GetProperty("answers").EnumerateArray().Select(answer => {
+                var id = answer.GetProperty("answer_id").GetInt32();
+                return new DiscordPollAnswerResult {
+                    Id = id,
+                    Text = ReadText(answer.GetProperty("poll_media")),
+                    Votes = votes is null ? null : votes.TryGetValue(id, out var count) ? count : 0
+                };
+            }).ToArray()
+        };
+    }
+
+    private static string? ReadText(JsonElement media) =>
+        media.TryGetProperty("text", out var text) && text.ValueKind == JsonValueKind.String ? text.GetString() : null;
+
+    private static DateTimeOffset? ReadTime(JsonElement element, string name) =>
+        element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String &&
+        DateTimeOffset.TryParse(
+            value.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var time)
+            ? time
+            : null;
 }

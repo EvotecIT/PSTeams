@@ -124,6 +124,39 @@ public sealed class DiscordClient :
         CancellationToken cancellationToken = default) =>
         Bot.RemoveReactionAsync(reference, reaction, cancellationToken);
 
+    /// <summary>
+    /// Closes a poll sent by the bot. Read the message afterwards for the votes, which Discord finishes counting
+    /// shortly after the poll closes.
+    /// </summary>
+    public Task<DiscordDeliveryResult> EndPollAsync(
+        MessageReference reference,
+        CancellationToken cancellationToken = default) =>
+        Bot.EndPollAsync(reference, cancellationToken);
+
+    /// <summary>
+    /// Creates a thread in a text channel. The reference in the result has the ThreadId for
+    /// <see cref="DiscordMessageTarget.ForThread"/>. Announcement channels accept only threads that start from a message.
+    /// </summary>
+    public Task<DiscordDeliveryResult> CreateThreadAsync(
+        DiscordThread thread,
+        DiscordMessageTarget channel,
+        CancellationToken cancellationToken = default) =>
+        Threads.CreateAsync(thread, channel, cancellationToken);
+
+    /// <summary>Creates a public thread from a message in a channel. A message can have one thread.</summary>
+    public Task<DiscordDeliveryResult> CreateThreadAsync(
+        DiscordThread thread,
+        MessageReference message,
+        CancellationToken cancellationToken = default) =>
+        Threads.CreateAsync(thread, message, cancellationToken);
+
+    /// <summary>Renames, closes, locks, or reopens a thread or forum post.</summary>
+    public Task<DiscordDeliveryResult> UpdateThreadAsync(
+        string threadId,
+        DiscordThreadUpdate update,
+        CancellationToken cancellationToken = default) =>
+        Threads.UpdateAsync(threadId, update, cancellationToken);
+
     /// <summary>Sends another message in answer to a verified interaction. No bot connection is needed.</summary>
     public Task<DiscordDeliveryResult> RespondAsync(
         DiscordTransientInteractionContext interaction,
@@ -170,6 +203,8 @@ public sealed class DiscordClient :
         "This Discord operation requires a client created with a DiscordConnection.");
 
     private DiscordBotLifecycleClient Bot => new(Connection, _httpClient);
+
+    private DiscordThreadClient Threads => new(Connection, _httpClient);
 
     private DiscordInteractionResponseClient Interaction => new(_httpClient);
 

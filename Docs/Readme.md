@@ -34,6 +34,12 @@ Retrieves an application-owned Discord message through a bot or owning webhook.
 ### [Get-MessageDestination](Get-MessageDestination.md)
 Lists the message destinations registered in this PowerShell process.
 
+### [Get-SlackScheduledMessage](Get-SlackScheduledMessage.md)
+Lists messages that the bot scheduled and Slack has not sent yet.
+
+### [Get-SlackUser](Get-SlackUser.md)
+Finds an active person in the Slack workspace by email address.
+
 ### [New-DiscordActionRow](New-DiscordActionRow.md)
 Creates a Discord action row.
 
@@ -88,6 +94,9 @@ Creates a provider-native Discord message.
 ### [New-DiscordModal](New-DiscordModal.md)
 Creates a Discord modal for an immediate interaction response.
 
+### [New-DiscordPoll](New-DiscordPoll.md)
+Creates a poll for a Discord message.
+
 ### [New-DiscordSection](New-DiscordSection.md)
 Creates text with a picture or a button next to it, for a Discord layout.
 
@@ -105,6 +114,9 @@ Creates Markdown text for a Discord layout.
 
 ### [New-DiscordTextInput](New-DiscordTextInput.md)
 Creates a Discord modal text input.
+
+### [New-DiscordThread](New-DiscordThread.md)
+Creates a thread in a Discord channel, or from a message, and returns it as a target for messages.
 
 ### [New-DiscordThreadTarget](New-DiscordThreadTarget.md)
 Creates a Discord bot thread-channel target.
@@ -286,6 +298,9 @@ Deletes an application-owned Slack message.
 ### [Remove-SlackReaction](Remove-SlackReaction.md)
 Removes the authenticated Slack application's reaction from a message.
 
+### [Remove-SlackScheduledMessage](Remove-SlackScheduledMessage.md)
+Cancels a scheduled Slack message. Slack refuses this in the last 60 seconds before it is sent.
+
 ### [Resolve-SlackConversation](Resolve-SlackConversation.md)
 Resolves or opens a Slack direct-message conversation for explicit user identifiers.
 
@@ -306,6 +321,12 @@ Sends simple or typed messages through Slack incoming webhooks or the authentica
 
 ### [Send-TeamsMessage](Send-TeamsMessage.md)
 Sends text or an Adaptive Card through a Teams Workflow webhook.
+
+### [Set-DiscordThread](Set-DiscordThread.md)
+Renames, closes, locks, or reopens a Discord thread or forum post.
+
+### [Stop-DiscordPoll](Stop-DiscordPoll.md)
+Closes a poll that the Discord bot sent. Use Get-DiscordMessage to read the votes.
 
 ### [Test-DiscordInteractionSignature](Test-DiscordInteractionSignature.md)
 Verifies a Discord interaction signature and bounds its age. The hosting service must separately

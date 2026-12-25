@@ -97,6 +97,34 @@ internal sealed class SlackWebApiLifecycleClient :
         return ChangeReactionAsync("reactions.remove", reference, reaction, cancellationToken);
     }
 
+    /// <summary>Shows a message to one member of a conversation.</summary>
+    public Task<SlackDeliveryResult> SendEphemeralAsync(
+        SlackMessageRequest message,
+        SlackMessageTarget target,
+        string userId,
+        CancellationToken cancellationToken = default) {
+        if (target.DeliveryMethod != SlackDeliveryMethod.WebApi || target.ConversationId?[0] is not ('C' or 'G' or 'D')) {
+            throw new ArgumentException(
+                "Slack shows a message to one person only inside a channel or an open conversation.", nameof(target));
+        }
+        var user = SlackConversationDirectory.ValidateUserId(userId);
+        return _invoker.ExecuteAsync(
+            "chat.postEphemeral",
+            SlackMessageRenderer.RenderEphemeral(message, target, user),
+            target.SafeLabel(),
+            parsed => SlackMessageValidator.ParseTimestamp(parsed.EphemeralTimestamp) is not null,
+            // Slack cannot change, delete, or answer such a message later.
+            (parsed, correlationId) => new MessageReference(MessageProviders.Slack, parsed.EphemeralTimestamp) {
+                ScopeId = _connection.WorkspaceId,
+                ConversationId = target.ConversationId,
+                ThreadId = message.ThreadTimestamp,
+                Timestamp = SlackMessageValidator.ParseTimestamp(parsed.EphemeralTimestamp),
+                CorrelationId = correlationId,
+                Capabilities = MessageCapabilities.None
+            },
+            cancellationToken);
+    }
+
     private Task<SlackDeliveryResult> ChangeReactionAsync(
         string method,
         MessageReference reference,

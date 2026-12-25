@@ -11,7 +11,7 @@ Creates a provider-native Discord message.
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-DiscordMessage [[-Content] <string>] [-Embeds <DiscordEmbed[]>] [-Attachments <DiscordAttachment[]>] [-Components <DiscordComponent[]>] [-PostTitle <string>] [-PostTagIds <string[]>] [-PostArchiveMinutes <Int32>] [-AllowedMentions <DiscordAllowedMentions>] [-ReplyToMessageId <string>] [-AllowMissingReply] [-Nonce <string>] [-EnforceNonce] [-WebhookUsername <string>] [-WebhookAvatarUrl <uri>] [-TextToSpeech] [<CommonParameters>]
+New-DiscordMessage [[-Content] <string>] [-Embeds <DiscordEmbed[]>] [-Attachments <DiscordAttachment[]>] [-Components <DiscordComponent[]>] [-Poll <DiscordPoll>] [-Silent] [-PostTitle <string>] [-PostTagIds <string[]>] [-PostArchiveMinutes <Int32>] [-AllowedMentions <DiscordAllowedMentions>] [-ReplyToMessageId <string>] [-AllowMissingReply] [-Nonce <string>] [-EnforceNonce] [-WebhookUsername <string>] [-WebhookAvatarUrl <uri>] [-TextToSpeech] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -161,6 +161,22 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
+### -Poll
+A poll from New-DiscordPoll. It cannot be combined with a layout.
+
+```yaml
+Type: DiscordPoll
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -PostArchiveMinutes
 Minutes without activity after which Discord hides the post. Works only with a bot.
 
@@ -214,6 +230,22 @@ Existing message identifier when creating a reply.
 
 ```yaml
 Type: String
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Silent
+Delivers the message without a push or desktop notification.
+
+```yaml
+Type: SwitchParameter
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
