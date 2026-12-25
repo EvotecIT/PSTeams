@@ -69,10 +69,17 @@ internal static class DiscordMessageValidator {
             totalEmbedCharacters += ValidateEmbed(embed);
         }
         ValidateAttachmentReferences(message);
-        ValidateMessageComponents(message.Components);
+        ValidateMessageComponents(message);
+        ValidateForumPost(message, target);
+        if (message.UsesLayout && message.Attachments.Count > 0 &&
+            target.DeliveryMethod == DiscordDeliveryMethod.IncomingWebhook) {
+            // Discord documents files as rejected for webhook messages with a layout.
+            throw new ArgumentException(
+                "Discord webhooks cannot send files with a layout. Use a bot, HTTPS addresses, or an embed.", nameof(message));
+        }
         if (target.DeliveryMethod == DiscordDeliveryMethod.IncomingWebhook &&
             !target.SupportsInteractiveComponents &&
-            message.Components.SelectMany(row => row.Components)
+            Flatten(message.Components).OfType<DiscordInteractiveComponent>()
                 .Any(component => component is not DiscordButton { Style: DiscordButtonStyle.Link })) {
             throw new ArgumentException(
                 "Discord interactive components require a bot target or an application-owned interaction webhook.",
@@ -98,34 +105,208 @@ internal static class DiscordMessageValidator {
         }
     }
 
-    internal static void ValidateMessageComponents(IEnumerable<DiscordActionRow> source) {
-        if (source is null) {
-            throw new ArgumentNullException(nameof(source));
-        }
-        var rows = source.ToArray();
-        if (rows.Length > 5) {
-            throw new ArgumentException("Discord component layouts support up to five rows.", nameof(source));
-        }
+    private static void ValidateMessageComponents(DiscordMessageRequest message) {
         var customIds = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var row in rows) {
-            if (row is null || row.Components.Count == 0 || row.Components.Count > 5 ||
-                row.Components.Any(static component => component is null)) {
-                throw new ArgumentException("Discord action rows require one to five components.", nameof(source));
+        if (!message.UsesLayout) {
+            if (message.Components.Count > 5) {
+                throw new ArgumentException("Discord component layouts support up to five rows.", nameof(message));
             }
+            foreach (var row in message.Components) {
+                ValidateActionRow((DiscordActionRow)row, customIds);
+            }
+            return;
+        }
 
-            if (row.Components.All(static component => component is DiscordButton)) {
-                foreach (var button in row.Components.Cast<DiscordButton>()) {
-                    ValidateButton(button, customIds);
-                }
-                continue;
-            }
-            if (row.Components.Count == 1 && row.Components[0] is DiscordStringSelect select) {
-                ValidateStringSelect(select, customIds);
-                continue;
-            }
+        if (!string.IsNullOrWhiteSpace(message.Content) || message.Embeds.Count > 0) {
             throw new ArgumentException(
-                "Discord message rows must contain only buttons or one string select menu.",
-                nameof(source));
+                "A Discord layout replaces content and embeds. Put the text into the layout.", nameof(message));
+        }
+        var usedFiles = new HashSet<DiscordAttachment>();
+        foreach (var component in message.Components) {
+            ValidateLayoutComponent(component, message, customIds, usedFiles, insideContainer: false);
+        }
+        var all = Flatten(message.Components).ToArray();
+        // A picture next to a section is a component of its own for Discord.
+        if (all.Length + all.OfType<DiscordSection>().Count(static section => section.Thumbnail is not null) > 40) {
+            throw new ArgumentException("Discord layouts cannot contain more than 40 components.", nameof(message));
+        }
+        if (all.OfType<DiscordTextDisplay>().Sum(static text => text.Content.Length) > 4000) {
+            throw new ArgumentException("Discord layouts cannot contain more than 4000 characters of text.", nameof(message));
+        }
+        if (message.Attachments.Any(file => !usedFiles.Contains(file))) {
+            throw new ArgumentException(
+                "Discord hides attachments that the layout does not show. Add a file or media component for each one.",
+                nameof(message));
+        }
+    }
+
+    private static void ValidateLayoutComponent(
+        DiscordComponent component,
+        DiscordMessageRequest message,
+        HashSet<string> customIds,
+        HashSet<DiscordAttachment> usedFiles,
+        bool insideContainer) {
+        switch (component) {
+            case DiscordActionRow row:
+                ValidateActionRow(row, customIds);
+                break;
+            case DiscordTextDisplay text:
+                ValidateTextDisplay(text);
+                break;
+            case DiscordSection section:
+                if (section.Texts.Count is < 1 or > 3 || (section.Button is null) == (section.Thumbnail is null)) {
+                    throw new ArgumentException(
+                        "A Discord section requires one to three texts and either a picture or a button.", nameof(component));
+                }
+                foreach (var text in section.Texts) {
+                    ValidateTextDisplay(text);
+                }
+                if (section.Button is not null) {
+                    ValidateButton(section.Button, customIds);
+                } else {
+                    ValidateMediaItem(section.Thumbnail!, message, usedFiles);
+                }
+                break;
+            case DiscordMediaGallery gallery:
+                if (gallery.Items.Count is < 1 or > 10) {
+                    throw new ArgumentException("Discord galleries require one to ten items.", nameof(component));
+                }
+                foreach (var item in gallery.Items) {
+                    ValidateMediaItem(item, message, usedFiles);
+                }
+                break;
+            case DiscordFileDisplay display:
+                var file = DiscordAttachmentReferenceResolver.Find(display.FileName, message.Attachments) ??
+                    throw new ArgumentException("A Discord file component must name an attachment of the message.", nameof(component));
+                UseFile(file, usedFiles);
+                break;
+            case DiscordSeparator:
+                break;
+            case DiscordContainer container when !insideContainer:
+                if (container.Components.Count == 0 || container.AccentColor is < 0 or > 0xFFFFFF) {
+                    throw new ArgumentException(
+                        "A Discord container requires content, and its color must be a 24-bit RGB value.", nameof(component));
+                }
+                foreach (var child in container.Components) {
+                    ValidateLayoutComponent(child, message, customIds, usedFiles, insideContainer: true);
+                }
+                break;
+            default:
+                throw new ArgumentException(component is null
+                    ? "Discord layouts cannot contain null components."
+                    : $"'{component.GetType().Name}' cannot stand at this place in a Discord layout.", nameof(component));
+        }
+    }
+
+    private static void ValidateTextDisplay(DiscordTextDisplay text) {
+        if (string.IsNullOrWhiteSpace(text?.Content)) {
+            throw new ArgumentException("Discord layout text cannot be empty.", nameof(text));
+        }
+    }
+
+    private static void ValidateMediaItem(
+        DiscordMediaItem item,
+        DiscordMessageRequest message,
+        HashSet<DiscordAttachment> usedFiles) {
+        ValidateMediaUri(item?.Url, "Discord layout media URLs");
+        if (item!.Description?.Length > 1024) {
+            throw new ArgumentException("Discord media descriptions cannot exceed 1024 characters.", nameof(item));
+        }
+        if (string.Equals(item.Url!.Scheme, "attachment", StringComparison.OrdinalIgnoreCase)) {
+            if (!DiscordAttachmentReferenceResolver.TryResolve(item.Url, message.Attachments, out var file)) {
+                throw new ArgumentException("Discord attachment URLs must reference a file in the same message.", nameof(item));
+            }
+            UseFile(file!, usedFiles);
+        }
+    }
+
+    private static void UseFile(DiscordAttachment file, HashSet<DiscordAttachment> usedFiles) {
+        if (!DiscordAttachmentReferenceResolver.IsSafeEmbedFileName(file.FileName)) {
+            throw new ArgumentException(
+                "Discord attachment URLs require ASCII alphanumeric file names using only underscores, hyphens, and periods.",
+                nameof(file));
+        }
+        usedFiles.Add(file);
+    }
+
+    /// <summary>Lists every component, including those inside rows, sections, and containers.</summary>
+    private static IEnumerable<DiscordComponent> Flatten(IEnumerable<DiscordComponent> components) {
+        foreach (var component in components) {
+            yield return component;
+            var children = component switch {
+                DiscordActionRow row => row.Components,
+                DiscordSection section => section.Button is null
+                    ? section.Texts
+                    : section.Texts.Append<DiscordComponent>(section.Button),
+                DiscordContainer container => Flatten(container.Components),
+                _ => Enumerable.Empty<DiscordComponent>()
+            };
+            foreach (var child in children) {
+                yield return child;
+            }
+        }
+    }
+
+    private static void ValidateForumPost(DiscordMessageRequest message, DiscordMessageTarget target) {
+        if (message.ForumPost is not { } post) {
+            return;
+        }
+        ValidateBoundedText(post.Title, 100, "Discord forum post titles");
+        if (target.ThreadId is not null || target.SupportsInteractiveComponents ||
+            target.DeliveryMethod is not (DiscordDeliveryMethod.IncomingWebhook or DiscordDeliveryMethod.BotChannel)) {
+            throw new ArgumentException("A Discord forum post requires a forum channel or its webhook.", nameof(message));
+        }
+        if (post.TagIds.Count > 5) {
+            throw new ArgumentException("Discord forum posts accept up to five tags.", nameof(message));
+        }
+        foreach (var tagId in post.TagIds) {
+            DiscordSnowflake.Normalize(tagId, nameof(post.TagIds));
+        }
+        if (post.AutoArchiveMinutes is not (null or 60 or 1440 or 4320 or 10080)) {
+            throw new ArgumentException("Discord hides inactive posts after 60, 1440, 4320, or 10080 minutes.", nameof(message));
+        }
+        if (target.DeliveryMethod == DiscordDeliveryMethod.IncomingWebhook) {
+            if (post.AutoArchiveMinutes is not null) {
+                throw new ArgumentException("Only bots can choose when Discord hides a forum post.", nameof(message));
+            }
+        } else if (message.TextToSpeech || message.EnforceNonce || !string.IsNullOrWhiteSpace(message.Nonce) ||
+            !string.IsNullOrWhiteSpace(message.ReplyToMessageId)) {
+            throw new ArgumentException(
+                "Discord forum posts do not support replies, nonces, or text-to-speech.", nameof(message));
+        }
+    }
+
+    private static void ValidateActionRow(DiscordActionRow row, HashSet<string> customIds) {
+        if (row is null || row.Components.Count is < 1 or > 5 ||
+            row.Components.Any(static component => component is null)) {
+            throw new ArgumentException("Discord action rows require one to five components.", nameof(row));
+        }
+        if (row.Components.All(static component => component is DiscordButton)) {
+            foreach (var button in row.Components.Cast<DiscordButton>()) {
+                ValidateButton(button, customIds);
+            }
+            return;
+        }
+        if (row.Components.Count == 1 && row.Components[0] is DiscordStringSelect select) {
+            ValidateStringSelect(select, customIds);
+            return;
+        }
+        if (row.Components.Count == 1 && row.Components[0] is DiscordEntitySelect entity) {
+            ValidateEntitySelect(entity, customIds);
+            return;
+        }
+        throw new ArgumentException("Discord message rows must contain only buttons or one select menu.", nameof(row));
+    }
+
+    private static void ValidateEntitySelect(DiscordEntitySelect select, HashSet<string> customIds) {
+        ValidateUniqueCustomId(select.CustomId, customIds, nameof(select));
+        if (select.Placeholder is not null) {
+            ValidateBoundedText(select.Placeholder, 150, "Discord select placeholders");
+        }
+        if (select.Kind is < DiscordEntitySelectKind.User or > DiscordEntitySelectKind.Channel ||
+            select.MinimumValues < 0 || select.MaximumValues is < 1 or > 25 ||
+            select.MinimumValues > select.MaximumValues) {
+            throw new ArgumentException("Discord select kind or minimum and maximum values are invalid.", nameof(select));
         }
     }
 

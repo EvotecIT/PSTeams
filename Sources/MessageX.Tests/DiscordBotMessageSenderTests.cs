@@ -34,6 +34,36 @@ public sealed class DiscordBotMessageSenderTests {
     }
 
     [Fact]
+    public async Task ForumPostStartsAThreadAndReturnsItsFirstMessage() {
+        using var handler = new QueueHandler(new[] {
+            Response(HttpStatusCode.Created,
+                "{\"id\":\"323456789012345678\",\"name\":\"Release 1.4\",\"message\":{\"id\":\"323456789012345678\",\"channel_id\":\"323456789012345678\"}}")
+        });
+        using var sender = CreateSender(handler);
+        var message = new DiscordMessageRequest {
+            Content = "Everything that changed.",
+            ForumPost = new DiscordForumPost("Release 1.4") {
+                TagIds = { "423456789012345678" }, AutoArchiveMinutes = 1440
+            }
+        };
+
+        var result = await sender.SendAsync(
+            message,
+            DiscordMessageTarget.ForChannel("123456789012345678"),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("https://discord.com/api/v10/channels/123456789012345678/threads", handler.Requests[0].Uri.AbsoluteUri);
+        using var body = System.Text.Json.JsonDocument.Parse(handler.Requests[0].Body);
+        Assert.Equal("Release 1.4", body.RootElement.GetProperty("name").GetString());
+        Assert.Equal(1440, body.RootElement.GetProperty("auto_archive_duration").GetInt32());
+        Assert.Equal("423456789012345678", body.RootElement.GetProperty("applied_tags")[0].GetString());
+        Assert.Equal("Everything that changed.", body.RootElement.GetProperty("message").GetProperty("content").GetString());
+        Assert.Equal("323456789012345678", result.Reference?.ThreadId);
+        Assert.Equal(MessageConversationKind.Thread, result.Reference?.ConversationKind);
+    }
+
+    [Fact]
     public async Task ThreadSendRetainsThreadCoordinateAndReplyReference() {
         using var handler = new QueueHandler(new[] {
             Response(HttpStatusCode.OK, "{\"id\":\"623456789012345678\",\"channel_id\":\"323456789012345678\"}")

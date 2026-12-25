@@ -92,7 +92,7 @@ internal static class MessageCardPowerShellSupport {
             .Select(static property => property.Name).ToArray()
     };
 
-    private static object? ReadProperty(object? item, string name) {
+    internal static object? ReadProperty(object? item, string name) {
         switch (Unwrap(item)) {
             case null:
                 return null;
@@ -109,7 +109,7 @@ internal static class MessageCardPowerShellSupport {
         }
     }
 
-    private static object? Unwrap(object? value) => value is PSObject wrapper ? wrapper.BaseObject : value;
+    internal static object? Unwrap(object? value) => value is PSObject wrapper ? wrapper.BaseObject : value;
 
     private static Uri ToUri(object? value) {
         value = value is PSObject wrapper ? wrapper.BaseObject : value;

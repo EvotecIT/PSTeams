@@ -35,6 +35,16 @@ public sealed class DiscordMessageRequest {
     /// <summary>Files uploaded with the message.</summary>
     public IList<DiscordAttachment> Attachments { get; } = new List<DiscordAttachment>();
 
-    /// <summary>Interactive action rows containing buttons or select menus.</summary>
-    public IList<DiscordActionRow> Components { get; } = new List<DiscordActionRow>();
+    /// <summary>
+    /// Action rows with buttons or menus, or a layout of texts, sections, pictures, files, separators, and containers.
+    /// A message with a layout cannot use <see cref="Content"/> or <see cref="Embeds"/>, must show every attachment in
+    /// the layout, and stays a layout when it is updated.
+    /// </summary>
+    public IList<DiscordComponent> Components { get; } = new List<DiscordComponent>();
+
+    /// <summary>Creates a new post in a forum or media channel instead of a message in a text channel.</summary>
+    public DiscordForumPost? ForumPost { get; set; }
+
+    /// <summary>Whether the components need Discord's layout mode, which replaces content and embeds.</summary>
+    internal bool UsesLayout => Components.Any(static component => component is not DiscordActionRow);
 }

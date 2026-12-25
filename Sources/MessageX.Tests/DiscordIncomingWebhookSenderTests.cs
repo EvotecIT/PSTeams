@@ -60,6 +60,23 @@ public sealed class DiscordIncomingWebhookSenderTests {
     }
 
     [Fact]
+    public async Task WebhookForumPostSendsTheTitleNextToTheMessageAndReturnsTheThread() {
+        using var handler = new RecordingHandler(HttpStatusCode.OK,
+            "{\"id\":\"623456789012345678\",\"channel_id\":\"323456789012345678\"}");
+        using var sender = new DiscordIncomingWebhookSender(new HttpClient(handler), disposeHttpClient: true);
+
+        var result = await sender.SendAsync(
+            new DiscordMessageRequest { Content = "Changes", ForumPost = new DiscordForumPost("Release 1.4") },
+            DiscordMessageTarget.ForIncomingWebhook(WebhookUri),
+            TestContext.Current.CancellationToken);
+
+        using var payload = System.Text.Json.JsonDocument.Parse(handler.Body!);
+        Assert.Equal("Release 1.4", payload.RootElement.GetProperty("thread_name").GetString());
+        Assert.Equal("Changes", payload.RootElement.GetProperty("content").GetString());
+        Assert.Equal("323456789012345678", result.Reference?.ThreadId);
+    }
+
+    [Fact]
     public async Task OrdinaryWebhookSendsLinkButtonsWithComponentOptIn() {
         using var handler = new RecordingHandler(HttpStatusCode.OK,
             "{\"id\":\"623456789012345678\",\"channel_id\":\"123456789012345678\"}");

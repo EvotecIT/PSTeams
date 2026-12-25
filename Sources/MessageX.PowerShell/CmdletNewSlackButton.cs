@@ -34,6 +34,10 @@ public sealed class CmdletNewSlackButton : PSCmdlet {
     [Parameter]
     public string? AccessibilityLabel { get; set; }
 
+    /// <summary>Confirmation shown first, such as @{ Title = 'Restart?'; Text = 'Users are disconnected.' }.</summary>
+    [Parameter]
+    public SlackConfirmDialog? ConfirmDialog { get; set; }
+
     /// <inheritdoc />
     protected override void ProcessRecord() {
         WriteObject(new SlackButtonElement {
@@ -42,7 +46,8 @@ public sealed class CmdletNewSlackButton : PSCmdlet {
             Value = Value,
             Url = Url,
             Style = Style,
-            AccessibilityLabel = AccessibilityLabel
+            AccessibilityLabel = AccessibilityLabel,
+            Confirm = ConfirmDialog
         });
     }
 }

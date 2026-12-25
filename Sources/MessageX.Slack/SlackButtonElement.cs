@@ -1,15 +1,12 @@
 namespace MessageX.Slack;
 
 /// <summary>A Slack Block Kit button.</summary>
-public sealed class SlackButtonElement : SlackBlockElement {
+public sealed class SlackButtonElement : SlackInteractiveElement {
     /// <inheritdoc />
     public override string Type => "button";
 
     /// <summary>Plain-text button label.</summary>
     public SlackTextObject Text { get; set; } = SlackTextObject.Plain(string.Empty);
-
-    /// <summary>Application-defined action identifier.</summary>
-    public string ActionId { get; set; } = string.Empty;
 
     /// <summary>Optional application-defined value returned with the interaction.</summary>
     public string? Value { get; set; }

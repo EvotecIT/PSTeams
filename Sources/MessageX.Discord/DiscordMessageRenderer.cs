@@ -9,6 +9,9 @@ internal static class DiscordMessageRenderer {
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
+    /// <summary>Discord's IS_COMPONENTS_V2 message flag.</summary>
+    private const int LayoutFlag = 1 << 15;
+
     public static string Render(DiscordMessageRequest message, DiscordMessageTarget target) {
         DiscordMessageValidator.Validate(message, target);
         return JsonSerializer.Serialize(CreatePayload(message, target), Options);
@@ -27,6 +30,9 @@ internal static class DiscordMessageRenderer {
             throw new ArgumentException(
                 "Discord message updates do not accept send-only message options.",
                 nameof(message));
+        }
+        if (message.ForumPost is not null) {
+            throw new ArgumentException("A Discord update changes the message, not the forum post.", nameof(message));
         }
 
         var payload = CreatePayload(message, target);
@@ -84,20 +90,28 @@ internal static class DiscordMessageRenderer {
             }).ToArray();
         }
         if (message.Components.Count > 0) {
-            payload["components"] = RenderComponents(message.Components);
+            payload["components"] = message.Components
+                .Select(component => RenderComponent(component, message.Attachments)).ToArray();
+        }
+        if (message.UsesLayout) {
+            payload["flags"] = LayoutFlag;
         }
         if (target.DeliveryMethod == DiscordDeliveryMethod.IncomingWebhook) {
             AddOptional(payload, "username", string.IsNullOrWhiteSpace(message.WebhookUsername) ? null : message.WebhookUsername);
             AddOptional(payload, "avatar_url", message.WebhookAvatarUrl?.AbsoluteUri);
         }
-        return payload;
-    }
-
-    internal static object[] RenderComponents(IEnumerable<DiscordActionRow> rows) {
-        return rows.Select(row => (object)new Dictionary<string, object?> {
-            ["type"] = row.Type,
-            ["components"] = row.Components.Select(RenderComponent).ToArray()
-        }).ToArray();
+        if (message.ForumPost is not { } post) {
+            return payload;
+        }
+        // Webhooks take the title next to the message. Bots create the thread and put the message inside it.
+        var isWebhook = target.DeliveryMethod == DiscordDeliveryMethod.IncomingWebhook;
+        var root = isWebhook ? payload : new Dictionary<string, object?> { ["message"] = payload };
+        root[isWebhook ? "thread_name" : "name"] = post.Title;
+        AddOptional(root, "auto_archive_duration", post.AutoArchiveMinutes);
+        if (post.TagIds.Count > 0) {
+            root["applied_tags"] = post.TagIds.Select(static id => DiscordSnowflake.Normalize(id, "TagIds")).ToArray();
+        }
+        return root;
     }
 
     internal static object[] RenderInputs(IEnumerable<DiscordTextInput> inputs) {
@@ -126,7 +140,67 @@ internal static class DiscordMessageRenderer {
         return payload;
     }
 
-    private static Dictionary<string, object?> RenderComponent(DiscordInteractiveComponent component) {
+    private static Dictionary<string, object?> RenderComponent(
+        DiscordComponent component,
+        IList<DiscordAttachment> attachments) {
+        var payload = new Dictionary<string, object?> { ["type"] = component.Type };
+        switch (component) {
+            case DiscordInteractiveComponent interactive:
+                return RenderInteractive(interactive);
+            case DiscordActionRow row:
+                payload["components"] = row.Components.Select(RenderInteractive).ToArray();
+                break;
+            case DiscordTextDisplay text:
+                payload["content"] = text.Content;
+                break;
+            case DiscordSection section:
+                payload["components"] = section.Texts.Select(text => RenderComponent(text, attachments)).ToArray();
+                if (section.Button is not null) {
+                    payload["accessory"] = RenderInteractive(section.Button);
+                } else {
+                    var thumbnail = RenderMediaItem(section.Thumbnail!, attachments);
+                    thumbnail["type"] = 11;
+                    payload["accessory"] = thumbnail;
+                }
+                break;
+            case DiscordMediaGallery gallery:
+                payload["items"] = gallery.Items.Select(item => RenderMediaItem(item, attachments)).ToArray();
+                break;
+            case DiscordFileDisplay file:
+                payload["file"] = new Dictionary<string, object?> {
+                    ["url"] = "attachment://" +
+                        (DiscordAttachmentReferenceResolver.Find(file.FileName, attachments)?.FileName ?? file.FileName)
+                };
+                AddOptional(payload, "spoiler", file.Spoiler ? true : null);
+                break;
+            case DiscordSeparator separator:
+                payload["divider"] = !separator.HideLine;
+                payload["spacing"] = separator.Large ? 2 : 1;
+                break;
+            case DiscordContainer container:
+                payload["components"] = container.Components.Select(child => RenderComponent(child, attachments)).ToArray();
+                AddOptional(payload, "accent_color", container.AccentColor);
+                AddOptional(payload, "spoiler", container.Spoiler ? true : null);
+                break;
+            default:
+                throw new ArgumentException(
+                    $"Unsupported Discord component type '{component.GetType().Name}'.", nameof(component));
+        }
+        return payload;
+    }
+
+    private static Dictionary<string, object?> RenderMediaItem(
+        DiscordMediaItem item,
+        IEnumerable<DiscordAttachment> attachments) {
+        var payload = new Dictionary<string, object?> {
+            ["media"] = new Dictionary<string, object?> { ["url"] = RenderMediaUri(item.Url, attachments) }
+        };
+        AddOptional(payload, "description", item.Description);
+        AddOptional(payload, "spoiler", item.Spoiler ? true : null);
+        return payload;
+    }
+
+    private static Dictionary<string, object?> RenderInteractive(DiscordInteractiveComponent component) {
         if (component is DiscordButton button) {
             var payload = new Dictionary<string, object?> {
                 ["type"] = button.Type,
@@ -156,6 +230,17 @@ internal static class DiscordMessageRenderer {
                 ["disabled"] = select.Disabled
             };
             AddOptional(payload, "placeholder", select.Placeholder);
+            return payload;
+        }
+        if (component is DiscordEntitySelect entity) {
+            var payload = new Dictionary<string, object?> {
+                ["type"] = entity.Type,
+                ["custom_id"] = entity.CustomId,
+                ["min_values"] = entity.MinimumValues,
+                ["max_values"] = entity.MaximumValues,
+                ["disabled"] = entity.Disabled
+            };
+            AddOptional(payload, "placeholder", entity.Placeholder);
             return payload;
         }
         throw new ArgumentException($"Unsupported Discord component type '{component.GetType().Name}'.", nameof(component));

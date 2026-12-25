@@ -135,7 +135,8 @@ public class MessageCardTests {
         var message = card.ToDiscordMessage();
 
         Assert.Equal($"[Signed report](<{longUrl.AbsoluteUri}>)", message.Embeds.Single().Description);
-        Assert.Equal("Runbook", Assert.IsType<DiscordButton>(message.Components.Single().Components.Single()).Label);
+        var row = Assert.IsType<DiscordActionRow>(message.Components.Single());
+        Assert.Equal("Runbook", Assert.IsType<DiscordButton>(row.Components.Single()).Label);
     }
 
     [Fact]

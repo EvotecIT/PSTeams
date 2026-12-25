@@ -11,20 +11,21 @@ internal static class TeamsAdaptiveCardValidation {
 
     public static void Validate(TeamsAdaptiveCard card) => ValidateCard(card, new HashSet<object>(), 0);
 
-    /// <summary>Tables need schema 1.5. Everything else works on older Teams clients that stop at 1.2.</summary>
+    /// <summary>Tables, charts, code blocks, and badges need schema 1.5. Everything else works on older Teams clients that stop at 1.2.</summary>
     public static string RequiredVersion(TeamsAdaptiveCard card) =>
-        card.Body.Any(ContainsTable) || card.Actions.Any(ContainsTable) ? "1.5" : "1.2";
+        card.Body.Any(NeedsNewSchema) || card.Actions.Any(NeedsNewSchema) ? "1.5" : "1.2";
 
-    private static bool ContainsTable(TeamsAdaptiveCardElement element) => element switch {
-        TeamsAdaptiveTable => true,
-        TeamsAdaptiveContainer container => container.Items.Any(ContainsTable),
-        TeamsAdaptiveColumnSet columnSet => columnSet.Columns.Any(ContainsTable),
-        TeamsAdaptiveColumn column => column.Items.Any(ContainsTable),
-        TeamsAdaptiveActionSet actionSet => actionSet.Actions.Any(ContainsTable),
+    private static bool NeedsNewSchema(TeamsAdaptiveCardElement element) => element switch {
+        TeamsAdaptiveTable or TeamsAdaptiveChart or TeamsAdaptiveGauge or
+            TeamsAdaptiveCodeBlock or TeamsAdaptiveBadge => true,
+        TeamsAdaptiveContainer container => container.Items.Any(NeedsNewSchema),
+        TeamsAdaptiveColumnSet columnSet => columnSet.Columns.Any(NeedsNewSchema),
+        TeamsAdaptiveColumn column => column.Items.Any(NeedsNewSchema),
+        TeamsAdaptiveActionSet actionSet => actionSet.Actions.Any(NeedsNewSchema),
         _ => false
     };
 
-    private static bool ContainsTable(TeamsAdaptiveAction action) =>
+    private static bool NeedsNewSchema(TeamsAdaptiveAction action) =>
         action is TeamsAdaptiveShowCardAction show && RequiredVersion(show.Card) == "1.5";
 
     private static void ValidateCard(TeamsAdaptiveCard? card, HashSet<object> active, int depth) {
@@ -102,6 +103,28 @@ internal static class TeamsAdaptiveCardValidation {
             case TeamsAdaptiveTable table:
                 ValidateTable(table, active, depth);
                 break;
+            case TeamsAdaptiveChart chart:
+                ValidateChart(chart);
+                break;
+            case TeamsAdaptiveGauge gauge:
+                if (!IsFinite(gauge.Value) || !IsFinite(gauge.Minimum) || !IsFinite(gauge.Maximum) ||
+                    gauge.Minimum >= gauge.Maximum || gauge.Value < gauge.Minimum || gauge.Value > gauge.Maximum) {
+                    throw new ArgumentException("A Teams gauge value must lie between its minimum and maximum.");
+                }
+                if (gauge.Segments.Any(static segment => segment is null || !IsFinite(segment.Size) || segment.Size <= 0)) {
+                    throw new ArgumentException("Teams gauge segments require a positive size.");
+                }
+                break;
+            case TeamsAdaptiveCodeBlock code:
+                if (string.IsNullOrWhiteSpace(code.Code) || code.StartLine < 1) {
+                    throw new ArgumentException("A Teams code block requires code and a positive first line number.");
+                }
+                break;
+            case TeamsAdaptiveBadge badge:
+                if (string.IsNullOrWhiteSpace(badge.Text) && string.IsNullOrWhiteSpace(badge.Icon)) {
+                    throw new ArgumentException("A Teams badge requires text or an icon.");
+                }
+                break;
         }
         active.Remove(element);
     }
@@ -120,6 +143,32 @@ internal static class TeamsAdaptiveCardValidation {
             ValidateElements(cell.Items, active, depth);
         }
     }
+
+    private static void ValidateChart(TeamsAdaptiveChart chart) {
+        if (chart.Series.Count == 0 || chart.Series.Any(static series => series is null || series.Points.Count == 0)) {
+            throw new ArgumentException("A Teams chart requires at least one series, and every series requires a value.");
+        }
+        if (chart.Series.Count > 1) {
+            if (chart.Kind is TeamsChartKind.Pie or TeamsChartKind.Donut or
+                TeamsChartKind.VerticalBar or TeamsChartKind.HorizontalBar) {
+                throw new ArgumentException(
+                    "This Teams chart shows one series. Use a line, grouped, or stacked chart for several.");
+            }
+            if (chart.Series.Any(static series => string.IsNullOrWhiteSpace(series.Name))) {
+                throw new ArgumentException("Teams chart series require a name when there are several.");
+            }
+        }
+        foreach (var point in chart.Series.SelectMany(static series => series.Points)) {
+            if (point is null || string.IsNullOrWhiteSpace(point.Label) || !IsFinite(point.Value)) {
+                throw new ArgumentException("Teams chart values require a label and a finite number.");
+            }
+            if (point.Value < 0 && chart.Kind is (TeamsChartKind.Pie or TeamsChartKind.Donut)) {
+                throw new ArgumentException("Teams pie and donut charts cannot show negative values.");
+            }
+        }
+    }
+
+    private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
 
     private static void ValidateActions(IEnumerable<TeamsAdaptiveAction> actions, HashSet<object> active, int depth) {
         foreach (var action in actions) {

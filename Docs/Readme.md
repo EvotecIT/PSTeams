@@ -55,17 +55,29 @@ Creates a Discord bot channel target.
 ### [New-DiscordConnection](New-DiscordConnection.md)
 Creates an authenticated Discord bot connection without exposing its token.
 
+### [New-DiscordContainer](New-DiscordContainer.md)
+Creates a framed box with a colored edge for a Discord layout.
+
 ### [New-DiscordDirectMessageTarget](New-DiscordDirectMessageTarget.md)
 Creates a Discord bot direct-message target.
 
 ### [New-DiscordEmbed](New-DiscordEmbed.md)
 Creates a rich Discord embed.
 
+### [New-DiscordEntitySelect](New-DiscordEntitySelect.md)
+Creates a Discord menu with the people, roles, or channels of the server.
+
 ### [New-DiscordField](New-DiscordField.md)
 Creates a Discord embed field.
 
+### [New-DiscordFileDisplay](New-DiscordFileDisplay.md)
+Shows a file of the message in a Discord layout. Files in a layout need a bot.
+
 ### [New-DiscordFooter](New-DiscordFooter.md)
 Creates Discord embed footer metadata.
+
+### [New-DiscordGallery](New-DiscordGallery.md)
+Creates a grid of pictures or videos for a Discord layout.
 
 ### [New-DiscordImage](New-DiscordImage.md)
 Creates Discord embed image or thumbnail media.
@@ -76,11 +88,20 @@ Creates a provider-native Discord message.
 ### [New-DiscordModal](New-DiscordModal.md)
 Creates a Discord modal for an immediate interaction response.
 
+### [New-DiscordSection](New-DiscordSection.md)
+Creates text with a picture or a button next to it, for a Discord layout.
+
 ### [New-DiscordSelectOption](New-DiscordSelectOption.md)
 Creates a Discord string-select option.
 
+### [New-DiscordSeparator](New-DiscordSeparator.md)
+Creates a line or space between parts of a Discord layout.
+
 ### [New-DiscordStringSelect](New-DiscordStringSelect.md)
 Creates a Discord string select menu.
+
+### [New-DiscordText](New-DiscordText.md)
+Creates Markdown text for a Discord layout.
 
 ### [New-DiscordTextInput](New-DiscordTextInput.md)
 Creates a Discord modal text input.
@@ -112,6 +133,12 @@ Creates a Slack Block Kit actions block.
 ### [New-SlackButton](New-SlackButton.md)
 Creates a Slack Block Kit button.
 
+### [New-SlackChart](New-SlackChart.md)
+Turns PowerShell objects into a Slack chart. A message can hold two charts.
+
+### [New-SlackChoices](New-SlackChoices.md)
+Creates Slack radio buttons, or checkboxes with -Multiple.
+
 ### [New-SlackConnection](New-SlackConnection.md)
 Creates an authenticated Slack bot connection without exposing its token.
 
@@ -120,6 +147,9 @@ Creates a Slack Block Kit text context row.
 
 ### [New-SlackConversationTarget](New-SlackConversationTarget.md)
 Creates a Slack channel, direct-message, multiparty-message, or user target.
+
+### [New-SlackDatePicker](New-SlackDatePicker.md)
+Creates a Slack picker for a date, a time, or both.
 
 ### [New-SlackDivider](New-SlackDivider.md)
 Creates a Slack Block Kit divider.
@@ -133,17 +163,29 @@ Creates a Slack Block Kit image.
 ### [New-SlackInput](New-SlackInput.md)
 Creates a Slack modal input block.
 
+### [New-SlackMarkdown](New-SlackMarkdown.md)
+Creates a Slack block with standard Markdown, including headings, lists, tables, and code blocks.
+
 ### [New-SlackMessage](New-SlackMessage.md)
 Creates a provider-native Slack message.
 
 ### [New-SlackModal](New-SlackModal.md)
 Creates a typed Slack modal view.
 
+### [New-SlackOption](New-SlackOption.md)
+Creates an option for a Slack menu, checkbox list, or radio button list. Plain strings also work as options.
+
+### [New-SlackOverflow](New-SlackOverflow.md)
+Creates a compact Slack "..." menu.
+
 ### [New-SlackPlainTextInput](New-SlackPlainTextInput.md)
 Creates a Slack modal plain-text input element.
 
 ### [New-SlackSection](New-SlackSection.md)
 Creates a Slack Block Kit section.
+
+### [New-SlackSelect](New-SlackSelect.md)
+Creates a Slack select menu with fixed options, people, conversations, or channels.
 
 ### [New-SlackText](New-SlackText.md)
 Creates typed Slack plain-text or mrkdwn content.
@@ -154,8 +196,17 @@ Creates a fixed-destination Slack incoming-webhook target.
 ### [New-TeamsAdaptiveActionSet](New-TeamsAdaptiveActionSet.md)
 Creates a row of buttons inside the card body.
 
+### [New-TeamsAdaptiveBadge](New-TeamsAdaptiveBadge.md)
+Creates a short colored label for a Teams Adaptive Card.
+
 ### [New-TeamsAdaptiveCard](New-TeamsAdaptiveCard.md)
 Composes a Teams Workflow Adaptive Card from nested PowerShell commands.
+
+### [New-TeamsAdaptiveChart](New-TeamsAdaptiveChart.md)
+Turns PowerShell objects into a chart in a Teams Adaptive Card.
+
+### [New-TeamsAdaptiveCodeBlock](New-TeamsAdaptiveCodeBlock.md)
+Creates a highlighted code block for a Teams Adaptive Card. Teams shows it on the desktop and in the browser, but not on phones.
 
 ### [New-TeamsAdaptiveColumn](New-TeamsAdaptiveColumn.md)
 Creates one column of a column set.
@@ -171,6 +222,9 @@ Creates a label and value for a fact set.
 
 ### [New-TeamsAdaptiveFactSet](New-TeamsAdaptiveFactSet.md)
 Groups label and value facts in a Teams Adaptive Card.
+
+### [New-TeamsAdaptiveGauge](New-TeamsAdaptiveGauge.md)
+Creates a gauge for a Teams Adaptive Card.
 
 ### [New-TeamsAdaptiveImage](New-TeamsAdaptiveImage.md)
 Creates an image from the web or from a small local file.

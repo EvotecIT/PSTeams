@@ -57,7 +57,9 @@ internal sealed class DiscordIncomingWebhookSender :
             var responseBody = await MessageHttpResponseReader
                 .ReadUtf8BodyAsync(response, operationCancellation.Token)
                 .ConfigureAwait(false);
-            return DiscordHttpResponseSupport.CreateResult(response, responseBody, target, target.DeliveryMethod);
+            return message.ForumPost is null
+                ? DiscordHttpResponseSupport.CreateResult(response, responseBody, target, target.DeliveryMethod)
+                : DiscordHttpResponseSupport.CreateForumPostResult(response, responseBody, target);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
             throw new MessageDeliveryException("Discord incoming-webhook request timed out.", MessageErrorKind.Transient);

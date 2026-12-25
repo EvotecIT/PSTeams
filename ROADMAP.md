@@ -13,7 +13,7 @@ The `0.1.0` NuGet packages were published on 10 December 2026, before the live c
 - [x] One shared card, named destinations, and `Send-Message` for Teams, Slack, and Discord.
 - [x] One client per provider, typed Teams options, and replies, updates, and deletion for shared cards.
 - [x] Teams tables and show/toggle actions, and a retry when a provider limits the rate.
-- [ ] Modern provider content: Teams charts and badges; current Slack blocks; Discord Components V2.
+- [x] Modern provider content: Teams charts, gauges, code blocks, and badges; Slack charts, Markdown, menus, and pickers; Discord layouts, server menus, and forum posts.
 - [x] Mentions, tables, files, and ready-made alert, report, and release cards on every provider.
 - [ ] Ready-made approval and digest cards, and reference images for all of them.
 - [ ] Live verification and the coordinated `0.2.0` release.
@@ -24,15 +24,16 @@ The `0.1.0` NuGet packages were published on 10 December 2026, before the live c
 
 - Shared `MessageCard` with a renderer in each provider package, `IMessageDestination`, and `MessageBroadcaster`.
 - Provider-neutral delivery results, references, capabilities, error classification, HTTP configuration, and bounded provider data.
-- Teams Workflow delivery and typed Adaptive Card composition with tables, links, show/hide, and nested cards.
+- Teams Workflow delivery and typed Adaptive Card composition with tables, charts, gauges, code blocks, badges, links, show/hide, and nested cards.
 - Verified Teams app HTTP activities and Adaptive Card action dispatch through durable hosting contracts.
 - Slack incoming-webhook and bot Web API send, reply, update, delete, reactions, and conversation resolution.
-- Slack Block Kit sections, dividers, headers, context, actions, buttons, modal inputs, and `views.open`.
+- Slack Block Kit sections, dividers, headers, context, tables, charts, Markdown, actions, buttons, menus, date pickers, modal inputs, and `views.open`.
 - Slack external file upload through `files.getUploadURLExternal` and `files.completeUploadExternal`.
 - Verified Slack Events API, commands, block actions, shortcuts, and view submissions.
 - Safe transient Slack response URL handling that is excluded from durable storage.
 - Discord incoming-webhook and bot REST send, replies, reads, updates, deletes, reactions, embeds, and attachments.
-- Discord buttons, string selects, modal text inputs, commands, components, autocomplete, and modal submissions.
+- Discord layouts (Components V2) and forum posts through bots and webhooks.
+- Discord buttons, string and server menus, modal text inputs, commands, components, autocomplete, and modal submissions.
 - Discord interaction follow-up, original-response update/delete, and follow-up lifecycle with explicit token expiry.
 - Shared routing, acknowledgement deadlines, bounded synchronous dispatch, deduplication, retries, dead-letter behavior, health state, and DbaClientX persistence.
 - Compiled PowerShell cmdlets and provider-native builders over the C# libraries.
@@ -85,6 +86,7 @@ These checks are release blockers and must exercise the exact signed verificatio
 - [ ] Verified Slack Events API event, slash command, block action, shortcut, and view submission through request verification, acknowledgement, routing, and dispatch.
 - [ ] Discord incoming-webhook notification plus bot send, reply, read, update, delete, reaction, attachment, and follow-up lifecycle in the designated test guild.
 - [ ] Verified Discord command, component, autocomplete, and modal submission through request verification, acknowledgement, routing, and dispatch.
+- [ ] Provider content: Teams charts, gauges, code blocks, and badges through a Workflow; Slack charts and Markdown through a webhook and a bot; Discord layouts and forum posts through both, including whether webhooks accept files in a layout.
 - [ ] Verify negative authentication, scope/permission, expiry, replay, and rate-limit behavior without exposing response bodies or secrets.
 - [ ] Clean all test messages, files, views, and other artifacts that the provider allows us to remove.
 
@@ -141,7 +143,7 @@ The packages intentionally use verified HTTP receive paths. These items require 
 - [ ] Discord Gateway: discovery, intents, identify, heartbeat, sequence tracking, resume, invalid sessions, and graceful shutdown.
 - [ ] Teams bot-owned outbound delivery for Universal Actions, refresh, and proactive messages: trusted persisted service URL and conversation coordinates, installation lifecycle, restart proof, and update/delete ownership.
 - [ ] Multi-tenant Slack OAuth installation and token-rotation service contracts.
-- [ ] Additional Block Kit and Discord Components V2 elements driven by real consumers.
+- [ ] Additional Block Kit and Discord Components V2 elements driven by real consumers, such as Slack cards and Discord modal choices.
 - [ ] A thin `MessageX.Teams.Graph` adapter after GraphEssentialsX is packaged and a consumer needs it.
 - [ ] Source-generated provider JSON contexts plus runnable trimmed and Native AOT consumers before setting `IsTrimmable` or `IsAotCompatible`.
 
