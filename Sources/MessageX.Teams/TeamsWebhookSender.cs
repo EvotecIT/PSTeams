@@ -8,8 +8,6 @@ namespace MessageX.Teams;
 internal sealed class TeamsWebhookSender {
     private readonly HttpClient _httpClient;
 
-    internal HttpClient HttpClient => _httpClient;
-
     public TeamsWebhookSender(HttpClient httpClient) {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
     }
@@ -27,6 +25,11 @@ internal sealed class TeamsWebhookSender {
 
         var jsonBody = TeamsMessageRenderer.Render(message);
         TeamsMessageTarget.ValidateUri(target.TargetUri);
+        if (message.AdaptiveCard is { } card && TeamsAdaptiveCardValidation.NeedsBot(card)) {
+            throw new ArgumentException(
+                "A Teams Workflow webhook cannot receive answers. Send cards with execute actions or a refresh through a bot.",
+                nameof(message));
+        }
 
         using var operationCancellation = MessageHttpClientFactory.CreateOperationCancellation(
             _httpClient,
@@ -63,53 +66,14 @@ internal sealed class TeamsWebhookSender {
         var isSuccess = response.IsSuccessStatusCode;
         return new TeamsDeliveryResult {
             DeliveryMethod = target.DeliveryMethod,
-            Target = string.IsNullOrWhiteSpace(target.DisplayName) ? target.TargetUri.Host : target.DisplayName!,
+            Target = string.IsNullOrWhiteSpace(target.DisplayName) ? target.TargetUri!.Host : target.DisplayName!,
             IsSuccess = isSuccess,
             StatusCode = statusCode,
             ResponseBody = responseBody,
-            CorrelationId = ReadCorrelationId(response),
-            RetryAfter = ReadRetryAfter(response),
-            ErrorKind = isSuccess ? MessageErrorKind.Unknown : ClassifyFailure(statusCode),
+            CorrelationId = TeamsHttpResponseSupport.ReadCorrelationId(response),
+            RetryAfter = TeamsHttpResponseSupport.ReadRetryAfter(response),
+            ErrorKind = isSuccess ? MessageErrorKind.Unknown : TeamsHttpResponseSupport.Classify(statusCode),
             ErrorMessage = isSuccess ? null : $"Teams Workflow returned HTTP status {statusCode}."
         };
-    }
-
-    private static MessageErrorKind ClassifyFailure(int statusCode) {
-        return statusCode switch {
-            401 => MessageErrorKind.Authentication,
-            403 => MessageErrorKind.Authorization,
-            404 or 410 => MessageErrorKind.NotFound,
-            408 => MessageErrorKind.Transient,
-            429 => MessageErrorKind.RateLimited,
-            >= 500 => MessageErrorKind.Transient,
-            _ => MessageErrorKind.Validation
-        };
-    }
-
-    private static string? ReadCorrelationId(HttpResponseMessage response) {
-        foreach (var name in new[] { "request-id", "x-ms-request-id", "client-request-id" }) {
-            if (response.Headers.TryGetValues(name, out var values)) {
-                var value = values.FirstOrDefault();
-                if (!string.IsNullOrWhiteSpace(value)) {
-                    return value;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    private static TimeSpan? ReadRetryAfter(HttpResponseMessage response) {
-        var retryAfter = response.Headers.RetryAfter;
-        if (retryAfter?.Delta is not null) {
-            return retryAfter.Delta;
-        }
-
-        if (retryAfter?.Date is not null) {
-            var delay = retryAfter.Date.Value - DateTimeOffset.UtcNow;
-            return delay > TimeSpan.Zero ? delay : TimeSpan.Zero;
-        }
-
-        return null;
     }
 }

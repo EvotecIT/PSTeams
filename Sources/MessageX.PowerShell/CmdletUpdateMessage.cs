@@ -3,7 +3,7 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Replaces messages that were sent with Send-Message.</summary>
-/// <remarks>Slack bot and Discord destinations support this. Teams Workflow and Slack webhooks can only send new messages.</remarks>
+/// <remarks>Teams and Slack bots and Discord destinations support this. Teams Workflow and Slack webhooks can only send new messages.</remarks>
 /// <example>
 /// <summary>Mark an alert as resolved</summary>
 /// <code>$sent = Send-Message -To Releases -Title 'Service is down' -Severity Critical -PassThru; $sent | Update-Message -Title 'Service is back' -Severity Resolved</code>

@@ -30,7 +30,7 @@ The live provider checks in [ROADMAP.md](ROADMAP.md) are still open, so treat `0
 MessageX keeps one reusable C# owner for each capability and leaves PowerShell, ASP.NET Core, and product integrations as thin surfaces:
 
 - `MessageX.Core` owns the product notification data contract, delivery results, durable references, capability flags, errors, bounded provider data, and shared HTTP behavior.
-- `MessageX.Teams` owns Teams Workflow payloads and Adaptive Cards.
+- `MessageX.Teams` owns Teams Workflow and bot messages, and Adaptive Cards.
 - `MessageX.Slack` owns Slack incoming webhooks, Web API messaging, Block Kit, file upload, and transient interaction responses.
 - `MessageX.Discord` owns Discord webhooks, bot REST messaging, embeds, attachments, components, and transient interaction responses.
 - `MessageX.Hosting` owns provider-neutral routing, acknowledgement deadlines, deduplication, queues, retries, and durable dispatch contracts.
@@ -47,15 +47,15 @@ There are two ways to write a message:
 
 | Capability | Teams | Slack | Discord |
 | --- | --- | --- | --- |
-| Notification send | Workflow webhook | Incoming webhook and bot Web API | Incoming webhook and bot REST |
-| Shared card (`Send-Message`) | Workflow webhook | Incoming webhook and bot Web API | Incoming webhook and bot REST |
-| Rich content | Adaptive Cards with tables, charts, gauges, code blocks, badges, link buttons, and buttons that show or hide content | Sections, headers, context, images, tables, charts, Markdown, buttons, menus, date pickers, modal inputs | Embeds, layouts with containers and galleries, forum posts, attachments, buttons, menus, modal inputs |
+| Notification send | Workflow webhook and bot | Incoming webhook and bot Web API | Incoming webhook and bot REST |
+| Shared card (`Send-Message`) | Workflow webhook and bot | Incoming webhook and bot Web API | Incoming webhook and bot REST |
+| Rich content | Adaptive Cards with tables, charts, gauges, code blocks, badges, input fields, and buttons that open links, show or hide content, or call a bot | Sections, headers, context, images, tables, charts, Markdown, buttons, menus, date pickers, modal inputs | Embeds, layouts with containers and galleries, forum posts, attachments, buttons, menus, modal inputs |
 | Rate limits | Retried after the delay the provider asks for | Same | Same |
-| Message lifecycle | Workflow URLs remain send-only | Reply, update, delete, reactions | Reply, read, update, delete, reactions |
-| Everyday messaging | Not available through Workflow webhooks | Direct messages by email address, scheduled messages, messages for one channel member | Polls, threads, silent messages |
+| Message lifecycle | Reply, update, delete through a bot; Workflow webhooks can only send | Reply, update, delete, reactions | Reply, read, update, delete, reactions |
+| Everyday messaging | Channel threads, direct messages, and approvals through a bot | Direct messages by email address, scheduled messages, messages for one channel member | Polls, threads, silent messages |
 | File delivery | Card images and media links; no channel file upload | Current external upload workflow | Multipart attachments |
 | Verified HTTP receive | Teams app activities and card actions | Events API, commands, actions, views | Commands, components, autocomplete, modals |
-| Interaction continuation | Verified app activity receipt; bot-owned outbound actions are deferred | Transient response URL and `views.open` | Follow-up, edit, and delete within token lifetime |
+| Interaction continuation | Answer with a card or text, then update the message for everyone | Transient response URL and `views.open` | Follow-up, edit, and delete within token lifetime |
 | Durable hosting | Shared queue, replay, retry, dead-letter, health, DbaClientX adapter | Shared | Shared |
 | Realtime connection | Deferred | Socket Mode deferred | Gateway deferred |
 
@@ -86,7 +86,7 @@ $card | ConvertTo-MessageJson -Provider Teams    # look before sending
 $card | Send-Message -To Ops, Releases -PassThru
 ```
 
-Keep the results to follow up later. This works for Slack bots and Discord:
+Keep the results to follow up later. This works for Teams and Slack bots and for Discord:
 
 ```powershell
 $sent = Send-Message -To Releases -Title 'Service is down' -Severity Critical -PassThru
@@ -134,7 +134,7 @@ $message = New-TeamsMessage -Summary 'Build ready' -AdaptiveCard $card
 Send-TeamsMessage -Message $message -Target $target -PassThru
 ```
 
-Workflow URLs are send-only capabilities. They do not grant conversation reads, replies, updates, deletes, file upload, or inbound events. Buttons can open a link, show or hide parts of the card, or open another card. Buttons that send data back need a Teams bot.
+Workflow URLs are send-only capabilities. They do not grant conversation reads, replies, updates, deletes, file upload, or inbound events. Buttons can open a link, show or hide parts of the card, or open another card. Input fields and buttons that send data back need a Teams bot.
 
 Charts take PowerShell objects directly. By default they use the `Name` and `Count` properties, so the output of `Group-Object` works as it is:
 
@@ -148,6 +148,35 @@ New-TeamsAdaptiveCard {
 ```
 
 Teams shows code blocks on the desktop and in the browser, but not on phones.
+
+### Teams bot
+
+A bot can write to channels, chats, and people, answer in the same thread, and change or delete its messages. It needs a single-tenant Azure Bot with the Teams channel, and a Teams app that is installed in the team or chat, or for the person:
+
+```powershell
+$bot = New-TeamsConnection -AppId $appId -TenantId $tenantId `
+    -ClientSecret (Read-Host 'Client secret' -AsSecureString)
+$channel = New-TeamsConversationTarget $linkToChannel -DisplayName 'Releases'
+
+$started = Send-TeamsMessage 'The update has started.' -Target $channel -Connection $bot -PassThru
+foreach ($site in $sites) {
+    # Update the site, then add the result to the thread.
+    Send-TeamsMessage "$site is ready." -ReplyTo $started.Reference -Connection $bot
+}
+Update-TeamsMessage 'The update is complete.' -Reference $started.Reference -Connection $bot
+```
+
+`$linkToChannel` is the address from "Get link to channel" in Teams. For a direct message, use `-UserId` with the Microsoft Entra object identifier of the person, because Teams does not accept email addresses there. `Register-MessageDestination` accepts the target with `-Connection $bot`, so shared cards can use the bot too.
+
+`New-TeamsApproval` adds Approve and Reject buttons to a shared card:
+
+```powershell
+New-MessageCard -Title 'Deploy version 2.1?' |
+    New-TeamsApproval -RequestId 'deploy-42' -CommentLabel 'Comment' |
+    Send-TeamsMessage -Target $channel -Connection $bot
+```
+
+PowerShell sends the approval, but it cannot wait for the answer. The application that hosts the bot receives it, as shown in [Teams approvals](#teams-approvals).
 
 ### Slack Block Kit and file upload
 
@@ -319,6 +348,26 @@ router.OnAction<SlackInteractionEvent>(
 Keep ordinary handlers deferred. Synchronous registrations use bounded process-local replay protection and cannot be persisted or replayed after restart.
 
 Transient Slack response URLs, Slack trigger IDs, and Discord interaction tokens never enter durable codecs. A restored durable event intentionally cannot use those short-lived capabilities.
+
+### Teams approvals
+
+`OnTeamsApproval` handles both buttons of a `TeamsApproval`. The person who answered gets the returned card at once, and the update changes it for everyone else:
+
+```csharp
+router.OnTeamsApproval(async (decision, cancellationToken) => {
+    if (!await requests.TryDecideAsync(decision.RequestId, decision.SenderId, decision.Approved, cancellationToken)) {
+        return TeamsCardActionResponse.ShowMessage("You cannot decide this request, or it is already closed.");
+    }
+
+    var card = await requests.GetCardAsync(decision.RequestId, cancellationToken);
+    var message = new TeamsApproval(decision.RequestId, card).ToDecidedMessage(
+        $"{(decision.Approved ? "Approved" : "Rejected")} by {decision.SenderName}", decision.Approved, decision.Comment);
+    await teams.UpdateAsync(message, decision.Message, cancellationToken);
+    return TeamsCardActionResponse.ShowCard(message.AdaptiveCard!);
+});
+```
+
+`requests` stands for your own storage, and `teams` is a `TeamsClient` with a `TeamsConnection`. Everyone who sees the card can select a button, so the application must check the person and close the request only once. `SenderId` is the identifier that Microsoft Teams verified.
 
 Realtime transports are deliberately outside the first package candidate. Slack Socket Mode and the Discord Gateway need separate reconnect, heartbeat, sequence, resume, and health contracts; HTTP receive remains the supported production path for this preview.
 

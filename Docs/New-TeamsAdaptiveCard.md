@@ -6,12 +6,12 @@ schema: 2.0.0
 ---
 # New-TeamsAdaptiveCard
 ## SYNOPSIS
-Composes a Teams Workflow Adaptive Card from nested PowerShell commands.
+Composes a Teams Adaptive Card from nested PowerShell commands.
 
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-TeamsAdaptiveCard [[-Body] <scriptblock>] [-Actions <scriptblock>] [-Mentions <TeamsAdaptiveMention[]>] [-FallbackText <string>] [-FullWidth] [-AllowImageExpand] [-MinimumHeight <Int32>] [-VerticalContentAlignment <TeamsVerticalAlignment>] [-BackgroundUrl <uri>] [-BackgroundFillMode <TeamsImageFillMode>] [-BackgroundHorizontalAlignment <TeamsHorizontalAlignment>] [-BackgroundVerticalAlignment <TeamsVerticalAlignment>] [-SelectAction <TeamsAdaptiveAction>] [-Speak <string>] [-Language <string>] [-Version <string>] [<CommonParameters>]
+New-TeamsAdaptiveCard [[-Body] <scriptblock>] [-Actions <scriptblock>] [-Mentions <TeamsAdaptiveMention[]>] [-FallbackText <string>] [-FullWidth] [-AllowImageExpand] [-MinimumHeight <Int32>] [-VerticalContentAlignment <TeamsVerticalAlignment>] [-BackgroundUrl <uri>] [-BackgroundFillMode <TeamsImageFillMode>] [-BackgroundHorizontalAlignment <TeamsHorizontalAlignment>] [-BackgroundVerticalAlignment <TeamsVerticalAlignment>] [-SelectAction <TeamsAdaptiveAction>] [-Speak <string>] [-Language <string>] [-Version <string>] [-RefreshAction <TeamsAdaptiveExecuteAction>] [-RefreshUserId <string[]>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -208,6 +208,38 @@ Minimum height in pixels.
 
 ```yaml
 Type: Int32
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -RefreshAction
+Lets Teams run this action to get a current card from the bot when a person looks at it.
+
+```yaml
+Type: TeamsAdaptiveExecuteAction
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -RefreshUserId
+Teams identifiers of up to 60 people whose card is refreshed automatically.
+
+```yaml
+Type: String[]
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:

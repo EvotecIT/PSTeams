@@ -34,6 +34,7 @@ public sealed class TeamsInboundActivityDurableCodec : IMessageDurableCodec<Team
         var projection = new TeamsActivityProjection {
             Metadata = metadata,
             SenderId = envelope.Payload.SenderId,
+            SenderName = envelope.Payload.SenderName,
             ActivityId = envelope.Payload.ActivityId,
             ConversationId = envelope.Payload.ConversationId,
             ConversationKind = envelope.Payload.ConversationKind,
@@ -108,7 +109,8 @@ public sealed class TeamsInboundActivityDurableCodec : IMessageDurableCodec<Team
             projection.ReactionsAdded ?? Array.Empty<string>(),
             projection.ReactionsRemoved ?? Array.Empty<string>(),
             projection.InputData,
-            NormalizeAttachments(projection.Attachments));
+            NormalizeAttachments(projection.Attachments),
+            projection.SenderName);
         Validate(payload, record.Route, projection.Metadata, record.InstallationId, record.DeduplicationKey);
         return projection.Metadata.Restore(record, payload);
     }
@@ -126,6 +128,7 @@ public sealed class TeamsInboundActivityDurableCodec : IMessageDurableCodec<Team
             !IsCoordinate(payload.TeamId) ||
             !IsCoordinate(payload.ChannelId) ||
             !IsCoordinate(payload.Locale) ||
+            !IsCoordinate(payload.SenderName) ||
             !AreCoordinates(payload.ReactionsAdded) ||
             !AreCoordinates(payload.ReactionsRemoved) ||
             !AreInputsSafe(payload.InputData) ||
@@ -239,7 +242,7 @@ public sealed class TeamsInboundActivityDurableCodec : IMessageDurableCodec<Team
             return false;
         }
         return metadata.Message.Timestamp ==
-            (payload.Kind == TeamsInboundActivityKind.ReactionChanged ? null : payload.EventTime);
+            (TeamsActivityMapper.RefersToOtherMessage(payload.Kind) ? null : payload.EventTime);
     }
 
     private static bool IsRequiredCoordinate(string? value) =>
@@ -260,6 +263,7 @@ public sealed class TeamsInboundActivityDurableCodec : IMessageDurableCodec<Team
     private sealed class TeamsActivityProjection {
         public MessageDurableEnvelopeMetadata? Metadata { get; set; }
         public string? SenderId { get; set; }
+        public string? SenderName { get; set; }
         public string? ActivityId { get; set; }
         public string? ConversationId { get; set; }
         public MessageConversationKind ConversationKind { get; set; }

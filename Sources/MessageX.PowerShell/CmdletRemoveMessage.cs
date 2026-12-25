@@ -3,7 +3,7 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Deletes messages that were sent with Send-Message.</summary>
-/// <remarks>Slack bot and Discord destinations support this. Teams Workflow and Slack webhooks can only send new messages.</remarks>
+/// <remarks>Teams and Slack bots and Discord destinations support this. Teams Workflow and Slack webhooks can only send new messages.</remarks>
 /// <example>
 /// <summary>Remove a message sent by mistake</summary>
 /// <code>$sent = Send-Message -To Releases -Title 'Test' -PassThru; $sent | Remove-Message</code>

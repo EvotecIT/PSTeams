@@ -35,9 +35,12 @@ public abstract class MessageHttpCmdletBase : AsyncPSCmdlet {
     }
 
     /// <summary>Creates a Teams client that follows the transport parameters.</summary>
-    protected TeamsClient CreateTeamsClient() {
+    protected TeamsClient CreateTeamsClient(TeamsConnection? connection) {
         var options = CreateTransportOptions();
-        return UsesDefaultTransport(options) ? new TeamsClient() : new TeamsClient(options);
+        if (connection is null) {
+            return UsesDefaultTransport(options) ? new TeamsClient() : new TeamsClient(options);
+        }
+        return UsesDefaultTransport(options) ? new TeamsClient(connection) : new TeamsClient(connection, options);
     }
 
     /// <summary>Creates a Slack client that follows the transport parameters.</summary>

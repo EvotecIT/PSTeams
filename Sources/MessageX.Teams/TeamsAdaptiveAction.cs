@@ -1,6 +1,6 @@
 namespace MessageX.Teams;
 
-/// <summary>Base for Adaptive Card buttons and select actions that work through a Teams Workflow.</summary>
+/// <summary>Base for Adaptive Card buttons and select actions.</summary>
 public abstract class TeamsAdaptiveAction {
     private protected TeamsAdaptiveAction() {
     }

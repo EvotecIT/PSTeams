@@ -20,7 +20,7 @@ Update-Message -Message <MessageDestinationResult[]> -Card <MessageCard> [-PassT
 ```
 
 ## DESCRIPTION
-Slack bot and Discord destinations support this. Teams Workflow and Slack webhooks can only send new messages.
+Teams and Slack bots and Discord destinations support this. Teams Workflow and Slack webhooks can only send new messages.
 
 ## EXAMPLES
 

@@ -3,7 +3,7 @@ using MessageX.Teams;
 
 namespace MessageX.PowerShell;
 
-/// <summary>Creates a Teams Workflow message with an Adaptive Card.</summary>
+/// <summary>Creates a Teams message with an Adaptive Card.</summary>
 /// <example><summary>Create a message</summary><code>New-TeamsMessage (New-TeamsAdaptiveCard { New-TeamsAdaptiveTextBlock 'Build failed' }) -Summary 'Build failed'</code></example>
 [Cmdlet(VerbsCommon.New, "TeamsMessage")]
 [OutputType(typeof(TeamsMessageRequest))]

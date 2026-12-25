@@ -1,7 +1,7 @@
 namespace MessageX.Teams;
 
 /// <summary>
-/// Message for a Teams Workflow. Set <see cref="AdaptiveCard"/> for full control, or <see cref="Title"/> and
+/// Message for Teams. Set <see cref="AdaptiveCard"/> for full control, or <see cref="Title"/> and
 /// <see cref="Text"/> for a simple message.
 /// </summary>
 public sealed class TeamsMessageRequest {

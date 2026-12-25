@@ -15,7 +15,7 @@ Remove-Message [-Message] <MessageDestinationResult[]> [-PassThru] [-WhatIf] [-C
 ```
 
 ## DESCRIPTION
-Slack bot and Discord destinations support this. Teams Workflow and Slack webhooks can only send new messages.
+Teams and Slack bots and Discord destinations support this. Teams Workflow and Slack webhooks can only send new messages.
 
 ## EXAMPLES
 

@@ -15,6 +15,10 @@ namespace MessageX.PowerShell;
 /// <summary>Register a Slack channel that uses a bot</summary>
 /// <code>$connection = New-SlackConnection -BotToken $secureToken; Register-MessageDestination -Name Releases -Target (New-SlackConversationTarget -ConversationId 'C0123456789') -Connection $connection</code>
 /// </example>
+/// <example>
+/// <summary>Register a Teams channel that uses a bot</summary>
+/// <code>$bot = New-TeamsConnection -AppId $appId -TenantId $tenantId -ClientSecret $secret; Register-MessageDestination -Name Ops -Target (New-TeamsConversationTarget $channelLink) -Connection $bot</code>
+/// </example>
 [Cmdlet(VerbsLifecycle.Register, "MessageDestination", DefaultParameterSetName = "Uri")]
 [OutputType(typeof(IMessageDestination))]
 public sealed class CmdletRegisterMessageDestination : MessageHttpCmdletBase {
@@ -35,7 +39,7 @@ public sealed class CmdletRegisterMessageDestination : MessageHttpCmdletBase {
     [Parameter(Mandatory = true, ParameterSetName = "Target")]
     public PSObject Target { get; set; } = null!;
 
-    /// <summary>Slack or Discord bot connection. Required for channel, thread, and direct-message targets.</summary>
+    /// <summary>Teams, Slack, or Discord bot connection. Required for channel, thread, and direct-message targets.</summary>
     [Parameter(ParameterSetName = "Target")]
     public PSObject? Connection { get; set; }
 
@@ -78,8 +82,11 @@ public sealed class CmdletRegisterMessageDestination : MessageHttpCmdletBase {
     private IMessageDestination CreateDestination(object target, object? connection, out IDisposable? ownedClient) {
         ownedClient = null;
         switch (target) {
-            case TeamsMessageTarget teams when connection is null:
-                var teamsClient = CreateTeamsClient();
+            case TeamsMessageTarget teams when connection is null or TeamsConnection:
+                if (teams.DeliveryMethod == TeamsDeliveryMethod.Bot && connection is null) {
+                    throw new ArgumentException("This Teams target requires -Connection.");
+                }
+                var teamsClient = CreateTeamsClient(connection as TeamsConnection);
                 ownedClient = teamsClient;
                 return new TeamsDestination(teams, Name, teamsClient);
             case SlackMessageTarget slack when connection is null or SlackConnection:
