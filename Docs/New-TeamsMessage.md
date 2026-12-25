@@ -6,7 +6,7 @@ schema: 2.0.0
 ---
 # New-TeamsMessage
 ## SYNOPSIS
-Creates a Teams Workflow message with an Adaptive Card.
+Creates a Teams message with an Adaptive Card.
 
 ## SYNTAX
 ### __AllParameterSets

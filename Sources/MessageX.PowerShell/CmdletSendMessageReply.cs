@@ -3,7 +3,7 @@ using System.Management.Automation;
 namespace MessageX.PowerShell;
 
 /// <summary>Replies to messages that were sent with Send-Message.</summary>
-/// <remarks>Slack and Discord bot destinations support this. Webhooks cannot reply.</remarks>
+/// <remarks>Teams, Slack, and Discord bot destinations support this. Webhooks cannot reply.</remarks>
 /// <example>
 /// <summary>Add details to an alert</summary>
 /// <code>$sent = Send-Message -To Releases -Title 'Service is down' -Severity Critical -PassThru; $sent | Send-MessageReply -Text 'The server is restarting.'</code>

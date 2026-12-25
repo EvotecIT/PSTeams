@@ -26,7 +26,7 @@ Shows the exact JSON a card becomes for one provider, without sending it.
 Serializes a typed Slack message using the exact provider payload contract.
 
 ### [ConvertTo-TeamsJson](ConvertTo-TeamsJson.md)
-Renders a Teams Workflow message as JSON without sending it.
+Renders a Teams message as JSON without sending it.
 
 ### [Get-DiscordMessage](Get-DiscordMessage.md)
 Retrieves an application-owned Discord message through a bot or owning webhook.
@@ -212,10 +212,13 @@ Creates a row of buttons inside the card body.
 Creates a short colored label for a Teams Adaptive Card.
 
 ### [New-TeamsAdaptiveCard](New-TeamsAdaptiveCard.md)
-Composes a Teams Workflow Adaptive Card from nested PowerShell commands.
+Composes a Teams Adaptive Card from nested PowerShell commands.
 
 ### [New-TeamsAdaptiveChart](New-TeamsAdaptiveChart.md)
 Turns PowerShell objects into a chart in a Teams Adaptive Card.
+
+### [New-TeamsAdaptiveChoiceInput](New-TeamsAdaptiveChoiceInput.md)
+Creates a list of choices for a card that a Teams bot sends.
 
 ### [New-TeamsAdaptiveCodeBlock](New-TeamsAdaptiveCodeBlock.md)
 Creates a highlighted code block for a Teams Adaptive Card. Teams shows it on the desktop and in the browser, but not on phones.
@@ -228,6 +231,12 @@ Places columns side by side.
 
 ### [New-TeamsAdaptiveContainer](New-TeamsAdaptiveContainer.md)
 Groups elements and can give them a background.
+
+### [New-TeamsAdaptiveDateInput](New-TeamsAdaptiveDateInput.md)
+Creates a date picker for a card that a Teams bot sends. The bot receives the date as yyyy-MM-dd.
+
+### [New-TeamsAdaptiveExecuteAction](New-TeamsAdaptiveExecuteAction.md)
+Creates a button that sends the values of the card to the bot that posted it.
 
 ### [New-TeamsAdaptiveFact](New-TeamsAdaptiveFact.md)
 Creates a label and value for a fact set.
@@ -268,14 +277,29 @@ Turns PowerShell objects into a Teams Adaptive Card table.
 ### [New-TeamsAdaptiveTextBlock](New-TeamsAdaptiveTextBlock.md)
 Creates a paragraph of text. Teams applies basic Markdown to it.
 
+### [New-TeamsAdaptiveTextInput](New-TeamsAdaptiveTextInput.md)
+Creates a text field for a card that a Teams bot sends.
+
 ### [New-TeamsAdaptiveTextRun](New-TeamsAdaptiveTextRun.md)
 Creates one formatted part of a rich text block.
+
+### [New-TeamsAdaptiveToggleInput](New-TeamsAdaptiveToggleInput.md)
+Creates a checkbox for a card that a Teams bot sends. The bot receives true or false.
 
 ### [New-TeamsAdaptiveToggleVisibilityAction](New-TeamsAdaptiveToggleVisibilityAction.md)
 Creates a button that shows or hides card elements.
 
+### [New-TeamsApproval](New-TeamsApproval.md)
+Creates a message with Approve and Reject buttons for a Teams bot.
+
+### [New-TeamsConnection](New-TeamsConnection.md)
+Creates a Teams bot connection without exposing its client secret.
+
+### [New-TeamsConversationTarget](New-TeamsConversationTarget.md)
+Creates a target for a channel, chat, or person that a Teams bot can reach.
+
 ### [New-TeamsMessage](New-TeamsMessage.md)
-Creates a Teams Workflow message with an Adaptive Card.
+Creates a Teams message with an Adaptive Card.
 
 ### [New-TeamsWebhookTarget](New-TeamsWebhookTarget.md)
 Creates a send-only Teams Workflow webhook target.
@@ -301,6 +325,9 @@ Removes the authenticated Slack application's reaction from a message.
 ### [Remove-SlackScheduledMessage](Remove-SlackScheduledMessage.md)
 Cancels a scheduled Slack message. Slack refuses this in the last 60 seconds before it is sent.
 
+### [Remove-TeamsMessage](Remove-TeamsMessage.md)
+Deletes a message that a Teams bot sent.
+
 ### [Resolve-SlackConversation](Resolve-SlackConversation.md)
 Resolves or opens a Slack direct-message conversation for explicit user identifiers.
 
@@ -320,7 +347,7 @@ Uploads a file through Slack's external upload workflow.
 Sends simple or typed messages through Slack incoming webhooks or the authenticated Web API.
 
 ### [Send-TeamsMessage](Send-TeamsMessage.md)
-Sends text or an Adaptive Card through a Teams Workflow webhook.
+Sends text or an Adaptive Card through a Teams Workflow webhook or a bot.
 
 ### [Set-DiscordThread](Set-DiscordThread.md)
 Renames, closes, locks, or reopens a Discord thread or forum post.
@@ -343,3 +370,6 @@ Replaces messages that were sent with Send-Message.
 
 ### [Update-SlackMessage](Update-SlackMessage.md)
 Updates an application-owned Slack message.
+
+### [Update-TeamsMessage](Update-TeamsMessage.md)
+Replaces the content of a message that a Teams bot sent.

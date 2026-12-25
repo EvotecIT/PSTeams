@@ -5,6 +5,7 @@ using MessageX.Core;
 using MessageX.Hosting;
 using MessageX.Hosting.AspNetCore;
 using MessageX.Persistence.DbaClientX;
+using MessageX.Teams;
 using MessageX.Teams.Hosting.AspNetCore;
 using Microsoft.Teams.Apps;
 using Microsoft.Teams.Apps.Schema;
@@ -121,6 +122,51 @@ public sealed class TeamsHostingAdapterTests {
         Assert.Equal("approve-request", dispatch.Route.Name);
         Assert.Equal(MessageEventKind.ActionInvoked, dispatch.Envelope.Kind);
         Assert.Equal("approve-request", dispatch.Envelope.Payload.ActionName);
+    }
+
+    [Fact]
+    public async Task ApprovalHandlerReceivesTheDecisionAndTheCardMessage() {
+        var router = new MessageRouter();
+        TeamsApprovalDecision? received = null;
+        router.OnTeamsApproval((decision, _) => {
+            received = decision;
+            return Task.FromResult(TeamsCardActionResponse.ShowMessage("Thank you"));
+        });
+        var activity = Message("channel", replyToId: "card-message", id: "click");
+        activity.From!.Name = "Anna Nowak";
+        var dispatch = TeamsActivityMapper.MapAdaptiveCardActionCore(
+            activity,
+            "tenant-installation",
+            ReceivedAt,
+            TeamsApproval.RejectVerb,
+            new Dictionary<string, string?> {
+                [TeamsApproval.RequestIdKey] = "deploy-42", [TeamsApproval.CommentKey] = "Not today"
+            });
+
+        var result = await router.DispatchAsync(
+            dispatch.Route, dispatch.Envelope, TestContext.Current.CancellationToken);
+
+        Assert.False(received!.Approved);
+        Assert.Equal("deploy-42", received.RequestId);
+        Assert.Equal("Not today", received.Comment);
+        Assert.Equal("aad-user-1", received.SenderId);
+        Assert.Equal("Anna Nowak", received.SenderName);
+        Assert.Equal("card-message", received.Message.MessageId);
+        Assert.Equal(MessageConversationKind.Channel, received.Message.ConversationKind);
+        using var response = JsonDocument.Parse(result.HandlerResult!.Acknowledgement!.CopyBody());
+        Assert.Equal("application/vnd.microsoft.activity.message", response.RootElement.GetProperty("type").GetString());
+        Assert.Equal("Thank you", response.RootElement.GetProperty("value").GetString());
+    }
+
+    [Fact]
+    public void CardActionCanAnswerWithANewCard() {
+        var card = new TeamsAdaptiveCard { Body = { new TeamsAdaptiveTextBlock { Text = "Zatwierdzone przez Łucję" } } };
+
+        using var response = JsonDocument.Parse(TeamsCardActionResponse.ShowCard(card).CopyBody());
+
+        Assert.Equal(200, response.RootElement.GetProperty("statusCode").GetInt32());
+        Assert.Equal("application/vnd.microsoft.card.adaptive", response.RootElement.GetProperty("type").GetString());
+        Assert.Equal("AdaptiveCard", response.RootElement.GetProperty("value").GetProperty("type").GetString());
     }
 
     [Fact]

@@ -8,7 +8,7 @@ public abstract class TeamsAdaptiveCardElement {
     /// <summary>Adaptive Cards element type.</summary>
     public abstract string Type { get; }
 
-    /// <summary>Identifier used by <see cref="TeamsAdaptiveToggleVisibilityAction"/>.</summary>
+    /// <summary>Identifier used by <see cref="TeamsAdaptiveToggleVisibilityAction"/> and by input fields.</summary>
     public string? Id { get; set; }
 
     /// <summary>Space above the element.</summary>

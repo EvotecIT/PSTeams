@@ -2,7 +2,7 @@ using System.Management.Automation;
 
 namespace MessageX.PowerShell;
 
-/// <summary>Composes a Teams Workflow Adaptive Card from nested PowerShell commands.</summary>
+/// <summary>Composes a Teams Adaptive Card from nested PowerShell commands.</summary>
 /// <example><summary>Create a card with a report link</summary><code>New-TeamsAdaptiveCard -Body { New-TeamsAdaptiveTextBlock -Text 'Build failed' } -Actions { New-TeamsAdaptiveOpenUrlAction -Title 'Open report' -Url 'https://example.test/report' } -FallbackText 'Build failed. Open https://example.test/report'</code></example>
 [Cmdlet(VerbsCommon.New, "TeamsAdaptiveCard")]
 [OutputType(typeof(TeamsAdaptiveCard))]
@@ -72,6 +72,14 @@ public sealed class CmdletNewTeamsAdaptiveCard : PSCmdlet {
     [Parameter]
     public string? Version { get; set; }
 
+    /// <summary>Lets Teams run this action to get a current card from the bot when a person looks at it.</summary>
+    [Parameter]
+    public TeamsAdaptiveExecuteAction? RefreshAction { get; set; }
+
+    /// <summary>Teams identifiers of up to 60 people whose card is refreshed automatically.</summary>
+    [Parameter]
+    public string[] RefreshUserId { get; set; } = Array.Empty<string>();
+
     /// <inheritdoc />
     protected override void ProcessRecord() {
         var card = new TeamsAdaptiveCard {
@@ -88,6 +96,10 @@ public sealed class CmdletNewTeamsAdaptiveCard : PSCmdlet {
         card.Body.AddRange(TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveCardElement>(Body));
         card.Actions.AddRange(TeamsAdaptiveScriptBlock.Evaluate<TeamsAdaptiveAction>(Actions));
         card.Mentions.AddRange(Mentions);
+        if (RefreshAction is not null) {
+            card.Refresh = new TeamsAdaptiveRefresh(RefreshAction);
+            card.Refresh.UserIds.AddRange(RefreshUserId);
+        }
         WriteObject(card);
     }
 }

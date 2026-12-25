@@ -16,7 +16,8 @@ The `0.1.0` NuGet packages were published on 10 December 2026, before the live c
 - [x] Modern provider content: Teams charts, gauges, code blocks, and badges; Slack charts, Markdown, menus, and pickers; Discord layouts, server menus, and forum posts.
 - [x] Mentions, tables, files, and ready-made alert, report, and release cards on every provider.
 - [x] Everyday messaging: Slack direct messages by email address, scheduled messages, and messages for one member; Discord polls, threads, and silent messages.
-- [ ] Ready-made approval and digest cards, and reference images for all of them.
+- [x] Teams bot: channel threads, direct messages, replies, updates, deletion, input fields, and approvals.
+- [ ] Ready-made approvals for Slack and Discord, a digest card, and reference images for all cards.
 - [ ] Live verification and the coordinated `0.2.0` release.
 - [ ] Use MessageX in DomainDetective, then TestimoX, through `IMessageDestination`.
 - [ ] Final PSTeams and PSDiscord releases that point to MessageX.
@@ -26,6 +27,7 @@ The `0.1.0` NuGet packages were published on 10 December 2026, before the live c
 - Shared `MessageCard` with a renderer in each provider package, `IMessageDestination`, and `MessageBroadcaster`.
 - Provider-neutral delivery results, references, capabilities, error classification, HTTP configuration, and bounded provider data.
 - Teams Workflow delivery and typed Adaptive Card composition with tables, charts, gauges, code blocks, badges, links, show/hide, and nested cards.
+- Teams bot messages to channels, chats, and people, with replies, updates, deletion, input fields, card refresh, and approvals.
 - Verified Teams app HTTP activities and Adaptive Card action dispatch through durable hosting contracts.
 - Slack incoming-webhook and bot Web API send, reply, update, delete, reactions, and conversation resolution.
 - Slack Block Kit sections, dividers, headers, context, tables, charts, Markdown, actions, buttons, menus, date pickers, modal inputs, and `views.open`.
@@ -91,6 +93,7 @@ These checks are release blockers and must exercise the exact signed verificatio
 - [ ] Verified Discord command, component, autocomplete, and modal submission through request verification, acknowledgement, routing, and dispatch.
 - [ ] Provider content: Teams charts, gauges, code blocks, and badges through a Workflow; Slack charts and Markdown through a webhook and a bot; Discord layouts and forum posts through both, including whether webhooks accept files in a layout.
 - [ ] Everyday messaging: Slack user lookup, direct messages, scheduled messages with listing and cancellation by listed identifier, and messages for one member; Discord polls through a bot and a webhook, poll closing and results, silent messages, and threads with and without a message.
+- [ ] Teams bot: a new channel message, a reply in its thread, a direct message, an update, and deletion; an approval with the answer shown to the person and the update shown to everyone; card refresh; and the error when the Teams app is not installed.
 - [ ] Verify negative authentication, scope/permission, expiry, replay, and rate-limit behavior without exposing response bodies or secrets.
 - [ ] Clean all test messages, files, views, and other artifacts that the provider allows us to remove.
 
@@ -145,7 +148,7 @@ The packages intentionally use verified HTTP receive paths. These items require 
 
 - [ ] Slack Socket Mode: rotating URLs, envelope acknowledgement, reconnect overlap, health, and backpressure.
 - [ ] Discord Gateway: discovery, intents, identify, heartbeat, sequence tracking, resume, invalid sessions, and graceful shutdown.
-- [ ] Teams bot-owned outbound delivery for Universal Actions, refresh, and proactive messages: trusted persisted service URL and conversation coordinates, installation lifecycle, restart proof, and update/delete ownership.
+- [ ] Teams bot installation events, so that applications learn where the bot was added or removed.
 - [ ] Multi-tenant Slack OAuth installation and token-rotation service contracts.
 - [ ] Additional Block Kit and Discord Components V2 elements driven by real consumers, such as Slack cards and Discord modal choices.
 - [ ] A thin `MessageX.Teams.Graph` adapter after GraphEssentialsX is packaged and a consumer needs it.

@@ -38,6 +38,9 @@ public sealed class TeamsAdaptiveCard {
     /// <summary>Buttons at the bottom of the card.</summary>
     public List<TeamsAdaptiveAction> Actions { get; } = new();
 
+    /// <summary>Lets Teams ask the bot for a current version of the card.</summary>
+    public TeamsAdaptiveRefresh? Refresh { get; set; }
+
     /// <summary>People mentioned in the text.</summary>
     public List<TeamsAdaptiveMention> Mentions { get; } = new();
 }

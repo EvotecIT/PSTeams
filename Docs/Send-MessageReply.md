@@ -20,7 +20,7 @@ Send-MessageReply -Message <MessageDestinationResult[]> -Card <MessageCard> [-Pa
 ```
 
 ## DESCRIPTION
-Slack and Discord bot destinations support this. Webhooks cannot reply.
+Teams, Slack, and Discord bot destinations support this. Webhooks cannot reply.
 
 ## EXAMPLES
 

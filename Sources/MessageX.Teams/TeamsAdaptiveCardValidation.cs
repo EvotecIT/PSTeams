@@ -4,6 +4,7 @@ namespace MessageX.Teams;
 
 internal static class TeamsAdaptiveCardValidation {
     private const int MaximumNestingDepth = 32;
+    private const int MaximumRefreshUsers = 60;
     private static readonly Regex ColumnWidth = new(
         "^(auto|stretch|[0-9]+(\\.[0-9]+)?|[0-9]+px)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
@@ -11,22 +12,53 @@ internal static class TeamsAdaptiveCardValidation {
 
     public static void Validate(TeamsAdaptiveCard card) => ValidateCard(card, new HashSet<object>(), 0);
 
-    /// <summary>Tables, charts, code blocks, and badges need schema 1.5. Everything else works on older Teams clients that stop at 1.2.</summary>
-    public static string RequiredVersion(TeamsAdaptiveCard card) =>
-        card.Body.Any(NeedsNewSchema) || card.Actions.Any(NeedsNewSchema) ? "1.5" : "1.2";
+    /// <summary>
+    /// Lowest schema version that supports the content. Clients that do not know the version show only the fallback
+    /// text, so a newer version is used only when it is needed.
+    /// </summary>
+    public static string RequiredVersion(TeamsAdaptiveCard card) {
+        var required = 2;
+        foreach (var part in Parts(card)) {
+            required = Math.Max(required, part switch {
+                TeamsAdaptiveTable or TeamsAdaptiveChart or TeamsAdaptiveGauge or
+                    TeamsAdaptiveCodeBlock or TeamsAdaptiveBadge => 5,
+                TeamsAdaptiveExecuteAction => 4,
+                TeamsAdaptiveInput => 3,
+                _ => 2
+            });
+        }
+        return "1." + required.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
 
-    private static bool NeedsNewSchema(TeamsAdaptiveCardElement element) => element switch {
-        TeamsAdaptiveTable or TeamsAdaptiveChart or TeamsAdaptiveGauge or
-            TeamsAdaptiveCodeBlock or TeamsAdaptiveBadge => true,
-        TeamsAdaptiveContainer container => container.Items.Any(NeedsNewSchema),
-        TeamsAdaptiveColumnSet columnSet => columnSet.Columns.Any(NeedsNewSchema),
-        TeamsAdaptiveColumn column => column.Items.Any(NeedsNewSchema),
-        TeamsAdaptiveActionSet actionSet => actionSet.Actions.Any(NeedsNewSchema),
-        _ => false
+    /// <summary>Whether the card sends something back, which only a bot can receive.</summary>
+    public static bool NeedsBot(TeamsAdaptiveCard card) =>
+        Parts(card).Any(static part => part is TeamsAdaptiveExecuteAction);
+
+    // Lists every element and action, including nested ones. The card must be validated first.
+    private static IEnumerable<object> Parts(TeamsAdaptiveCard card) =>
+        card.Body.SelectMany(Parts).Concat(card.Actions.SelectMany(Parts)).Concat(Parts(card.SelectAction))
+            .Concat(Parts(card.Refresh?.Action));
+
+    private static IEnumerable<object> Parts(TeamsAdaptiveCardElement element) {
+        var nested = element switch {
+            TeamsAdaptiveImage image => Parts(image.SelectAction),
+            TeamsAdaptiveImageSet imageSet => imageSet.Images.SelectMany(Parts),
+            TeamsAdaptiveContainer container => container.Items.SelectMany(Parts).Concat(Parts(container.SelectAction)),
+            TeamsAdaptiveColumnSet columnSet => columnSet.Columns.SelectMany(Parts).Concat(Parts(columnSet.SelectAction)),
+            TeamsAdaptiveColumn column => column.Items.SelectMany(Parts).Concat(Parts(column.SelectAction)),
+            TeamsAdaptiveTable table =>
+                table.Rows.SelectMany(static row => row.Cells).SelectMany(static cell => cell.Items).SelectMany(Parts),
+            TeamsAdaptiveActionSet actionSet => actionSet.Actions.SelectMany(Parts),
+            _ => Enumerable.Empty<object>()
+        };
+        return nested.Prepend(element);
+    }
+
+    private static IEnumerable<object> Parts(TeamsAdaptiveAction? action) => action switch {
+        null => Enumerable.Empty<object>(),
+        TeamsAdaptiveShowCardAction show => Parts(show.Card).Prepend(show),
+        _ => new object[] { action }
     };
-
-    private static bool NeedsNewSchema(TeamsAdaptiveAction action) =>
-        action is TeamsAdaptiveShowCardAction show && RequiredVersion(show.Card) == "1.5";
 
     private static void ValidateCard(TeamsAdaptiveCard? card, HashSet<object> active, int depth) {
         if (card is null) {
@@ -41,6 +73,7 @@ internal static class TeamsAdaptiveCardValidation {
                 throw new ArgumentException("A Teams mention requires text and a user identifier.");
             }
         }
+        ValidateRefresh(card.Refresh);
         ValidateActions(card.Actions, active, depth);
         ValidateElements(card.Body, active, depth);
         active.Remove(card);
@@ -54,7 +87,28 @@ internal static class TeamsAdaptiveCardValidation {
 
     private static void ValidateElement(TeamsAdaptiveCardElement element, HashSet<object> active, int depth) {
         Enter(element, active, depth);
+        if (element is TeamsAdaptiveInput && string.IsNullOrWhiteSpace(element.Id)) {
+            throw new ArgumentException("Teams input fields require an identifier.");
+        }
         switch (element) {
+            case TeamsAdaptiveTextInput text:
+                if (text.MaximumLength < 1) {
+                    throw new ArgumentException("The length of a Teams text field must be positive.");
+                }
+                break;
+            case TeamsAdaptiveChoiceInput choice:
+                ValidateChoices(choice);
+                break;
+            case TeamsAdaptiveToggleInput toggle:
+                if (string.IsNullOrWhiteSpace(toggle.Title)) {
+                    throw new ArgumentException("A Teams checkbox requires a title.");
+                }
+                break;
+            case TeamsAdaptiveDateInput date:
+                if (date.Minimum?.Date > date.Maximum?.Date) {
+                    throw new ArgumentException("The first date of a Teams date field must not be after the last date.");
+                }
+                break;
             case TeamsAdaptiveImage image:
                 if (image.InlineData is null) {
                     RequireHttps(image.Url, "Teams images");
@@ -129,6 +183,37 @@ internal static class TeamsAdaptiveCardValidation {
         active.Remove(element);
     }
 
+    private static void ValidateChoices(TeamsAdaptiveChoiceInput input) {
+        if (input.Choices.Count == 0 || input.Choices.Any(static choice =>
+            choice is null || string.IsNullOrWhiteSpace(choice.Title) || string.IsNullOrWhiteSpace(choice.Value))) {
+            throw new ArgumentException("A Teams choice field requires choices with a title and a value.");
+        }
+        // Teams joins several selected values with commas.
+        if (input.Multiple && input.Choices.Any(static choice => choice.Value.IndexOf(',') >= 0)) {
+            throw new ArgumentException("Values cannot contain a comma when several Teams choices are allowed.");
+        }
+        if (!input.Multiple && input.SelectedValues.Count > 1 ||
+            input.SelectedValues.Any(value => input.Choices.All(choice => choice.Value != value))) {
+            throw new ArgumentException("Selected values of a Teams choice field must be available choices.");
+        }
+    }
+
+    private static void ValidateRefresh(TeamsAdaptiveRefresh? refresh) {
+        if (refresh is null) {
+            return;
+        }
+        RequireVerb(refresh.Action);
+        if (refresh.UserIds.Count > MaximumRefreshUsers || refresh.UserIds.Any(string.IsNullOrWhiteSpace)) {
+            throw new ArgumentException($"A Teams card can be refreshed for up to {MaximumRefreshUsers} people.");
+        }
+    }
+
+    private static void RequireVerb(TeamsAdaptiveExecuteAction action) {
+        if (string.IsNullOrWhiteSpace(action.Verb)) {
+            throw new ArgumentException("An execute action requires a verb, so that the bot can recognize it.");
+        }
+    }
+
     private static void ValidateTable(TeamsAdaptiveTable table, HashSet<object> active, int depth) {
         if (table.Rows.Count == 0 || table.Rows.Any(static row => row is null || row.Cells.Count == 0)) {
             throw new ArgumentException("A Teams table requires at least one row, and every row requires a cell.");
@@ -198,6 +283,9 @@ internal static class TeamsAdaptiveCardValidation {
         switch (action) {
             case TeamsAdaptiveOpenUrlAction open:
                 RequireHttps(open.Url, "Teams links");
+                break;
+            case TeamsAdaptiveExecuteAction execute:
+                RequireVerb(execute);
                 break;
             case TeamsAdaptiveToggleVisibilityAction toggle:
                 if (toggle.TargetElementIds.Count == 0 || toggle.TargetElementIds.Any(string.IsNullOrWhiteSpace)) {

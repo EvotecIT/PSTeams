@@ -6,7 +6,7 @@ schema: 2.0.0
 ---
 # ConvertTo-TeamsJson
 ## SYNOPSIS
-Renders a Teams Workflow message as JSON without sending it.
+Renders a Teams message as JSON without sending it.
 
 ## SYNTAX
 ### __AllParameterSets

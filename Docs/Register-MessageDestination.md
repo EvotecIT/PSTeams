@@ -37,10 +37,16 @@ $connection = New-SlackConnection -BotToken $secureToken; Register-MessageDestin
 ```
 
 
+### EXAMPLE 3
+```powershell
+$bot = New-TeamsConnection -AppId $appId -TenantId $tenantId -ClientSecret $secret; Register-MessageDestination -Name Ops -Target (New-TeamsConversationTarget $channelLink) -Connection $bot
+```
+
+
 ## PARAMETERS
 
 ### -Connection
-Slack or Discord bot connection. Required for channel, thread, and direct-message targets.
+Teams, Slack, or Discord bot connection. Required for channel, thread, and direct-message targets.
 
 ```yaml
 Type: PSObject

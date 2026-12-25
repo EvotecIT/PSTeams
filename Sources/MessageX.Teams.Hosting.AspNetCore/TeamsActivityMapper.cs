@@ -210,11 +210,15 @@ internal static class TeamsActivityMapper {
         var replyToId = NormalizeOptional(
             verifiedSource?.ReplyToId ?? activity.ReplyToId,
             "replyToId");
-        var messageId = activityKind == TeamsInboundActivityKind.ReactionChanged
-            ? replyToId ?? throw new ArgumentException(
+        // Reactions and card actions are events about an earlier message, which Teams names in replyToId.
+        var aboutOtherMessage = RefersToOtherMessage(activityKind);
+        var messageId = activityKind switch {
+            TeamsInboundActivityKind.ReactionChanged => replyToId ?? throw new ArgumentException(
                 "A Teams reaction must identify the reacted-to message.",
-                "activity.ReplyToId")
-            : activityId;
+                "activity.ReplyToId"),
+            TeamsInboundActivityKind.AdaptiveCardAction => replyToId ?? activityId,
+            _ => activityId
+        };
         var teamId = NormalizeOptional(
             activity.ChannelData?.Team?.Id ?? activity.ChannelData?.TeamsTeamId,
             "teamId");
@@ -224,7 +228,7 @@ internal static class TeamsActivityMapper {
         var conversationKind = GetConversationKind(
             activity,
             verifiedSource,
-            useReplyAsThread: activityKind != TeamsInboundActivityKind.ReactionChanged);
+            useReplyAsThread: !aboutOtherMessage);
         var timestampText = GetTimestamp(activity, verifiedSource);
         var timestamp = ParseTimestamp(timestampText);
         var locale = NormalizeOptional(activity.Locale, "locale");
@@ -249,7 +253,8 @@ internal static class TeamsActivityMapper {
             reactionsAdded,
             reactionsRemoved,
             inputData,
-            MapAttachments(activity));
+            MapAttachments(activity),
+            ReadDisplayName(activity.From?.Name));
         var envelope = new MessageEventEnvelope<TeamsInboundActivity>(
             MessageProviders.Teams,
             safeInstallationId,
@@ -278,11 +283,14 @@ internal static class TeamsActivityMapper {
                 ConversationId = conversationId,
                 ConversationKind = conversationKind,
                 ThreadId = conversationKind == MessageConversationKind.Thread ? replyToId : null,
-                Timestamp = activityKind == TeamsInboundActivityKind.ReactionChanged ? null : timestamp
+                Timestamp = aboutOtherMessage ? null : timestamp
             }
         };
         return new TeamsInboundDispatch(route, envelope);
     }
+
+    internal static bool RefersToOtherMessage(TeamsInboundActivityKind kind) =>
+        kind is TeamsInboundActivityKind.ReactionChanged or TeamsInboundActivityKind.AdaptiveCardAction;
 
     private static MessageConversationKind GetConversationKind(
         TeamsActivity activity,
@@ -457,6 +465,12 @@ internal static class TeamsActivityMapper {
         var normalized = value?.Trim();
         return string.IsNullOrEmpty(normalized) ? null : normalized;
     }
+
+    // People choose display names, so an unusual one is left out instead of refusing the activity.
+    private static string? ReadDisplayName(string? value) =>
+        string.IsNullOrWhiteSpace(value) || value.Length > MaximumCoordinateLength || value.Any(char.IsControl)
+            ? null
+            : value.Trim();
 
     private static string? NormalizeTenantId(TeamsActivity activity) {
         var conversationTenantId = NormalizeOptional(activity.Conversation?.TenantId, "conversationTenantId");

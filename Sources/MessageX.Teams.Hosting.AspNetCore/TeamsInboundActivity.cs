@@ -25,7 +25,8 @@ public sealed class TeamsInboundActivity {
         IReadOnlyList<string> reactionsAdded,
         IReadOnlyList<string> reactionsRemoved,
         IReadOnlyDictionary<string, string?>? inputData = null,
-        IReadOnlyList<TeamsInboundAttachment>? attachments = null) {
+        IReadOnlyList<TeamsInboundAttachment>? attachments = null,
+        string? senderName = null) {
         Kind = kind;
         Activity = activity;
         Text = text;
@@ -35,6 +36,7 @@ public sealed class TeamsInboundActivity {
         ChannelId = channelId;
         Locale = locale;
         SenderId = senderId;
+        SenderName = senderName;
         ActivityId = activityId;
         ConversationId = conversationId;
         ConversationKind = conversationKind;
@@ -73,6 +75,9 @@ public sealed class TeamsInboundActivity {
 
     /// <summary>Invoking Teams identity retained from the verified activity.</summary>
     public string? SenderId { get; }
+
+    /// <summary>Display name of the sender, when Teams supplied it.</summary>
+    public string? SenderName { get; }
 
     internal string? ActivityId { get; }
     internal string? ConversationId { get; }

@@ -1,6 +1,6 @@
 # MessageX.Teams
 
-MessageX.Teams provides typed Microsoft Teams Adaptive Card composition and Workflow delivery. Buttons can open a link, show or hide parts of a card, or open another card. It depends on `MessageX.Core` and does not include a second Microsoft Graph client.
+MessageX.Teams provides typed Microsoft Teams Adaptive Card composition, and delivery through Workflow webhooks or a bot. Buttons can open a link, show or hide parts of a card, open another card, or call the bot. It depends on `MessageX.Core` and does not include a second Microsoft Graph client.
 
 ```csharp
 using MessageX.Teams;
@@ -15,4 +15,18 @@ using var client = new TeamsClient();
 var result = await client.SendAsync(message, target, cancellationToken);
 ```
 
-Webhook URLs are credentials: resolve them from the consuming application's secret store and do not persist them in message references or logs. Authenticated Teams conversation lifecycle will integrate through Teams app/bot contracts or a thin adapter to GraphEssentialsX rather than duplicating Graph authentication, paging, throttling, and governance.
+A bot can also write to channels, chats, and people, answer in the same thread, and change or delete its messages. Its Teams app must be installed there:
+
+```csharp
+var connection = TeamsConnection.ForClientSecret(appId, clientSecret, tenantId);
+using var bot = new TeamsClient(connection);
+
+var started = await bot.SendAsync(message, TeamsMessageTarget.ForChannel(linkToChannel), cancellationToken);
+if (started.IsSuccess) {
+    await bot.ReplyAsync(new TeamsMessageRequest { Text = "Site 1 is ready." }, started.Reference!, cancellationToken);
+}
+```
+
+Reuse the connection, because it keeps the access token. `TeamsConnection.ForTokenProvider` works with managed identities and certificates. `TeamsApproval` creates a card with Approve and Reject buttons, and `MessageX.Teams.Hosting.AspNetCore` receives the answers.
+
+Webhook addresses and client secrets are credentials: read them from the secret store of the application and do not write them to logs. Message references contain no credentials and can be stored.

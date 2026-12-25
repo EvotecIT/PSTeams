@@ -27,6 +27,11 @@ internal static class TeamsMessageRenderer {
         }, Options);
     }
 
+    public static string RenderCardJson(TeamsAdaptiveCard card) {
+        TeamsAdaptiveCardValidation.Validate(card);
+        return JsonSerializer.Serialize(RenderCard(card), Options);
+    }
+
     private static TeamsAdaptiveCard CreateSimpleCard(TeamsMessageRequest message) {
         var card = new TeamsAdaptiveCard { FallbackText = message.Text ?? message.Title };
         if (!string.IsNullOrWhiteSpace(message.Title)) {
@@ -64,6 +69,10 @@ internal static class TeamsMessageRenderer {
             ["selectAction"] = RenderAction(card.SelectAction),
             ["body"] = card.Body.Select(RenderElement).ToArray(),
             ["actions"] = card.Actions.Count == 0 ? null : card.Actions.Select(RenderAction).ToArray(),
+            ["refresh"] = card.Refresh is null ? null : new JsonNodeBuilder {
+                ["action"] = RenderAction(card.Refresh.Action),
+                ["userIds"] = card.Refresh.UserIds.Count == 0 ? null : card.Refresh.UserIds.ToArray()
+            },
             ["msteams"] = teams.Count == 0 ? null : teams
         };
     }
@@ -83,7 +92,38 @@ internal static class TeamsMessageRenderer {
             ["height"] = Name(element.Height),
             ["isVisible"] = element.Hidden ? false : null
         };
+        if (element is TeamsAdaptiveInput input) {
+            json["label"] = input.Label;
+            json["isRequired"] = Flag(input.Required);
+            json["errorMessage"] = input.ErrorMessage;
+        }
         switch (element) {
+            case TeamsAdaptiveTextInput textInput:
+                json["value"] = textInput.Value;
+                json["placeholder"] = textInput.Placeholder;
+                json["isMultiline"] = Flag(textInput.Multiline);
+                json["maxLength"] = textInput.MaximumLength;
+                break;
+            case TeamsAdaptiveChoiceInput choiceInput:
+                json["value"] = string.Join(",", choiceInput.SelectedValues);
+                json["placeholder"] = choiceInput.Placeholder;
+                json["isMultiSelect"] = Flag(choiceInput.Multiple);
+                json["style"] = choiceInput.Expanded ? "expanded" : "compact";
+                json["wrap"] = true;
+                json["choices"] = choiceInput.Choices
+                    .Select(static choice => new JsonNodeBuilder { ["title"] = choice.Title, ["value"] = choice.Value })
+                    .ToArray();
+                break;
+            case TeamsAdaptiveToggleInput toggleInput:
+                json["title"] = toggleInput.Title;
+                json["value"] = toggleInput.Checked ? "true" : "false";
+                json["wrap"] = true;
+                break;
+            case TeamsAdaptiveDateInput dateInput:
+                json["value"] = Date(dateInput.Value);
+                json["min"] = Date(dateInput.Minimum);
+                json["max"] = Date(dateInput.Maximum);
+                break;
             case TeamsAdaptiveTextBlock text:
                 json.Require("text", text.Text);
                 json["wrap"] = Flag(text.Wrap);
@@ -300,6 +340,11 @@ internal static class TeamsMessageRenderer {
             case TeamsAdaptiveOpenUrlAction open:
                 json["url"] = open.Url?.AbsoluteUri;
                 break;
+            case TeamsAdaptiveExecuteAction execute:
+                json["verb"] = execute.Verb;
+                json["data"] = execute.Data.Count == 0 ? null : execute.Data;
+                json["associatedInputs"] = execute.IgnoreInputs ? "none" : null;
+                break;
             case TeamsAdaptiveToggleVisibilityAction toggle:
                 json["targetElements"] = toggle.TargetElementIds.ToArray();
                 break;
@@ -320,6 +365,9 @@ internal static class TeamsMessageRenderer {
         };
 
     private static object? Flag(bool value) => value ? true : null;
+
+    private static string? Date(DateTime? value) =>
+        value?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
     private static string? Pixels(int? value) => value is null
         ? null
