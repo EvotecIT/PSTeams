@@ -70,6 +70,14 @@ public class MessageCardTests {
     }
 
     [Theory]
+    [InlineData("-", @"\-")]
+    [InlineData("- one\n + two", "\\- one\n\n \\+ two")]
+    [InlineData("1. one\n12) two", "1\\. one\n\n12\\) two")]
+    [InlineData("-5 of 1.5 and 2 - 1", "-5 of 1.5 and 2 - 1")]
+    public void TeamsDoesNotTurnTextIntoLists(string text, string expected) =>
+        Assert.Equal(expected, TeamsCardRenderer.EscapeText(text));
+
+    [Theory]
     [InlineData('x')]
     [InlineData('*')]
     [InlineData('\n')]

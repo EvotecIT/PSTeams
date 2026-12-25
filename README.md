@@ -95,7 +95,11 @@ $sent | Send-MessageReply -Text 'The server is restarting.'
 $sent | Update-Message -Title 'Service is back' -Severity Resolved
 ```
 
-Ready-made cards give alerts, reports, releases, and digests the same layout everywhere. Mentions notify people on every provider where you set their identifier:
+Ready-made cards give alerts, reports, releases, and digests the same layout everywhere. [See all of them](Docs/Ready-Made-Cards.md).
+
+![Preview of a critical alert in Teams, Slack, and Discord](Docs/Images/Cards/alert.png)
+
+Mentions notify people on every provider where you set their identifier:
 
 ```powershell
 $anna = New-MessageMention 'Anna Nowak' -TeamsUserId 'anna@example.com' -SlackId 'U012AB3CD'

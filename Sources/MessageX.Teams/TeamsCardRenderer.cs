@@ -178,17 +178,34 @@ public static class TeamsCardRenderer {
             throw new ArgumentNullException(nameof(text));
         }
         var builder = new StringBuilder(text.Length + 16);
-        foreach (var character in text) {
+        var listMarker = ListMarker(text, 0);
+        for (var index = 0; index < text.Length; index++) {
+            var character = text[index];
             if (character == '\n') {
                 // Teams joins single line breaks.
                 builder.Append("\n\n");
+                listMarker = ListMarker(text, index + 1);
                 continue;
             }
-            if (character is '\\' or '*' or '_' or '[' or ']' or '`' or '~') {
+            if (index == listMarker || character is '\\' or '*' or '_' or '[' or ']' or '`' or '~') {
                 builder.Append('\\');
             }
             builder.Append(character);
         }
         return builder.ToString();
+    }
+
+    // Finds the character that makes the line a list item, such as the dash in "- item" or the dot in "1. item".
+    private static int ListMarker(string text, int start) {
+        while (start < text.Length && text[start] == ' ') {
+            start++;
+        }
+        var index = start;
+        while (index < text.Length && text[index] is >= '0' and <= '9') {
+            index++;
+        }
+        var isMarker = index < text.Length &&
+            (index == start ? text[index] is '-' or '+' : text[index] is '.' or ')');
+        return isMarker && (index + 1 == text.Length || char.IsWhiteSpace(text[index + 1])) ? index : -1;
     }
 }

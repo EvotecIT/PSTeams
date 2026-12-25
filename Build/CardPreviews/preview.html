@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Card preview</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/20px 'Segoe UI', system-ui, sans-serif; }
+#board { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 16px; width: 1400px; padding: 16px; background: #eef0f3; }
+.panel { min-width: 0; padding: 14px 16px 18px; border: 1px solid #d5d9df; border-radius: 10px; background: #fff; }
+.panel h2 { margin: 0 0 12px; font-size: 13px; line-height: 18px; font-weight: 600; color: #616161; }
+.message { display: flex; gap: 10px; }
+.content { flex: 1; min-width: 0; }
+.avatar { flex: none; width: 36px; height: 36px; border-radius: 8px; background: #2f6fde; color: #fff; font: 600 13px/36px system-ui, sans-serif; text-align: center; }
+.author { display: flex; align-items: center; gap: 6px; line-height: 18px; margin-bottom: 4px; }
+.app { padding: 0 4px; border-radius: 3px; font-size: 10px; line-height: 14px; font-weight: 600; }
+.time { font-size: 12px; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+#teams { background: #f5f5f5; }
+.teams-card { overflow: hidden; border: 1px solid #e0e0e0; border-radius: 6px; box-shadow: 0 1px 3px #0002; background: #fff; }
+.teams-card p { margin: 0; }
+.teams-card p + p { margin-top: 8px; }
+.teams-card .mention { color: #5b5fc7; font-weight: 600; }
+.teams-card .ac-pushButton { padding: 5px 12px; border: 1px solid #d1d1d1; border-radius: 4px; background: #fff; color: #242424; font: 600 14px/20px 'Segoe UI', system-ui, sans-serif; }
+.teams-card .ac-pushButton.style-positive { border-color: #5b5fc7; background: #5b5fc7; color: #fff; }
+.teams-card .ac-pushButton.style-destructive { border-color: #c4314b; color: #c4314b; }
+.teams-card .ac-input { padding: 6px 10px; border: 1px solid #d1d1d1; border-radius: 4px; background: #fff; resize: none; }
+
+#slack { color: #1d1c1d; font: 15px/22px Lato, 'Helvetica Neue', system-ui, sans-serif; }
+#slack .app { background: #e8e8e8; color: #616061; }
+#slack .time { color: #616061; }
+#slack .header { margin: 4px 0; font-size: 18px; line-height: 24px; font-weight: 700; }
+#slack .section { margin: 6px 0; }
+#slack .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+#slack .mention { padding: 0 2px; border-radius: 3px; background: #e8f5fa; color: #1264a3; }
+#slack .context { display: flex; gap: 10px; margin-top: 8px; color: #616061; font-size: 12px; line-height: 18px; }
+#slack .actions { margin: 10px 0 4px; }
+#slack .button { padding: 0 11px; border: 1px solid #bbb; border-radius: 6px; font-size: 13px; line-height: 28px; font-weight: 700; }
+#slack .primary { border-color: #007a5a; background: #007a5a; color: #fff; }
+#slack .danger { border-color: #e01e5a; background: #e01e5a; color: #fff; }
+#slack .table { width: 100%; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; border-spacing: 0; font-size: 13px; line-height: 18px; }
+#slack th, #slack td { padding: 6px 9px; border: 0 solid #ddd; border-width: 0 1px 1px 0; text-align: left; vertical-align: top; }
+#slack th { background: #f8f8f8; }
+#slack tr:last-child td { border-bottom: 0; }
+#slack tr > :last-child { border-right: 0; }
+#slack .input { margin: 10px 0; }
+#slack .label { font-weight: 700; }
+#slack .label span { color: #616061; font-weight: 400; }
+#slack .field { height: 34px; margin-top: 4px; border: 1px solid #868686; border-radius: 6px; }
+#slack .multiline { height: 62px; }
+
+#discord { border-color: #28292e; background: #313338; color: #dbdee1; font: 15px/20px 'gg sans', 'Helvetica Neue', system-ui, sans-serif; }
+#discord h2 { color: #b5bac1; }
+#discord .avatar { border-radius: 50%; }
+#discord .author b { color: #f2f3f5; }
+#discord .app { background: #5865f2; color: #fff; }
+#discord .time { color: #949ba4; }
+#discord .mention { padding: 0 2px; border-radius: 3px; background: #3c4270; color: #c9cdfb; }
+#discord .embed { width: fit-content; max-width: 100%; margin: 6px 0; padding: 12px 14px; border-left: 4px solid #1e1f22; border-radius: 4px; background: #2b2d31; font-size: 14px; line-height: 18px; }
+#discord .title { margin-bottom: 8px; color: #f2f3f5; font-size: 16px; line-height: 20px; font-weight: 600; }
+#discord pre { margin: 0; padding: 7px; border: 1px solid #1e1f22; border-radius: 4px; background: #1e1f22; font: 11.5px/16px Consolas, Menlo, monospace; white-space: pre-wrap; }
+#discord .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+#discord .fields > :not(.inline) { grid-column: 1 / -1; }
+#discord .fields > div { min-width: 0; overflow-wrap: anywhere; }
+#discord .fields b { color: #f2f3f5; }
+#discord .footer { margin-top: 10px; color: #b5bac1; font-size: 12px; line-height: 16px; }
+#discord .actions { margin-top: 8px; }
+#discord .button { padding: 0 14px; border-radius: 8px; background: #4e5058; color: #fff; font-size: 14px; line-height: 32px; font-weight: 500; }
+#discord .style-1 { background: #5865f2; }
+#discord .style-3 { background: #248046; }
+#discord .style-4 { background: #da373c; }
+#discord .open { margin-left: 8px; }
+</style>
+<div id="board">
+  <div class="panel" id="teams"><h2>Teams</h2></div>
+  <div class="panel" id="slack"><h2>Slack</h2></div>
+  <div class="panel" id="discord"><h2>Discord</h2></div>
+</div>
+</html>
