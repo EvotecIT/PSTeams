@@ -18,6 +18,10 @@ public sealed class CmdletNewDiscordTextInput : PSCmdlet {
     [Parameter(Mandatory = true, Position = 1)]
     public string Label { get; set; } = string.Empty;
 
+    /// <summary>Explanation shown below the label.</summary>
+    [Parameter]
+    public string? Description { get; set; }
+
     /// <summary>Input layout style.</summary>
     [Parameter]
     public DiscordTextInputStyle Style { get; set; } = DiscordTextInputStyle.Short;
@@ -49,6 +53,7 @@ public sealed class CmdletNewDiscordTextInput : PSCmdlet {
         WriteObject(new DiscordTextInput {
             CustomId = CustomId,
             Label = Label,
+            Description = Description,
             Style = Style,
             MinimumLength = MinimumLength,
             MaximumLength = MaximumLength,

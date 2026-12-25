@@ -91,8 +91,20 @@ Creates a Discord bot thread-channel target.
 ### [New-DiscordWebhookTarget](New-DiscordWebhookTarget.md)
 Creates a Discord incoming-webhook target, optionally within an existing thread.
 
+### [New-MessageAlert](New-MessageAlert.md)
+Creates an alert card, or its recovery message, with a consistent layout.
+
 ### [New-MessageCard](New-MessageCard.md)
 Creates a card that looks right in Teams, Slack, and Discord.
+
+### [New-MessageMention](New-MessageMention.md)
+Creates a mention that notifies a person or group in Teams, Slack, and Discord.
+
+### [New-MessageRelease](New-MessageRelease.md)
+Creates a card that announces a new product version.
+
+### [New-MessageReport](New-MessageReport.md)
+Creates a report card with counts, a table, and a link. The counts decide the severity.
 
 ### [New-SlackActions](New-SlackActions.md)
 Creates a Slack Block Kit actions block.

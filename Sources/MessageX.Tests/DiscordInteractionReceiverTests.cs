@@ -21,17 +21,14 @@ public sealed class DiscordInteractionReceiverTests {
         var modal = new DiscordModalRequest {
             CustomId = "approval-details",
             Title = "Approval details",
-            Components = {
-                new DiscordActionRow {
-                    Components = {
-                        new DiscordTextInput {
-                            CustomId = "reason",
-                            Label = "Reason",
-                            Style = DiscordTextInputStyle.Paragraph,
-                            MaximumLength = 500,
-                            Placeholder = "Why should this be approved?"
-                        }
-                    }
+            Inputs = {
+                new DiscordTextInput {
+                    CustomId = "reason",
+                    Label = "Reason",
+                    Description = "Shown to the requester.",
+                    Style = DiscordTextInputStyle.Paragraph,
+                    MaximumLength = 500,
+                    Placeholder = "Why should this be approved?"
                 }
             }
         };
@@ -42,27 +39,15 @@ public sealed class DiscordInteractionReceiverTests {
 
         Assert.Equal(9, root.GetProperty("type").GetInt32());
         Assert.Equal("approval-details", root.GetProperty("data").GetProperty("custom_id").GetString());
-        var input = root.GetProperty("data").GetProperty("components")[0].GetProperty("components")[0];
+        var label = root.GetProperty("data").GetProperty("components")[0];
+        Assert.Equal(18, label.GetProperty("type").GetInt32());
+        Assert.Equal("Reason", label.GetProperty("label").GetString());
+        Assert.Equal("Shown to the requester.", label.GetProperty("description").GetString());
+        var input = label.GetProperty("component");
+        Assert.False(input.TryGetProperty("label", out _));
         Assert.Equal(4, input.GetProperty("type").GetInt32());
         Assert.Equal(2, input.GetProperty("style").GetInt32());
         Assert.Equal(500, input.GetProperty("max_length").GetInt32());
-    }
-
-    [Fact]
-    public void ModalAcknowledgementRejectsMessageComponents() {
-        var modal = new DiscordModalRequest {
-            CustomId = "approval-details",
-            Title = "Approval details",
-            Components = {
-                new DiscordActionRow {
-                    Components = {
-                        new DiscordButton { Label = "Approve", CustomId = "approve" }
-                    }
-                }
-            }
-        };
-
-        Assert.Throws<ArgumentException>(() => DiscordInteractionAcknowledgement.Modal(modal));
     }
 
     [Fact]

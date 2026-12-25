@@ -2,7 +2,7 @@ namespace MessageX.Discord;
 
 internal static class DiscordMessageValidator {
     public const int MaximumRequestBytes = 25 * 1024 * 1024;
-    public const int MaximumAttachmentBytes = 10 * 1024 * 1024;
+    public const int MaximumAttachmentBytes = 20 * 1024 * 1024;
 
     public static void Validate(DiscordMessageRequest message, DiscordMessageTarget target) {
         if (message is null) {
@@ -83,40 +83,34 @@ internal static class DiscordMessageValidator {
         }
     }
 
-    internal static void ValidateMessageComponents(IEnumerable<DiscordActionRow> rows) {
-        ValidateComponents(rows, modal: false);
-    }
-
     internal static void ValidateModal(DiscordModalRequest modal) {
         if (modal is null) {
             throw new ArgumentNullException(nameof(modal));
         }
         ValidateBoundedText(modal.CustomId, 100, "Discord modal custom identifiers");
         ValidateBoundedText(modal.Title, 45, "Discord modal titles");
-        ValidateComponents(modal.Components, modal: true);
+        if (modal.Inputs.Count is < 1 or > 5 || modal.Inputs.Any(static input => input is null)) {
+            throw new ArgumentException("Discord modals require one to five text inputs.", nameof(modal));
+        }
+        var customIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var input in modal.Inputs) {
+            ValidateTextInput(input, customIds);
+        }
     }
 
-    private static void ValidateComponents(IEnumerable<DiscordActionRow> source, bool modal) {
+    internal static void ValidateMessageComponents(IEnumerable<DiscordActionRow> source) {
         if (source is null) {
             throw new ArgumentNullException(nameof(source));
         }
         var rows = source.ToArray();
-        if (rows.Length > 5 || (modal && rows.Length == 0)) {
-            throw new ArgumentException("Discord component layouts support one to five rows.", nameof(source));
+        if (rows.Length > 5) {
+            throw new ArgumentException("Discord component layouts support up to five rows.", nameof(source));
         }
         var customIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in rows) {
             if (row is null || row.Components.Count == 0 || row.Components.Count > 5 ||
                 row.Components.Any(static component => component is null)) {
                 throw new ArgumentException("Discord action rows require one to five components.", nameof(source));
-            }
-
-            if (modal) {
-                if (row.Components.Count != 1 || row.Components[0] is not DiscordTextInput textInput) {
-                    throw new ArgumentException("Discord modal rows must contain exactly one text input.", nameof(source));
-                }
-                ValidateTextInput(textInput, customIds);
-                continue;
             }
 
             if (row.Components.All(static component => component is DiscordButton)) {
@@ -182,6 +176,9 @@ internal static class DiscordMessageValidator {
     private static void ValidateTextInput(DiscordTextInput input, HashSet<string> customIds) {
         ValidateUniqueCustomId(input.CustomId, customIds, nameof(input));
         ValidateBoundedText(input.Label, 45, "Discord text input labels");
+        if (input.Description is not null) {
+            ValidateBoundedText(input.Description, 100, "Discord text input descriptions");
+        }
         if (input.Style is not DiscordTextInputStyle.Short and not DiscordTextInputStyle.Paragraph ||
             input.MinimumLength is < 0 or > 4000 || input.MaximumLength is < 1 or > 4000 ||
             input.MinimumLength is not null && input.MaximumLength is not null &&

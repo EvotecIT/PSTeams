@@ -21,6 +21,7 @@ public sealed class CmdletSendMessageReply : MessageCardCmdletBase {
         var messages = Message
             .Where(item => ShouldProcess($"{item.Destination.Name} ({item.Provider})", "Reply to message"))
             .ToArray();
+        WarnAboutFiles(card, messages.Select(static item => item.Destination));
         WriteResults(await MessageBroadcaster.ReplyAsync(card, messages, CancelToken));
     }
 }

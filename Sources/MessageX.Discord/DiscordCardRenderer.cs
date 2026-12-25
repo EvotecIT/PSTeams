@@ -8,6 +8,7 @@ public static class DiscordCardRenderer {
     private const int MaximumFactsLength = 4800;
     private const int MaximumHeadingLength = 256 + 200;
     private const int MaximumButtonUrlLength = 512;
+    private const int ReservedTextLength = 800;
 
     /// <summary>Creates a Discord message that can be changed further before it is sent.</summary>
     public static DiscordMessageRequest ToDiscordMessage(this MessageCard source) {
@@ -46,22 +47,31 @@ public static class DiscordCardRenderer {
                 Inline = card.Facts[index].Value.Length <= 40
             });
         }
-        if (card.Text is not null) {
-            var used = (embed.Title?.Length ?? 0) + (embed.Footer?.Text.Length ?? 0) +
-                embed.Fields.Sum(static field => field.Name.Length + field.Value.Length);
-            var available = Math.Min(4096, MaximumEmbedLength - used);
-            if (textLinks.Length > 0) {
-                available -= textLinks.Length + 2;
-            }
-            if (available > 1) {
-                embed.Description = Escape(card.Text, available);
-            }
-        }
+        var used = (embed.Title?.Length ?? 0) + (embed.Footer?.Text.Length ?? 0) +
+            embed.Fields.Sum(static field => field.Name.Length + field.Value.Length);
+        var available = Math.Min(4096, MaximumEmbedLength - used);
         if (textLinks.Length > 0) {
-            embed.Description = embed.Description is null ? textLinks : embed.Description + "\n\n" + textLinks;
+            available -= textLinks.Length + 2;
         }
+        string? table = null;
+        var tableRows = card.Table?.Rows.Count ?? 0;
+        if (tableRows > 0) {
+            var reserved = card.Text is null ? 0 : Math.Min(ReservedTextLength, card.Text.Length * 2) + 2;
+            table = DiscordTextTable.Render(card.Table!, available - reserved);
+            available -= table is null ? 0 : table.Length + 2;
+        }
+        var text = card.Text is null || available <= 1 ? null : Escape(card.Text, available);
+        var description = string.Join("\n\n", new[] { text, table, textLinks }.Where(static part => !string.IsNullOrEmpty(part)));
+        embed.Description = description.Length == 0 ? null : description;
 
         var message = new DiscordMessageRequest();
+        AddMentions(message, card.Mentions);
+        if (tableRows > 0 && table is null) {
+            message.Content = $"{message.Content}\nA table with {tableRows + card.Table!.OmittedRows} rows did not fit into this message.".Trim();
+        }
+        foreach (var file in card.Files) {
+            message.Attachments.Add(DiscordAttachment.FromBytes(file.Name, file.ToArray(), file.Description));
+        }
         message.Embeds.Add(embed);
         if (card.Links.Any(FitsButton)) {
             var row = new DiscordActionRow();
@@ -73,6 +83,27 @@ public static class DiscordCardRenderer {
             message.Components.Add(row);
         }
         return message;
+    }
+
+    private static void AddMentions(DiscordMessageRequest message, IList<MessageCardMention> mentions) {
+        if (mentions.Count == 0) {
+            return;
+        }
+        // Discord notifies people only for mentions in the message text, not for mentions inside an embed.
+        message.Content = string.Join(" ", mentions.Select(static mention =>
+            mention.DiscordUserId is not null ? $"<@{mention.DiscordUserId}>"
+            : mention.DiscordRoleId is not null ? $"<@&{mention.DiscordRoleId}>"
+            : "@" + Escape(mention.Name, 160)));
+        foreach (var id in mentions.Select(static mention => mention.DiscordUserId).Distinct()) {
+            if (id is not null) {
+                message.AllowedMentions.UserIds.Add(id);
+            }
+        }
+        foreach (var id in mentions.Select(static mention => mention.DiscordRoleId).Distinct()) {
+            if (id is not null) {
+                message.AllowedMentions.RoleIds.Add(id);
+            }
+        }
     }
 
     private static bool FitsButton(MessageCardLink link) => link.Url.AbsoluteUri.Length <= MaximumButtonUrlLength;

@@ -1,8 +1,14 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 
 namespace MessageX.Teams;
 
 internal static class TeamsMessageRenderer {
+    // The default encoder writes every non-Latin letter as six characters, which can double or triple a payload.
+    private static readonly JsonSerializerOptions Options = new() {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
     public static string Render(TeamsMessageRequest message) {
         if (message is null) {
             throw new ArgumentNullException(nameof(message));
@@ -18,7 +24,7 @@ internal static class TeamsMessageRenderer {
                     ["content"] = RenderCard(card)
                 }
             }
-        });
+        }, Options);
     }
 
     private static TeamsAdaptiveCard CreateSimpleCard(TeamsMessageRequest message) {

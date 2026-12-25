@@ -14,7 +14,8 @@ The `0.1.0` NuGet packages were published on 10 December 2026, before the live c
 - [x] One client per provider, typed Teams options, and replies, updates, and deletion for shared cards.
 - [x] Teams tables and show/toggle actions, and a retry when a provider limits the rate.
 - [ ] Modern provider content: Teams charts and badges; current Slack blocks; Discord Components V2.
-- [ ] Ready-made card templates (alert, report, approval, release, digest) with reference images.
+- [x] Mentions, tables, files, and ready-made alert, report, and release cards on every provider.
+- [ ] Ready-made approval and digest cards, and reference images for all of them.
 - [ ] Live verification and the coordinated `0.2.0` release.
 - [ ] Use MessageX in DomainDetective, then TestimoX, through `IMessageDestination`.
 - [ ] Final PSTeams and PSDiscord releases that point to MessageX.

@@ -26,6 +26,7 @@ internal static class SlackMessageValidator {
         foreach (var block in message.Blocks) {
             ValidateBlock(block, allowInput: false);
         }
+        ValidateTableText(message.Blocks);
     }
 
     internal static void ValidateModal(SlackModalView view) {
@@ -49,6 +50,7 @@ internal static class SlackMessageValidator {
         foreach (var block in view.Blocks) {
             ValidateBlock(block, allowInput: true);
         }
+        ValidateTableText(view.Blocks);
     }
 
     public static DateTimeOffset? ParseTimestamp(string? timestamp) {
@@ -124,6 +126,10 @@ internal static class SlackMessageValidator {
             }
             return;
         }
+        if (block is SlackTableBlock table) {
+            ValidateTable(table);
+            return;
+        }
         if (block is SlackInputBlock input) {
             if (!allowInput) {
                 throw new ArgumentException("Slack input blocks are supported only inside modal views.", nameof(block));
@@ -137,6 +143,26 @@ internal static class SlackMessageValidator {
         }
         if (block is not SlackDividerBlock) {
             throw new ArgumentException($"Unsupported Slack block type '{block.GetType().Name}'.", nameof(block));
+        }
+    }
+
+    private static void ValidateTable(SlackTableBlock table) {
+        if (table.Rows.Count is < 1 or > 100 || table.Rows.Any(static row => row is null)) {
+            throw new ArgumentException("Slack tables require one to one hundred rows.", nameof(table));
+        }
+        var columns = table.Rows[0].Count;
+        if (columns is < 1 or > 20 || table.Rows.Any(row => row.Count != columns)) {
+            throw new ArgumentException("Slack table rows require the same number of cells, from one to twenty.", nameof(table));
+        }
+        if (table.Rows.Any(static row => row.Any(string.IsNullOrEmpty))) {
+            throw new ArgumentException("Slack table cells cannot be empty.", nameof(table));
+        }
+    }
+
+    private static void ValidateTableText(IEnumerable<SlackBlock> blocks) {
+        if (blocks.OfType<SlackTableBlock>().Sum(static table =>
+            table.Rows.Sum(static row => row.Sum(static cell => cell.Length))) > 10000) {
+            throw new ArgumentException("Slack tables cannot contain more than 10000 characters in total.", nameof(blocks));
         }
     }
 

@@ -40,7 +40,7 @@ MessageX keeps one reusable C# owner for each capability and leaves PowerShell, 
 
 There are two ways to write a message:
 
-- **Shared card:** `MessageCard` has a title, text, severity, facts, links, an image, and a footer. Each provider package renders it in its own style. Use it for alerts, reports, and announcements.
+- **Shared card:** `MessageCard` has a title, text, severity, mentions, facts, a table, links, an image, files, and a footer. `MessageAlert`, `MessageReport`, and `MessageRelease` create ready-made cards. Each provider package renders it in its own style. Use it for alerts, reports, and announcements.
 - **Provider-native message:** Adaptive Cards, Block Kit, and Discord embeds and components stay fully available for layouts and interaction that only one provider supports.
 
 ## Current capability matrix
@@ -49,7 +49,7 @@ There are two ways to write a message:
 | --- | --- | --- | --- |
 | Notification send | Workflow webhook | Incoming webhook and bot Web API | Incoming webhook and bot REST |
 | Shared card (`Send-Message`) | Workflow webhook | Incoming webhook and bot Web API | Incoming webhook and bot REST |
-| Rich content | Adaptive Cards with tables, link buttons, and buttons that show or hide content | Sections, headers, context, images, actions, buttons, modal inputs | Embeds, attachments, buttons, selects, modal inputs |
+| Rich content | Adaptive Cards with tables, link buttons, and buttons that show or hide content | Sections, headers, context, images, tables, actions, buttons, modal inputs | Embeds, attachments, buttons, selects, modal inputs |
 | Rate limits | Retried after the delay the provider asks for | Same | Same |
 | Message lifecycle | Workflow URLs remain send-only | Reply, update, delete, reactions | Reply, read, update, delete, reactions |
 | File delivery | Card images and media links; no channel file upload | Current external upload workflow | Multipart attachments |
@@ -93,8 +93,22 @@ $sent | Send-MessageReply -Text 'The server is restarting.'
 $sent | Update-Message -Title 'Service is back' -Severity Resolved
 ```
 
+Ready-made cards give alerts, reports, and releases the same layout everywhere. Mentions notify people on every provider where you set their identifier:
+
+```powershell
+$anna = New-MessageMention 'Anna Nowak' -TeamsUserId 'anna@example.com' -SlackId 'U012AB3CD'
+New-MessageAlert 'Disk is almost full' -Severity Critical -Affected 'SQL01' -Mentions $anna |
+    Send-Message -To Ops, Releases
+
+$failed = $results | Where-Object Status -eq 'Failed' | Select-Object Server, Status, Size
+New-MessageReport 'Nightly backup' -Failed $failed.Count -Table $failed -Files ./backup.csv |
+    Send-Message -To Releases
+```
+
 - Card text is literal. `web_01` and `*` appear exactly as written on every provider.
 - A card holds up to 20 facts and 5 links, with up to 2048 characters of link addresses in total. Text that is too long for a provider is shortened with an ellipsis.
+- A table holds up to 6 columns and shows up to 30 rows, or fewer if the message would be too large. The card says how many rows are missing. Discord shows the table as aligned text.
+- Discord and Slack bots deliver up to 10 files with 20 MB in total. Slack adds them as replies to the card. Teams Workflow and Slack webhooks cannot carry files, so the card names them and `Send-Message` writes a warning.
 - If one destination fails, the others still receive the message and the failure is written as an error.
 
 ### Teams Workflow notification

@@ -63,7 +63,7 @@ public static class DiscordInteractionAcknowledgement {
             ["data"] = new Dictionary<string, object?> {
                 ["custom_id"] = modal.CustomId,
                 ["title"] = modal.Title,
-                ["components"] = DiscordMessageRenderer.RenderComponents(modal.Components)
+                ["components"] = DiscordMessageRenderer.RenderInputs(modal.Inputs)
             }
         });
     }

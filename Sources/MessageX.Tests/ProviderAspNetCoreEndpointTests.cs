@@ -351,16 +351,7 @@ public sealed class ProviderAspNetCoreEndpointTests {
                 DiscordInteractionAcknowledgement.Modal(new DiscordModalRequest {
                     CustomId = "status-details",
                     Title = "Status details",
-                    Components = {
-                        new DiscordActionRow {
-                            Components = {
-                                new DiscordTextInput {
-                                    CustomId = "reason",
-                                    Label = "Reason"
-                                }
-                            }
-                        }
-                    }
+                    Inputs = { new DiscordTextInput { CustomId = "reason", Label = "Reason" } }
                 }))),
             MessageDispatchMode.Synchronous);
         const string json = """

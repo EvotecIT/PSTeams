@@ -11,7 +11,7 @@ Sends one message to any mix of Teams, Slack, and Discord destinations.
 ## SYNTAX
 ### Simple (Default)
 ```powershell
-Send-Message [[-Title] <string>] [[-Text] <string>] -To <Object[]> [-Severity <MessageSeverity>] [-Facts <IDictionary>] [-Links <Object>] [-ImageUrl <uri>] [-ImageDescription <string>] [-Footer <string>] [-Timestamp <DateTimeOffset>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-Message [[-Title] <string>] [[-Text] <string>] -To <Object[]> [-Severity <MessageSeverity>] [-Facts <IDictionary>] [-Links <Object>] [-Mentions <MessageCardMention[]>] [-Table <Object[]>] [-Files <Object[]>] [-ImageUrl <uri>] [-ImageDescription <string>] [-Footer <string>] [-Timestamp <DateTimeOffset>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Card
@@ -40,7 +40,7 @@ New-MessageCard -Title 'Backup finished' -Severity Success | Send-Message -To Op
 ## PARAMETERS
 
 ### -Card
-Card created by New-MessageCard.
+Card created by New-MessageCard, New-MessageAlert, New-MessageReport, or New-MessageRelease.
 
 ```yaml
 Type: MessageCard
@@ -60,6 +60,22 @@ Labels and values. Use an [ordered] dictionary to control the order.
 
 ```yaml
 Type: IDictionary
+Parameter Sets: Simple
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Files
+File paths to send with the card. Discord and Slack bots deliver files. Webhooks for Teams and Slack only name them.
+
+```yaml
+Type: Object[]
 Parameter Sets: Simple
 Aliases: None
 Possible values:
@@ -135,6 +151,22 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
+### -Mentions
+People and groups to notify, created with New-MessageMention.
+
+```yaml
+Type: MessageCardMention[]
+Parameter Sets: Simple
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -PassThru
 Returns one result per destination.
 
@@ -159,6 +191,22 @@ Type: MessageSeverity
 Parameter Sets: Simple
 Aliases: None
 Possible values: None, Information, Success, Warning, Error, Critical, Resolved
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Table
+Objects to show as a table, with up to 6 properties. Choose them with Select-Object.
+
+```yaml
+Type: Object[]
+Parameter Sets: Simple
+Aliases: None
+Possible values:
 
 Required: False
 Position: named

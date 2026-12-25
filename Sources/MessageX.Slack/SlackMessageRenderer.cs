@@ -1,10 +1,13 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace MessageX.Slack;
 
 internal static class SlackMessageRenderer {
+    // The default encoder writes every non-Latin letter as six characters, which can double or triple a payload.
     private static readonly JsonSerializerOptions Options = new() {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
@@ -174,6 +177,21 @@ internal static class SlackMessageRenderer {
                 ["elements"] = context.Elements.Select(RenderText).ToArray()
             };
             AddOptional(payload, "block_id", context.BlockId);
+            return payload;
+        }
+        if (block is SlackTableBlock table) {
+            var payload = new Dictionary<string, object?> {
+                ["type"] = table.Type,
+                ["rows"] = table.Rows.Select(static row => row.Select(static cell => new Dictionary<string, object?> {
+                    ["type"] = "raw_text",
+                    ["text"] = cell
+                }).ToArray()).ToArray()
+            };
+            AddOptional(payload, "block_id", table.BlockId);
+            if (table.WrapText) {
+                payload["column_settings"] = table.Rows[0]
+                    .Select(static _ => new Dictionary<string, object?> { ["is_wrapped"] = true }).ToArray();
+            }
             return payload;
         }
         if (block is SlackInputBlock input) {

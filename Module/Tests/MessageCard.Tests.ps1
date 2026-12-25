@@ -66,4 +66,40 @@ Describe 'Send one card to any provider' {
         $result.ErrorKind | Should -Be 'Unsupported'
         "$($result.Destination)" | Should -Be 'Ops'
     }
+
+    It 'shows objects and dictionaries as a table' {
+        $rows = [pscustomobject] @{ Server = 'web_01'; Free = 5 }, @{ Free = 7; Server = 'web_02' }
+        $card = New-MessageCard -Title 'Disks' -Table $rows
+        $card.Table.Columns | Should -Be @('Server', 'Free')
+        $card.Table.Rows[1] | Should -Be @('web_02', '7')
+
+        $row = [System.Collections.Generic.Dictionary[string, object]]::new()
+        $row['Server'] = 'web_03'
+        (New-MessageCard -Title 'Disks' -Table $row).Table.Rows[0] | Should -Be @('web_03')
+    }
+
+    It 'explains tables it cannot show' {
+        { New-MessageCard -Title 'Text' -Table 'one', 'two' } | Should -Throw '*objects with properties*'
+        { New-MessageCard -Title 'Wide' -Table (Get-Process -Id $PID) } | Should -Throw '*Select-Object*'
+    }
+
+    It 'resolves file paths and warns when a destination cannot receive files' {
+        Set-Content TestDrive:/build.log 'failed'
+        Register-MessageDestination Ops 'https://127.0.0.1:9/secret' -Provider Teams
+        Send-Message -To Ops -Title 'Log' -Files TestDrive:/build.log -ErrorAction SilentlyContinue -WarningVariable warning -WarningAction SilentlyContinue
+        "$warning" | Should -Match "'Ops' \(teams\) cannot receive files"
+    }
+
+    It 'creates ready-made cards that every provider accepts' {
+        $anna = New-MessageMention 'Anna' -TeamsUserId 'anna@example.test' -SlackId 'U012AB3CD'
+        $cards = @(
+            New-MessageAlert 'Disk is full' -Affected 'SQL01' -StartedAt (Get-Date) -Mentions $anna
+            New-MessageReport 'Backup' -Failed 1 -Passed 4 -Table ([pscustomobject] @{ Server = 'SQL01' })
+            New-MessageRelease 'Contoso Agent' '2.1.0' -Changes 'Faster', 'Smaller' -Links 'https://example.test'
+        )
+        "$($cards.Severity)" | Should -Be 'Error Error Information'
+        foreach ($provider in 'Teams', 'Slack', 'Discord') {
+            @($cards | ConvertTo-MessageJson -Provider $provider).Count | Should -Be 3
+        }
+    }
 }

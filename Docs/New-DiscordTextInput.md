@@ -11,7 +11,7 @@ Creates a Discord modal text input.
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-DiscordTextInput [-CustomId] <string> [-Label] <string> [-Style <DiscordTextInputStyle>] [-MinimumLength <Int32>] [-MaximumLength <Int32>] [-Optional] [-Value <string>] [-Placeholder <string>] [<CommonParameters>]
+New-DiscordTextInput [-CustomId] <string> [-Label] <string> [-Description <string>] [-Style <DiscordTextInputStyle>] [-MinimumLength <Int32>] [-MaximumLength <Int32>] [-Optional] [-Value <string>] [-Placeholder <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -38,6 +38,22 @@ Possible values:
 
 Required: True
 Position: 0
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Description
+Explanation shown below the label.
+
+```yaml
+Type: String
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
