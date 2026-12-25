@@ -102,4 +102,25 @@ Describe 'Send one card to any provider' {
             @($cards | ConvertTo-MessageJson -Provider $provider).Count | Should -Be 3
         }
     }
+
+    It 'adds approval buttons with an identifier or with more options' {
+        $short = New-MessageCard 'Deploy?' -Approval 'deploy-42' | ConvertTo-MessageJson -Provider Discord | ConvertFrom-Json
+        $short.components[0].components.custom_id | Should -Be 'messagex.approve:deploy-42', 'messagex.reject:deploy-42'
+
+        $card = New-MessageCard 'Deploy?' -Approval (New-MessageApproval 'deploy-42' -CommentLabel 'Comment' -RejectText 'Stop')
+        $teams = ($card | ConvertTo-MessageJson -Provider Teams | ConvertFrom-Json).attachments[0].content
+        $teams.actions.title | Should -Be 'Approve', 'Stop'
+        $teams.body[-1].label | Should -Be 'Comment'
+    }
+
+    It 'collects cards, objects, and texts in a digest' {
+        $digest = @(
+            'Backup finished'
+            [pscustomobject] @{ Title = 'Certificate expires'; Severity = 'Warning'; Details = 'In 5 days' }
+            New-MessageAlert 'Disk is full' -Severity Critical
+        ) | New-MessageDigest 'Daily checks' -Period 'Last 24 hours'
+        $digest.Severity | Should -Be 'Critical'
+        $digest.Table.Rows | ForEach-Object { $_[1] } | Should -Be 'Disk is full', 'Certificate expires', 'Backup finished'
+        (@() | New-MessageDigest 'Daily checks').Text | Should -Be 'Nothing to report.'
+    }
 }

@@ -2,7 +2,7 @@ using System.Management.Automation;
 
 namespace MessageX.PowerShell;
 
-/// <summary>Creates a Slack modal input block.</summary>
+/// <summary>Creates a labeled input field for a Slack message or modal.</summary>
 /// <example>
 /// <summary>Create an input block for an approval reason</summary>
 /// <code>$input = New-SlackPlainTextInput -ActionId 'reason' -Multiline -MaximumLength 500; New-SlackInput -Label 'Reason' -Element $input -BlockId 'reason-block'</code>

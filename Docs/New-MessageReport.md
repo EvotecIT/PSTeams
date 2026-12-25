@@ -11,7 +11,7 @@ Creates a report card with counts, a table, and a link. The counts decide the se
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-MessageReport [-Title] <string> [[-Text] <string>] [-Failed <Int32>] [-Warnings <Int32>] [-Passed <Int32>] [-Table <Object[]>] [-Source <string>] [-CreatedAt <DateTimeOffset>] [-ReportUrl <uri>] [-Facts <IDictionary>] [-Links <Object>] [-Mentions <MessageCardMention[]>] [-Files <Object[]>] [<CommonParameters>]
+New-MessageReport [-Title] <string> [[-Text] <string>] [-Failed <Int32>] [-Warnings <Int32>] [-Passed <Int32>] [-Table <Object[]>] [-Source <string>] [-CreatedAt <DateTimeOffset>] [-ReportUrl <uri>] [-Facts <IDictionary>] [-Links <Object>] [-Mentions <MessageCardMention[]>] [-Files <Object[]>] [-Approval <MessageCardApproval>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -26,6 +26,22 @@ New-MessageReport 'Nightly backup' -Failed 1 -Passed 41 -Table ([pscustomobject]
 
 
 ## PARAMETERS
+
+### -Approval
+Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.
+
+```yaml
+Type: MessageCardApproval
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
 
 ### -CreatedAt
 When the report was created.

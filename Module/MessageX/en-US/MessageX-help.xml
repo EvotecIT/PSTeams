@@ -4322,6 +4322,18 @@
       <command:syntaxItem parameterSetName="__AllParameterSets">
         <maml:name>New-MessageCard</maml:name>
         <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Approval</maml:name>
+          <maml:description>
+            <maml:para>Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">MessageCardApproval</command:parameterValue>
+          <dev:type>
+            <maml:name>MessageCardApproval</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>Facts</maml:name>
           <maml:description>
             <maml:para>Labels and values. Use an [ordered] dictionary to control the order.</maml:para>
@@ -4477,6 +4489,18 @@
       </command:syntaxItem>
     </command:syntax>
     <command:parameters>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Approval</maml:name>
+        <maml:description>
+          <maml:para>Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">MessageCardApproval</command:parameterValue>
+        <dev:type>
+          <maml:name>MessageCardApproval</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
       <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>Facts</maml:name>
         <maml:description>
@@ -5604,7 +5628,7 @@
       <command:verb>New</command:verb>
       <command:noun>SlackInput</command:noun>
       <maml:description>
-        <maml:para>Creates a Slack modal input block.</maml:para>
+        <maml:para>Creates a labeled input field for a Slack message or modal.</maml:para>
       </maml:description>
     </command:details>
     <maml:description>
@@ -6159,7 +6183,7 @@
       <command:verb>New</command:verb>
       <command:noun>SlackPlainTextInput</command:noun>
       <maml:description>
-        <maml:para>Creates a Slack modal plain-text input element.</maml:para>
+        <maml:para>Creates a plain-text element for New-SlackInput.</maml:para>
       </maml:description>
     </command:details>
     <maml:description>
@@ -19028,6 +19052,18 @@ reject duplicate signatures because an age window alone does not prevent replay.
           <dev:defaultValue>None</dev:defaultValue>
         </command:parameter>
         <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Approval</maml:name>
+          <maml:description>
+            <maml:para>Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">MessageCardApproval</command:parameterValue>
+          <dev:type>
+            <maml:name>MessageCardApproval</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>DetailsUrl</maml:name>
           <maml:description>
             <maml:para>HTTPS page with more information.</maml:para>
@@ -19191,6 +19227,18 @@ reject duplicate signatures because an age window alone does not prevent replay.
         <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
         <dev:type>
           <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Approval</maml:name>
+        <maml:description>
+          <maml:para>Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">MessageCardApproval</command:parameterValue>
+        <dev:type>
+          <maml:name>MessageCardApproval</maml:name>
           <maml:uri />
         </dev:type>
         <dev:defaultValue>None</dev:defaultValue>
@@ -19609,6 +19657,18 @@ reject duplicate signatures because an age window alone does not prevent replay.
     <command:syntax>
       <command:syntaxItem parameterSetName="__AllParameterSets">
         <maml:name>New-MessageRelease</maml:name>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Approval</maml:name>
+          <maml:description>
+            <maml:para>Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">MessageCardApproval</command:parameterValue>
+          <dev:type>
+            <maml:name>MessageCardApproval</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>BreakingChanges</maml:name>
           <maml:description>
@@ -19756,6 +19816,18 @@ reject duplicate signatures because an age window alone does not prevent replay.
       </command:syntaxItem>
     </command:syntax>
     <command:parameters>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Approval</maml:name>
+        <maml:description>
+          <maml:para>Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">MessageCardApproval</command:parameterValue>
+        <dev:type>
+          <maml:name>MessageCardApproval</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>BreakingChanges</maml:name>
         <maml:description>
@@ -19947,6 +20019,18 @@ reject duplicate signatures because an age window alone does not prevent replay.
       <command:syntaxItem parameterSetName="__AllParameterSets">
         <maml:name>New-MessageReport</maml:name>
         <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Approval</maml:name>
+          <maml:description>
+            <maml:para>Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">MessageCardApproval</command:parameterValue>
+          <dev:type>
+            <maml:name>MessageCardApproval</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>CreatedAt</maml:name>
           <maml:description>
             <maml:para>When the report was created.</maml:para>
@@ -20105,6 +20189,18 @@ reject duplicate signatures because an age window alone does not prevent replay.
       </command:syntaxItem>
     </command:syntax>
     <command:parameters>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Approval</maml:name>
+        <maml:description>
+          <maml:para>Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">MessageCardApproval</command:parameterValue>
+        <dev:type>
+          <maml:name>MessageCardApproval</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
       <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>CreatedAt</maml:name>
         <maml:description>
@@ -27051,176 +27147,6 @@ reject duplicate signatures because an age window alone does not prevent replay.
   </command:command>
   <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10">
     <command:details>
-      <command:name>New-TeamsApproval</command:name>
-      <command:verb>New</command:verb>
-      <command:noun>TeamsApproval</command:noun>
-      <maml:description>
-        <maml:para>Creates a message with Approve and Reject buttons for a Teams bot.</maml:para>
-      </maml:description>
-    </command:details>
-    <maml:description>
-      <maml:para>PowerShell sends the message, but it cannot wait for the answer. The application that hosts the bot receives it,
-for example with OnTeamsApproval from MessageX.Teams.Hosting.AspNetCore.</maml:para>
-    </maml:description>
-    <command:syntax>
-      <command:syntaxItem parameterSetName="__AllParameterSets">
-        <maml:name>New-TeamsApproval</maml:name>
-        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
-          <maml:name>ApproveText</maml:name>
-          <maml:description>
-            <maml:para>Text of the Approve button.</maml:para>
-          </maml:description>
-          <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
-          <dev:type>
-            <maml:name>String</maml:name>
-            <maml:uri />
-          </dev:type>
-          <dev:defaultValue>None</dev:defaultValue>
-        </command:parameter>
-        <command:parameter required="true" variableLength="false" globbing="false" pipelineInput="True (ByValue)" position="0" aliases="none">
-          <maml:name>Card</maml:name>
-          <maml:description>
-            <maml:para>Description of the request, created by New-MessageCard.</maml:para>
-          </maml:description>
-          <command:parameterValue required="true" variableLength="false">MessageCard</command:parameterValue>
-          <dev:type>
-            <maml:name>MessageCard</maml:name>
-            <maml:uri />
-          </dev:type>
-          <dev:defaultValue>None</dev:defaultValue>
-        </command:parameter>
-        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
-          <maml:name>CommentLabel</maml:name>
-          <maml:description>
-            <maml:para>Adds a comment field with this label.</maml:para>
-          </maml:description>
-          <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
-          <dev:type>
-            <maml:name>String</maml:name>
-            <maml:uri />
-          </dev:type>
-          <dev:defaultValue>None</dev:defaultValue>
-        </command:parameter>
-        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
-          <maml:name>RejectText</maml:name>
-          <maml:description>
-            <maml:para>Text of the Reject button.</maml:para>
-          </maml:description>
-          <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
-          <dev:type>
-            <maml:name>String</maml:name>
-            <maml:uri />
-          </dev:type>
-          <dev:defaultValue>None</dev:defaultValue>
-        </command:parameter>
-        <command:parameter required="true" variableLength="false" globbing="false" pipelineInput="False" position="1" aliases="none">
-          <maml:name>RequestId</maml:name>
-          <maml:description>
-            <maml:para>Your identifier of the request. The bot receives it with the answer.</maml:para>
-          </maml:description>
-          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
-          <dev:type>
-            <maml:name>String</maml:name>
-            <maml:uri />
-          </dev:type>
-          <dev:defaultValue>None</dev:defaultValue>
-        </command:parameter>
-      </command:syntaxItem>
-    </command:syntax>
-    <command:parameters>
-      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
-        <maml:name>ApproveText</maml:name>
-        <maml:description>
-          <maml:para>Text of the Approve button.</maml:para>
-        </maml:description>
-        <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
-        <dev:type>
-          <maml:name>String</maml:name>
-          <maml:uri />
-        </dev:type>
-        <dev:defaultValue>None</dev:defaultValue>
-      </command:parameter>
-      <command:parameter required="true" variableLength="false" globbing="false" pipelineInput="True (ByValue)" position="0" aliases="none">
-        <maml:name>Card</maml:name>
-        <maml:description>
-          <maml:para>Description of the request, created by New-MessageCard.</maml:para>
-        </maml:description>
-        <command:parameterValue required="true" variableLength="false">MessageCard</command:parameterValue>
-        <dev:type>
-          <maml:name>MessageCard</maml:name>
-          <maml:uri />
-        </dev:type>
-        <dev:defaultValue>None</dev:defaultValue>
-      </command:parameter>
-      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
-        <maml:name>CommentLabel</maml:name>
-        <maml:description>
-          <maml:para>Adds a comment field with this label.</maml:para>
-        </maml:description>
-        <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
-        <dev:type>
-          <maml:name>String</maml:name>
-          <maml:uri />
-        </dev:type>
-        <dev:defaultValue>None</dev:defaultValue>
-      </command:parameter>
-      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
-        <maml:name>RejectText</maml:name>
-        <maml:description>
-          <maml:para>Text of the Reject button.</maml:para>
-        </maml:description>
-        <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
-        <dev:type>
-          <maml:name>String</maml:name>
-          <maml:uri />
-        </dev:type>
-        <dev:defaultValue>None</dev:defaultValue>
-      </command:parameter>
-      <command:parameter required="true" variableLength="false" globbing="false" pipelineInput="False" position="1" aliases="none">
-        <maml:name>RequestId</maml:name>
-        <maml:description>
-          <maml:para>Your identifier of the request. The bot receives it with the answer.</maml:para>
-        </maml:description>
-        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
-        <dev:type>
-          <maml:name>String</maml:name>
-          <maml:uri />
-        </dev:type>
-        <dev:defaultValue>None</dev:defaultValue>
-      </command:parameter>
-    </command:parameters>
-    <command:inputTypes>
-      <command:inputType>
-        <dev:type>
-          <maml:name>MessageX.Core.MessageCard</maml:name>
-        </dev:type>
-      </command:inputType>
-    </command:inputTypes>
-    <command:returnValues>
-      <command:returnValue>
-        <dev:type>
-          <maml:name>MessageX.Teams.TeamsMessageRequest</maml:name>
-        </dev:type>
-      </command:returnValue>
-    </command:returnValues>
-    <maml:alertSet>
-      <maml:alert>
-        <maml:para></maml:para>
-      </maml:alert>
-    </maml:alertSet>
-    <command:examples>
-      <command:example>
-        <maml:title>Ask for an approval</maml:title>
-        <dev:code>$card = New-MessageCard -Title 'Deploy version 2.1?' -Text 'All tests passed.'; New-TeamsApproval $card -RequestId 'deploy-42' -CommentLabel 'Comment' | Send-TeamsMessage -Target $channel -Connection $bot</dev:code>
-        <dev:remarks>
-          <maml:para></maml:para>
-        </dev:remarks>
-      </command:example>
-    </command:examples>
-    <command:relatedLinks />
-  </command:command>
-  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10">
-    <command:details>
       <command:name>New-TeamsConnection</command:name>
       <command:verb>New</command:verb>
       <command:noun>TeamsConnection</command:noun>
@@ -28049,6 +27975,497 @@ or for the person, that receives messages.</maml:para>
       <command:example>
         <maml:title>Show that work has finished</maml:title>
         <dev:code>$sent = Send-TeamsMessage 'Update started' -Target $channel -Connection $bot -PassThru; Update-TeamsMessage 'Update finished' -Reference $sent.Reference -Connection $bot</dev:code>
+        <dev:remarks>
+          <maml:para></maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks />
+  </command:command>
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10">
+    <command:details>
+      <command:name>New-MessageApproval</command:name>
+      <command:verb>New</command:verb>
+      <command:noun>MessageApproval</command:noun>
+      <maml:description>
+        <maml:para>Creates Approve and Reject buttons with your own texts or a comment field, for any message card.</maml:para>
+      </maml:description>
+    </command:details>
+    <maml:description>
+      <maml:para>Teams needs a bot. In Slack and Discord, the app or bot that sends the card must receive its interactions.
+PowerShell sends the card, but it cannot wait for the answer. The application that hosts the bot receives it with
+OnTeamsApproval, OnSlackApproval, or OnDiscordApproval from the hosting packages.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem parameterSetName="__AllParameterSets">
+        <maml:name>New-MessageApproval</maml:name>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>ApproveText</maml:name>
+          <maml:description>
+            <maml:para>Text of the Approve button.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>CommentLabel</maml:name>
+          <maml:description>
+            <maml:para>Adds a comment field with this label in Teams and Slack. Discord messages cannot contain fields.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>RejectText</maml:name>
+          <maml:description>
+            <maml:para>Text of the Reject button.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="true" variableLength="false" globbing="false" pipelineInput="False" position="0" aliases="none">
+          <maml:name>RequestId</maml:name>
+          <maml:description>
+            <maml:para>Your identifier of the request, with up to 80 characters. It comes back with the answer.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>ApproveText</maml:name>
+        <maml:description>
+          <maml:para>Text of the Approve button.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>CommentLabel</maml:name>
+        <maml:description>
+          <maml:para>Adds a comment field with this label in Teams and Slack. Discord messages cannot contain fields.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>RejectText</maml:name>
+        <maml:description>
+          <maml:para>Text of the Reject button.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="true" variableLength="false" globbing="false" pipelineInput="False" position="0" aliases="none">
+        <maml:name>RequestId</maml:name>
+        <maml:description>
+          <maml:para>Your identifier of the request, with up to 80 characters. It comes back with the answer.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>None</maml:name>
+        </dev:type>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>MessageX.Core.MessageCardApproval</maml:name>
+        </dev:type>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para></maml:para>
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>Ask for an approval with a comment</maml:title>
+        <dev:code>New-MessageCard 'Deploy version 2.1?' 'All tests passed.' -Approval (New-MessageApproval 'deploy-42' -CommentLabel 'Comment') | Send-Message -To Releases</dev:code>
+        <dev:remarks>
+          <maml:para></maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks />
+  </command:command>
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10">
+    <command:details>
+      <command:name>New-MessageDigest</command:name>
+      <command:verb>New</command:verb>
+      <command:noun>MessageDigest</command:noun>
+      <maml:description>
+        <maml:para>Creates one card from many events. The most serious items are listed first and decide the severity.</maml:para>
+      </maml:description>
+    </command:details>
+    <maml:description>
+      <maml:para>Creates one card from many events. The most serious items are listed first and decide the severity.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem parameterSetName="__AllParameterSets">
+        <maml:name>New-MessageDigest</maml:name>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Approval</maml:name>
+          <maml:description>
+            <maml:para>Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">MessageCardApproval</command:parameterValue>
+          <dev:type>
+            <maml:name>MessageCardApproval</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>CreatedAt</maml:name>
+          <maml:description>
+            <maml:para>When the digest was created.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">DateTimeOffset</command:parameterValue>
+          <dev:type>
+            <maml:name>DateTimeOffset</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>DetailsUrl</maml:name>
+          <maml:description>
+            <maml:para>HTTPS page with all items.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">Uri</command:parameterValue>
+          <dev:type>
+            <maml:name>Uri</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Facts</maml:name>
+          <maml:description>
+            <maml:para>Labels and values. Use an [ordered] dictionary to control the order.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">IDictionary</command:parameterValue>
+          <dev:type>
+            <maml:name>IDictionary</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Files</maml:name>
+          <maml:description>
+            <maml:para>File paths to send with the card. Discord and Slack bots deliver files. Webhooks for Teams and Slack only name them.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">Object[]</command:parameterValue>
+          <dev:type>
+            <maml:name>Object[]</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="True (ByValue)" position="named" aliases="none">
+          <maml:name>Items</maml:name>
+          <maml:description>
+            <maml:para>Cards, such as the output of New-MessageAlert, texts, or objects with a Title and optionally Severity and Details.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">Object[]</command:parameterValue>
+          <dev:type>
+            <maml:name>Object[]</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Links</maml:name>
+          <maml:description>
+            <maml:para>One HTTPS URL, or a dictionary of button titles and HTTPS URLs.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">Object</command:parameterValue>
+          <dev:type>
+            <maml:name>Object</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Mentions</maml:name>
+          <maml:description>
+            <maml:para>People and groups to notify, created with New-MessageMention.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">MessageCardMention[]</command:parameterValue>
+          <dev:type>
+            <maml:name>MessageCardMention[]</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Period</maml:name>
+          <maml:description>
+            <maml:para>Time that the digest covers, such as 'Last 24 hours'.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Source</maml:name>
+          <maml:description>
+            <maml:para>Tool that created the digest.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="1" aliases="none">
+          <maml:name>Text</maml:name>
+          <maml:description>
+            <maml:para>Short introduction. An empty digest says that there is nothing to report.</maml:para>
+          </maml:description>
+          <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="true" variableLength="false" globbing="false" pipelineInput="False" position="0" aliases="none">
+          <maml:name>Title</maml:name>
+          <maml:description>
+            <maml:para>Digest name.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Approval</maml:name>
+        <maml:description>
+          <maml:para>Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">MessageCardApproval</command:parameterValue>
+        <dev:type>
+          <maml:name>MessageCardApproval</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>CreatedAt</maml:name>
+        <maml:description>
+          <maml:para>When the digest was created.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">DateTimeOffset</command:parameterValue>
+        <dev:type>
+          <maml:name>DateTimeOffset</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>DetailsUrl</maml:name>
+        <maml:description>
+          <maml:para>HTTPS page with all items.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">Uri</command:parameterValue>
+        <dev:type>
+          <maml:name>Uri</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Facts</maml:name>
+        <maml:description>
+          <maml:para>Labels and values. Use an [ordered] dictionary to control the order.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">IDictionary</command:parameterValue>
+        <dev:type>
+          <maml:name>IDictionary</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Files</maml:name>
+        <maml:description>
+          <maml:para>File paths to send with the card. Discord and Slack bots deliver files. Webhooks for Teams and Slack only name them.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">Object[]</command:parameterValue>
+        <dev:type>
+          <maml:name>Object[]</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="True (ByValue)" position="named" aliases="none">
+        <maml:name>Items</maml:name>
+        <maml:description>
+          <maml:para>Cards, such as the output of New-MessageAlert, texts, or objects with a Title and optionally Severity and Details.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">Object[]</command:parameterValue>
+        <dev:type>
+          <maml:name>Object[]</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Links</maml:name>
+        <maml:description>
+          <maml:para>One HTTPS URL, or a dictionary of button titles and HTTPS URLs.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">Object</command:parameterValue>
+        <dev:type>
+          <maml:name>Object</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Mentions</maml:name>
+        <maml:description>
+          <maml:para>People and groups to notify, created with New-MessageMention.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">MessageCardMention[]</command:parameterValue>
+        <dev:type>
+          <maml:name>MessageCardMention[]</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Period</maml:name>
+        <maml:description>
+          <maml:para>Time that the digest covers, such as 'Last 24 hours'.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Source</maml:name>
+        <maml:description>
+          <maml:para>Tool that created the digest.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="1" aliases="none">
+        <maml:name>Text</maml:name>
+        <maml:description>
+          <maml:para>Short introduction. An empty digest says that there is nothing to report.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="true" variableLength="false" globbing="false" pipelineInput="False" position="0" aliases="none">
+        <maml:name>Title</maml:name>
+        <maml:description>
+          <maml:para>Digest name.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>System.Object[]</maml:name>
+        </dev:type>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>MessageX.Core.MessageCard</maml:name>
+        </dev:type>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para></maml:para>
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>Send the alerts of a day as one message</maml:title>
+        <dev:code>$alerts | New-MessageDigest 'Daily checks' -Period 'Last 24 hours' -Source 'Monitoring' | Send-Message -To Ops</dev:code>
+        <dev:remarks>
+          <maml:para></maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>Use your own objects</maml:title>
+        <dev:code>Get-Service | Where-Object Status -eq 'Stopped' | Select-Object @{ n = 'Title'; e = 'DisplayName' }, @{ n = 'Severity'; e = { 'Warning' } }, @{ n = 'Details'; e = 'Name' } | New-MessageDigest 'Stopped services'</dev:code>
         <dev:remarks>
           <maml:para></maml:para>
         </dev:remarks>

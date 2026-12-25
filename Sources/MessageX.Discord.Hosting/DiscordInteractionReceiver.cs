@@ -149,7 +149,7 @@ public static class DiscordInteractionReceiver {
                 if (!TryRequiredOpaque(data, "custom_id", 100, out name)) {
                     return Reject(400, MessageReceiveFailureKind.Malformed);
                 }
-                route = MessageRoute.ForAction(name);
+                route = MessageRoute.ForAction(DiscordApprovalRouterExtensions.RouteName(name));
                 acknowledgement = DiscordInteractionAcknowledgement.DeferredUpdate();
                 break;
             case DiscordInteractionKind.Autocomplete:

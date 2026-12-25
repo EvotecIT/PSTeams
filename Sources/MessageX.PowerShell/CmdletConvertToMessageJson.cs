@@ -30,6 +30,10 @@ public sealed class CmdletConvertToMessageJson : PSCmdlet {
         MessageProviderName.Slack => SlackJsonSerializer.Serialize(
             Card.ToSlackMessage(), SlackMessageTarget.ForIncomingWebhook(SlackPreview)),
         _ => DiscordJsonSerializer.Serialize(
-            Card.ToDiscordMessage(), DiscordMessageTarget.ForIncomingWebhook(DiscordPreview))
+            Card.ToDiscordMessage(),
+            // Only a bot can send approval buttons.
+            Card.Approval is null
+                ? DiscordMessageTarget.ForIncomingWebhook(DiscordPreview)
+                : DiscordMessageTarget.ForChannel("100000000000000000"))
     });
 }

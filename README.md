@@ -40,7 +40,7 @@ MessageX keeps one reusable C# owner for each capability and leaves PowerShell, 
 
 There are two ways to write a message:
 
-- **Shared card:** `MessageCard` has a title, text, severity, mentions, facts, a table, links, an image, files, and a footer. `MessageAlert`, `MessageReport`, and `MessageRelease` create ready-made cards. Each provider package renders it in its own style. Use it for alerts, reports, and announcements.
+- **Shared card:** `MessageCard` has a title, text, severity, mentions, facts, a table, links, an image, files, approval buttons, and a footer. `MessageAlert`, `MessageReport`, `MessageRelease`, and `MessageDigest` create ready-made cards, and any card can ask for an approval. Each provider package renders it in its own style. Use it for alerts, reports, and announcements.
 - **Provider-native message:** Adaptive Cards, Block Kit, and Discord embeds and components stay fully available for layouts and interaction that only one provider supports.
 
 ## Current capability matrix
@@ -52,7 +52,8 @@ There are two ways to write a message:
 | Rich content | Adaptive Cards with tables, charts, gauges, code blocks, badges, input fields, and buttons that open links, show or hide content, or call a bot | Sections, headers, context, images, tables, charts, Markdown, buttons, menus, date pickers, modal inputs | Embeds, layouts with containers and galleries, forum posts, attachments, buttons, menus, modal inputs |
 | Rate limits | Retried after the delay the provider asks for | Same | Same |
 | Message lifecycle | Reply, update, delete through a bot; Workflow webhooks can only send | Reply, update, delete, reactions | Reply, read, update, delete, reactions |
-| Everyday messaging | Channel threads, direct messages, and approvals through a bot | Direct messages by email address, scheduled messages, messages for one channel member | Polls, threads, silent messages |
+| Everyday messaging | Channel threads and direct messages through a bot | Direct messages by email address, scheduled messages, messages for one channel member | Polls, threads, silent messages |
+| Approvals on shared cards | Bot, with an optional comment | App or bot, with an optional comment | Bot |
 | File delivery | Card images and media links; no channel file upload | Current external upload workflow | Multipart attachments |
 | Verified HTTP receive | Teams app activities and card actions | Events API, commands, actions, views | Commands, components, autocomplete, modals |
 | Interaction continuation | Answer with a card or text, then update the message for everyone | Transient response URL and `views.open` | Follow-up, edit, and delete within token lifetime |
@@ -94,7 +95,7 @@ $sent | Send-MessageReply -Text 'The server is restarting.'
 $sent | Update-Message -Title 'Service is back' -Severity Resolved
 ```
 
-Ready-made cards give alerts, reports, and releases the same layout everywhere. Mentions notify people on every provider where you set their identifier:
+Ready-made cards give alerts, reports, releases, and digests the same layout everywhere. Mentions notify people on every provider where you set their identifier:
 
 ```powershell
 $anna = New-MessageMention 'Anna Nowak' -TeamsUserId 'anna@example.com' -SlackId 'U012AB3CD'
@@ -111,6 +112,23 @@ New-MessageReport 'Nightly backup' -Failed $failed.Count -Table $failed -Files .
 - A table holds up to 6 columns and shows up to 30 rows, or fewer if the message would be too large. The card says how many rows are missing. Discord shows the table as aligned text.
 - Discord and Slack bots deliver up to 10 files with 20 MB in total. Slack adds them as replies to the card. Teams Workflow and Slack webhooks cannot carry files, so the card names them and `Send-Message` writes a warning.
 - If one destination fails, the others still receive the message and the failure is written as an error.
+
+A digest collects many events into one message. It accepts cards, texts, and objects with `Title`, `Severity`, and `Details`, and lists the most serious ones first:
+
+```powershell
+$alerts | New-MessageDigest 'Daily checks' -Period 'Last 24 hours' | Send-Message -To Ops
+```
+
+### Approvals
+
+Every shared card can have Approve and Reject buttons. Use your own identifier of the request, or `New-MessageApproval` to change the texts or add a comment field:
+
+```powershell
+$approval = New-MessageApproval 'deploy-42' -CommentLabel 'Comment'
+New-MessageCard 'Deploy version 2.1?' 'All tests passed.' -Approval $approval | Send-Message -To Releases
+```
+
+PowerShell sends the card, but it cannot wait for the answer. The application that hosts your bot or app receives it, as shown in [Approval answers](#approval-answers). Teams Workflow webhooks and Discord webhooks cannot receive answers, so they refuse the card. A Slack webhook works when its app has an interactivity address. Discord messages cannot contain a comment field, so the card leaves it out there.
 
 ### Teams Workflow notification
 
@@ -168,15 +186,7 @@ Update-TeamsMessage 'The update is complete.' -Reference $started.Reference -Con
 
 `$linkToChannel` is the address from "Get link to channel" in Teams. For a direct message, use `-UserId` with the Microsoft Entra object identifier of the person, because Teams does not accept email addresses there. `Register-MessageDestination` accepts the target with `-Connection $bot`, so shared cards can use the bot too.
 
-`New-TeamsApproval` adds Approve and Reject buttons to a shared card:
-
-```powershell
-New-MessageCard -Title 'Deploy version 2.1?' |
-    New-TeamsApproval -RequestId 'deploy-42' -CommentLabel 'Comment' |
-    Send-TeamsMessage -Target $channel -Connection $bot
-```
-
-PowerShell sends the approval, but it cannot wait for the answer. The application that hosts the bot receives it, as shown in [Teams approvals](#teams-approvals).
+Shared cards with an [approval](#approvals) also need the bot in Teams.
 
 ### Slack Block Kit and file upload
 
@@ -349,25 +359,34 @@ Keep ordinary handlers deferred. Synchronous registrations use bounded process-l
 
 Transient Slack response URLs, Slack trigger IDs, and Discord interaction tokens never enter durable codecs. A restored durable event intentionally cannot use those short-lived capabilities.
 
-### Teams approvals
+### Approval answers
 
-`OnTeamsApproval` handles both buttons of a `TeamsApproval`. The person who answered gets the returned card at once, and the update changes it for everyone else:
+Each provider package handles the buttons of a `MessageCardApproval` and creates the same `MessageApprovalDecision`, so one method can decide for all of them:
 
 ```csharp
 router.OnTeamsApproval(async (decision, cancellationToken) => {
-    if (!await requests.TryDecideAsync(decision.RequestId, decision.SenderId, decision.Approved, cancellationToken)) {
-        return TeamsCardActionResponse.ShowMessage("You cannot decide this request, or it is already closed.");
-    }
-
-    var card = await requests.GetCardAsync(decision.RequestId, cancellationToken);
-    var message = new TeamsApproval(decision.RequestId, card).ToDecidedMessage(
-        $"{(decision.Approved ? "Approved" : "Rejected")} by {decision.SenderName}", decision.Approved, decision.Comment);
-    await teams.UpdateAsync(message, decision.Message, cancellationToken);
-    return TeamsCardActionResponse.ShowCard(message.AdaptiveCard!);
+    var card = await DecideAsync(decision, teams, cancellationToken);
+    return card is null
+        ? TeamsCardActionResponse.ShowMessage("You cannot decide this request, or it is already closed.")
+        : TeamsCardActionResponse.ShowCard(card);
 });
+router.OnSlackApproval((decision, response, cancellationToken) => DecideAsync(decision, slack, cancellationToken));
+router.OnDiscordApproval((decision, response, cancellationToken) => DecideAsync(decision, discord, cancellationToken));
+
+async Task<MessageCard?> DecideAsync(
+    MessageApprovalDecision decision, IMessageDestination destination, CancellationToken cancellationToken) {
+    if (!await requests.TryDecideAsync(
+            decision.Message.Provider, decision.SenderId, decision.RequestId, decision.Approved, cancellationToken)) {
+        return null;
+    }
+    var card = (await requests.GetCardAsync(decision.RequestId, cancellationToken)).ToDecided(
+        decision.Approved ? "Approved" : "Rejected", decision.Approved, decision.Comment);
+    await destination.UpdateAsync(card, decision.Message, cancellationToken);
+    return card;
+}
 ```
 
-`requests` stands for your own storage, and `teams` is a `TeamsClient` with a `TeamsConnection`. Everyone who sees the card can select a button, so the application must check the person and close the request only once. `SenderId` is the identifier that Microsoft Teams verified.
+`requests` stands for your own storage, and `teams`, `slack`, and `discord` are destinations with a bot connection. Everyone who sees the card can select a button, so the application must check the person and close the request only once. The provider verified `SenderId`. In Slack and Discord, `response` can answer only the person who selected the button, through `SlackInteractionResponseClient` or `DiscordInteractionResponseClient`.
 
 Realtime transports are deliberately outside the first package candidate. Slack Socket Mode and the Discord Gateway need separate reconnect, heartbeat, sequence, resume, and health contracts; HTTP receive remains the supported production path for this preview.
 

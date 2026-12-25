@@ -28,16 +28,6 @@ Describe 'Teams bot messages' {
         ($bot | Out-String) + ($bot | ConvertTo-Json -Depth 3) | Should -Not -Match '"example"|: example'
     }
 
-    It 'creates an approval from a shared card' {
-        $json = New-MessageCard -Title 'Deploy version 2.1?' | New-TeamsApproval -RequestId 'deploy-42' -CommentLabel 'Comment' |
-            ConvertTo-TeamsJson | ConvertFrom-Json
-        $card = $json.attachments[0].content
-
-        $card.actions.title | Should -Be 'Approve', 'Reject'
-        $card.actions[0].data.'messagex.requestId' | Should -Be 'deploy-42'
-        $card.body[-1].label | Should -Be 'Comment'
-    }
-
     It 'creates a form' {
         $card = New-TeamsAdaptiveCard {
             New-TeamsAdaptiveChoiceInput 'server' ([ordered]@{ 'Web server' = 'WEB01'; 'Database' = 'SQL01' }) -Required

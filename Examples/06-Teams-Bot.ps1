@@ -22,6 +22,5 @@ Send-TeamsMessage 'Your access expires on Friday.' -Connection $bot -WhatIf `
     -Target (New-TeamsConversationTarget -UserId '33333333-3333-3333-3333-333333333333' -DisplayName 'Anna Nowak')
 
 '--- An approval. The application that hosts the bot receives the answer.'
-New-MessageCard -Title 'Deploy version 2.1?' -Text 'All tests passed.' -Facts @{ Environment = 'Production' } |
-    New-TeamsApproval -RequestId 'deploy-42' -CommentLabel 'Comment' |
-    ConvertTo-TeamsJson
+New-MessageCard 'Deploy version 2.1?' 'All tests passed.' -Approval (New-MessageApproval 'deploy-42' -CommentLabel 'Comment') |
+    ConvertTo-MessageJson -Provider Teams

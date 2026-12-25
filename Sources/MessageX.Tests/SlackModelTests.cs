@@ -186,19 +186,6 @@ public sealed class SlackModelTests {
     }
 
     [Fact]
-    public void MessageRendererRejectsModalInputBlocks() {
-        var message = new SlackMessageRequest { Text = "fallback" };
-        message.Blocks.Add(new SlackInputBlock {
-            Label = SlackTextObject.Plain("Reason"),
-            Element = new SlackPlainTextInputElement { ActionId = "reason" }
-        });
-
-        Assert.Throws<ArgumentException>(() => SlackJsonSerializer.Serialize(
-            message,
-            SlackMessageTarget.ForConversation("C0123456789")));
-    }
-
-    [Fact]
     public void ModalRendererRequiresSubmitForInputsAndRejectsButtonsAsInputElements() {
         var missingSubmit = new SlackModalView {
             CallbackId = "approval",

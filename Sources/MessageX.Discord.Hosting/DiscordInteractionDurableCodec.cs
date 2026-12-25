@@ -193,9 +193,12 @@ public sealed class DiscordInteractionDurableCodec : IMessageDurableCodec<Discor
     {
         if (name is null || name.Length is 0 or > 128 || name.Any(char.IsControl) ||
             !RouteNameMatches(
-                kind is DiscordInteractionKind.MessageComponent or DiscordInteractionKind.ModalSubmit
-                    ? name
-                    : name.Trim(),
+                kind switch
+                {
+                    DiscordInteractionKind.MessageComponent => DiscordApprovalRouterExtensions.RouteName(name),
+                    DiscordInteractionKind.ModalSubmit => name,
+                    _ => name.Trim()
+                },
                 route))
         {
             return false;

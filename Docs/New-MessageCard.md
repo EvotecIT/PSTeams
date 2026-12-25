@@ -11,7 +11,7 @@ Creates a card that looks right in Teams, Slack, and Discord.
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-MessageCard [[-Title] <string>] [[-Text] <string>] [-Severity <MessageSeverity>] [-Table <Object[]>] [-ImageUrl <uri>] [-ImageDescription <string>] [-Footer <string>] [-Timestamp <DateTimeOffset>] [-Facts <IDictionary>] [-Links <Object>] [-Mentions <MessageCardMention[]>] [-Files <Object[]>] [<CommonParameters>]
+New-MessageCard [[-Title] <string>] [[-Text] <string>] [-Severity <MessageSeverity>] [-Table <Object[]>] [-ImageUrl <uri>] [-ImageDescription <string>] [-Footer <string>] [-Timestamp <DateTimeOffset>] [-Facts <IDictionary>] [-Links <Object>] [-Mentions <MessageCardMention[]>] [-Files <Object[]>] [-Approval <MessageCardApproval>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -32,6 +32,22 @@ $services = Get-Service | Where-Object Status -eq 'Stopped' | Select-Object Name
 
 
 ## PARAMETERS
+
+### -Approval
+Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.
+
+```yaml
+Type: MessageCardApproval
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
 
 ### -Facts
 Labels and values. Use an [ordered] dictionary to control the order.

@@ -11,7 +11,7 @@ Creates an alert card, or its recovery message, with a consistent layout.
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-MessageAlert [-Title] <string> [[-Text] <string>] [-Severity <MessageSeverity>] [-Affected <string>] [-Source <string>] [-StartedAt <DateTimeOffset>] [-ResolvedAt <DateTimeOffset>] [-DetailsUrl <uri>] [-RunbookUrl <uri>] [-Facts <IDictionary>] [-Links <Object>] [-Mentions <MessageCardMention[]>] [-Files <Object[]>] [<CommonParameters>]
+New-MessageAlert [-Title] <string> [[-Text] <string>] [-Severity <MessageSeverity>] [-Affected <string>] [-Source <string>] [-StartedAt <DateTimeOffset>] [-ResolvedAt <DateTimeOffset>] [-DetailsUrl <uri>] [-RunbookUrl <uri>] [-Facts <IDictionary>] [-Links <Object>] [-Mentions <MessageCardMention[]>] [-Files <Object[]>] [-Approval <MessageCardApproval>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -38,6 +38,22 @@ Server, service, or product with the problem.
 
 ```yaml
 Type: String
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Approval
+Adds Approve and Reject buttons. Use your identifier of the request, or New-MessageApproval for more options.
+
+```yaml
+Type: MessageCardApproval
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:

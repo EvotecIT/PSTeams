@@ -27,6 +27,6 @@ if (started.IsSuccess) {
 }
 ```
 
-Reuse the connection, because it keeps the access token. `TeamsConnection.ForTokenProvider` works with managed identities and certificates. `TeamsApproval` creates a card with Approve and Reject buttons, and `MessageX.Teams.Hosting.AspNetCore` receives the answers.
+Reuse the connection, because it keeps the access token. `TeamsConnection.ForTokenProvider` works with managed identities and certificates. A shared card with a `MessageCardApproval` shows Approve and Reject buttons, and `MessageX.Teams.Hosting.AspNetCore` receives the answers.
 
 Webhook addresses and client secrets are credentials: read them from the secret store of the application and do not write them to logs. Message references contain no credentials and can be stored.
