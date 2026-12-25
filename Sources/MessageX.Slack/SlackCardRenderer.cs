@@ -5,6 +5,8 @@ namespace MessageX.Slack;
 /// <summary>Turns a shared <see cref="MessageCard"/> into a Slack Block Kit message.</summary>
 public static class SlackCardRenderer {
     private const int FactsPerSection = 5;
+    // Slack accepts 40000 characters, and escaping can turn one character into five.
+    private const int MaximumFallbackLength = 8000;
 
     /// <summary>Creates a Slack message that can be changed further before it is sent.</summary>
     /// <remarks>
@@ -18,7 +20,7 @@ public static class SlackCardRenderer {
             throw new ArgumentNullException(nameof(source));
         }
         var card = source.Prepare();
-        var message = new SlackMessageRequest { Text = Escape(card.ToPlainText()), UnfurlLinks = false };
+        var message = new SlackMessageRequest { Text = Escape(MessageCard.Shorten(card.ToPlainText(), MaximumFallbackLength)!), UnfurlLinks = false };
 
         if (card.DisplayTitle is not null) {
             message.Blocks.Add(new SlackHeaderBlock { Text = Literal(card.DisplayTitle) });

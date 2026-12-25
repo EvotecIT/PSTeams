@@ -95,6 +95,7 @@ public class MessageCardContentTests {
     [InlineData("\u30b5")]
     [InlineData("\U0001F6A8")]
     [InlineData("*")]
+    [InlineData("&")]
     [InlineData("\"")]
     public void LargestCardsFitTeams(string filler) {
         string Text(int length) => string.Concat(Enumerable.Repeat(filler, length));
@@ -103,7 +104,7 @@ public class MessageCardContentTests {
             card.Facts.Add(new MessageCardFact(Text(100), Text(500)));
         }
         for (var index = 0; index < 50; index++) {
-            card.Table.AddRow(Enumerable.Repeat(Text(20), 6).ToArray());
+            card.Table.AddRow(Enumerable.Repeat(Text(40), 6).ToArray());
         }
 
         Assert.InRange(Encoding.UTF8.GetByteCount(TeamsJsonSerializer.Serialize(card.ToTeamsMessage())), 1, 28 * 1024);

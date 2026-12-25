@@ -72,6 +72,10 @@ Describe 'Send one card to any provider' {
         $card = New-MessageCard -Title 'Disks' -Table $rows
         $card.Table.Columns | Should -Be @('Server', 'Free')
         $card.Table.Rows[1] | Should -Be @('web_02', '7')
+
+        $row = [System.Collections.Generic.Dictionary[string, object]]::new()
+        $row['Server'] = 'web_03'
+        (New-MessageCard -Title 'Disks' -Table $row).Table.Rows[0] | Should -Be @('web_03')
     }
 
     It 'explains tables it cannot show' {

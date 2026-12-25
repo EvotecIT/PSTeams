@@ -97,8 +97,9 @@ internal static class MessageCardPowerShellSupport {
             case null:
                 return null;
             case IDictionary dictionary:
-                return dictionary.Cast<DictionaryEntry>().FirstOrDefault(entry =>
-                    string.Equals(ToText(entry.Key), name, StringComparison.OrdinalIgnoreCase)).Value;
+                var key = dictionary.Keys.Cast<object>().FirstOrDefault(candidate =>
+                    string.Equals(ToText(candidate), name, StringComparison.OrdinalIgnoreCase));
+                return key is null ? null : dictionary[key];
         }
         try {
             return PSObject.AsPSObject(item).Properties[name]?.Value;
