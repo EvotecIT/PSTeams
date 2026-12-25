@@ -74,6 +74,25 @@ public sealed class TeamsBotTests {
     }
 
     [Fact]
+    public async Task OlderGroupChatIsNotMistakenForAChannel() {
+        const string shared = "19:shared@thread.skype";
+        var handler = new Handler((200, SignedIn), (201, "{\"id\":\"100\"}"), (200, ""), (200, ""), (201, "{\"id\":\"200\"}"), (200, ""));
+        using var client = Connect(handler);
+
+        var chat = await client.SendAsync(Hello, TeamsMessageTarget.ForChat(shared), Token);
+        await client.DeleteAsync(chat.Reference!, Token);
+        await client.DeleteAsync(new MessageReference(MessageProviders.Teams, "150") {
+            ConversationId = shared, ConversationKind = MessageConversationKind.GroupChat
+        }, Token);
+        var channel = await client.SendAsync(Hello, TeamsMessageTarget.ForChannel(shared), Token);
+        await client.DeleteAsync(channel.Reference!, Token);
+
+        Assert.EndsWith("/19%3Ashared%40thread.skype/activities/100", handler.Requests[2].Address);
+        Assert.EndsWith("/19%3Ashared%40thread.skype/activities/150", handler.Requests[3].Address);
+        Assert.EndsWith("/19%3Ashared%40thread.skype%3Bmessageid%3D200/activities/200", handler.Requests[5].Address);
+    }
+
+    [Fact]
     public async Task RefusedTokenIsReplacedOnTheNextRequest() {
         var handler = new Handler(
             (200, SignedIn), (401, "{}"),

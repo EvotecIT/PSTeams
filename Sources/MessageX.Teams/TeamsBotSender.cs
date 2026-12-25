@@ -178,7 +178,7 @@ internal sealed class TeamsBotSender {
         $"v3/conversations/{address.Path}/activities/{Uri.EscapeDataString(reference.MessageId!)}";
 
     private static MessageConversationKind Kind(TeamsConversationAddress address, MessageReference reference) =>
-        address.IsChannel ? MessageConversationKind.Channel : reference.ConversationKind;
+        address.ThreadId is not null ? MessageConversationKind.Channel : reference.ConversationKind;
 
     // Teams does not return an identifier in every case. Without one the message cannot be changed later.
     private MessageReference Reference(TeamsConversationAddress address, string? id, MessageConversationKind kind) =>

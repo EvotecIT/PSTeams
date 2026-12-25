@@ -61,7 +61,7 @@ public sealed class TeamsMessageTarget : IProviderCapabilities {
     /// <param name="displayName">Name shown in results and errors.</param>
     public static TeamsMessageTarget ForChannel(string channel, string? displayName = null) {
         var identifier = RequireIdentifier(ReadChannelLink(channel), nameof(channel));
-        if (!TeamsConversationAddress.IsChannelId(identifier)) {
+        if (!TeamsConversationAddress.CanBeChannelId(identifier)) {
             throw new ArgumentException(
                 "Use a channel identifier such as 19:abc@thread.tacv2, or the link to the channel.", nameof(channel));
         }
