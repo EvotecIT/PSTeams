@@ -17,7 +17,7 @@ internal static class TeamsAdaptiveCardValidation {
     /// text, so a newer version is used only when it is needed.
     /// </summary>
     public static string RequiredVersion(TeamsAdaptiveCard card) {
-        var required = card.Refresh is null ? 2 : 4;
+        var required = 2;
         foreach (var part in Parts(card)) {
             required = Math.Max(required, part switch {
                 TeamsAdaptiveTable or TeamsAdaptiveChart or TeamsAdaptiveGauge or
@@ -32,11 +32,12 @@ internal static class TeamsAdaptiveCardValidation {
 
     /// <summary>Whether the card sends something back, which only a bot can receive.</summary>
     public static bool NeedsBot(TeamsAdaptiveCard card) =>
-        card.Refresh is not null || Parts(card).Any(static part => part is TeamsAdaptiveExecuteAction);
+        Parts(card).Any(static part => part is TeamsAdaptiveExecuteAction);
 
     // Lists every element and action, including nested ones. The card must be validated first.
     private static IEnumerable<object> Parts(TeamsAdaptiveCard card) =>
-        card.Body.SelectMany(Parts).Concat(card.Actions.SelectMany(Parts)).Concat(Parts(card.SelectAction));
+        card.Body.SelectMany(Parts).Concat(card.Actions.SelectMany(Parts)).Concat(Parts(card.SelectAction))
+            .Concat(Parts(card.Refresh?.Action));
 
     private static IEnumerable<object> Parts(TeamsAdaptiveCardElement element) {
         var nested = element switch {

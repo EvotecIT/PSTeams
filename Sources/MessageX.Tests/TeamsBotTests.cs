@@ -203,6 +203,24 @@ public sealed class TeamsBotTests {
     }
 
     [Fact]
+    public async Task RefreshInANestedCardNeedsABot() {
+        var card = new TeamsAdaptiveCard();
+        card.Actions.Add(new TeamsAdaptiveShowCardAction {
+            Title = "Details",
+            Card = new TeamsAdaptiveCard {
+                Refresh = new TeamsAdaptiveRefresh(new TeamsAdaptiveExecuteAction { Verb = "refresh" })
+            }
+        });
+        using var json = JsonDocument.Parse(TeamsJsonSerializer.SerializeCard(card));
+        using var webhook = new TeamsClient(new HttpClient(new Handler()));
+
+        Assert.Equal("1.4", json.RootElement.GetProperty("version").GetString());
+        await Assert.ThrowsAsync<ArgumentException>(() => webhook.SendAsync(
+            new TeamsMessageRequest { AdaptiveCard = card },
+            TeamsMessageTarget.ForWorkflowWebhook(new Uri("https://example.test/secret")), Token));
+    }
+
+    [Fact]
     public void InputsAndRefreshFollowTheCardSchema() {
         var card = new TeamsAdaptiveCard {
             Refresh = new TeamsAdaptiveRefresh(new TeamsAdaptiveExecuteAction { Verb = "refresh" }) { UserIds = { "29:anna" } }
