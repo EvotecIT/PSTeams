@@ -1,7 +1,7 @@
 namespace MessageX.Discord;
 
-/// <summary>A text input used inside a Discord modal action row.</summary>
-public sealed class DiscordTextInput : DiscordInteractiveComponent {
+/// <summary>A text input shown in a Discord modal.</summary>
+public sealed class DiscordTextInput : DiscordComponent {
     /// <inheritdoc />
     public override int Type => 4;
 
@@ -10,6 +10,9 @@ public sealed class DiscordTextInput : DiscordInteractiveComponent {
 
     /// <summary>User-visible field label.</summary>
     public string Label { get; set; } = string.Empty;
+
+    /// <summary>Optional explanation shown below the label.</summary>
+    public string? Description { get; set; }
 
     /// <summary>Input layout style.</summary>
     public DiscordTextInputStyle Style { get; set; } = DiscordTextInputStyle.Short;

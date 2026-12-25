@@ -28,7 +28,7 @@ New-DiscordActionRow -Components (New-DiscordButton -Label 'Approve' -CustomId '
 ## PARAMETERS
 
 ### -Components
-Compatible buttons, one select menu, or one modal text input.
+One to five buttons, or one select menu.
 
 ```yaml
 Type: DiscordInteractiveComponent[]

@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Management.Automation;
 
 namespace MessageX.PowerShell;
@@ -8,9 +7,13 @@ namespace MessageX.PowerShell;
 /// <summary>Create a card with facts and two links</summary>
 /// <code>New-MessageCard -Title 'Build 42 failed' -Severity Error -Facts ([ordered] @{ Branch = 'main'; Stage = 'Test' }) -Links ([ordered] @{ 'Open build' = 'https://example.com/build/42'; Logs = 'https://example.com/build/42/logs' })</code>
 /// </example>
+/// <example>
+/// <summary>Show objects as a table and attach the full list</summary>
+/// <code>$services = Get-Service | Where-Object Status -eq 'Stopped' | Select-Object Name, Status; $services | Export-Csv ./services.csv; New-MessageCard -Title 'Stopped services' -Severity Warning -Table $services -Files ./services.csv</code>
+/// </example>
 [Cmdlet(VerbsCommon.New, "MessageCard")]
 [OutputType(typeof(MessageCard))]
-public sealed class CmdletNewMessageCard : PSCmdlet {
+public sealed class CmdletNewMessageCard : NewMessageCardCmdletBase {
     /// <summary>Card title.</summary>
     [Parameter(Position = 0)]
     public string? Title { get; set; }
@@ -23,13 +26,9 @@ public sealed class CmdletNewMessageCard : PSCmdlet {
     [Parameter]
     public MessageSeverity Severity { get; set; }
 
-    /// <summary>Labels and values. Use an [ordered] dictionary to control the order.</summary>
+    /// <summary>Objects to show as a table, with up to 6 properties. Choose them with Select-Object.</summary>
     [Parameter]
-    public IDictionary? Facts { get; set; }
-
-    /// <summary>One HTTPS URL, or a dictionary of button titles and HTTPS URLs.</summary>
-    [Parameter]
-    public object? Links { get; set; }
+    public object[]? Table { get; set; }
 
     /// <summary>HTTPS image shown below the content.</summary>
     [Parameter]
@@ -49,18 +48,15 @@ public sealed class CmdletNewMessageCard : PSCmdlet {
 
     /// <inheritdoc />
     protected override void ProcessRecord() {
-        var card = new MessageCard {
+        WriteCard(new MessageCard {
             Title = Title,
             Text = Text,
             Severity = Severity,
             ImageUrl = ImageUrl,
             ImageDescription = ImageDescription,
             Footer = Footer,
-            Timestamp = Timestamp
-        };
-        MessageCardPowerShellSupport.AddFacts(card, Facts);
-        MessageCardPowerShellSupport.AddLinks(card, Links);
-        card.Prepare();
-        WriteObject(card);
+            Timestamp = Timestamp,
+            Table = MessageCardPowerShellSupport.ToTable(Table)
+        });
     }
 }

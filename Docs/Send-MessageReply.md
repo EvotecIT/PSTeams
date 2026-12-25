@@ -11,7 +11,7 @@ Replies to messages that were sent with Send-Message.
 ## SYNTAX
 ### Simple (Default)
 ```powershell
-Send-MessageReply [[-Title] <string>] [[-Text] <string>] -Message <MessageDestinationResult[]> [-Severity <MessageSeverity>] [-Facts <IDictionary>] [-Links <Object>] [-ImageUrl <uri>] [-ImageDescription <string>] [-Footer <string>] [-Timestamp <DateTimeOffset>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-MessageReply [[-Title] <string>] [[-Text] <string>] -Message <MessageDestinationResult[]> [-Severity <MessageSeverity>] [-Facts <IDictionary>] [-Links <Object>] [-Mentions <MessageCardMention[]>] [-Table <Object[]>] [-Files <Object[]>] [-ImageUrl <uri>] [-ImageDescription <string>] [-Footer <string>] [-Timestamp <DateTimeOffset>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Card
@@ -33,7 +33,7 @@ $sent = Send-Message -To Releases -Title 'Service is down' -Severity Critical -P
 ## PARAMETERS
 
 ### -Card
-Card created by New-MessageCard.
+Card created by New-MessageCard, New-MessageAlert, New-MessageReport, or New-MessageRelease.
 
 ```yaml
 Type: MessageCard
@@ -53,6 +53,22 @@ Labels and values. Use an [ordered] dictionary to control the order.
 
 ```yaml
 Type: IDictionary
+Parameter Sets: Simple
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Files
+File paths to send with the card. Discord and Slack bots deliver files. Webhooks for Teams and Slack only name them.
+
+```yaml
+Type: Object[]
 Parameter Sets: Simple
 Aliases: None
 Possible values:
@@ -128,6 +144,22 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
+### -Mentions
+People and groups to notify, created with New-MessageMention.
+
+```yaml
+Type: MessageCardMention[]
+Parameter Sets: Simple
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -Message
 Results returned by Send-Message -PassThru.
 
@@ -168,6 +200,22 @@ Type: MessageSeverity
 Parameter Sets: Simple
 Aliases: None
 Possible values: None, Information, Success, Warning, Error, Critical, Resolved
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Table
+Objects to show as a table, with up to 6 properties. Choose them with Select-Object.
+
+```yaml
+Type: Object[]
+Parameter Sets: Simple
+Aliases: None
+Possible values:
 
 Required: False
 Position: named

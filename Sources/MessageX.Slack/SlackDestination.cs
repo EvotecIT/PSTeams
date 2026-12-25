@@ -2,7 +2,7 @@ namespace MessageX.Slack;
 
 /// <summary>
 /// Delivers shared message cards to one Slack target. Conversations also support replies, changes, and
-/// deletion. Incoming webhooks can only send new messages.
+/// deletion, and add files as replies in the thread of the card. Incoming webhooks can only send new messages.
 /// </summary>
 public sealed class SlackDestination : IMessageDestination {
     private readonly SlackMessageTarget _target;
@@ -27,21 +27,21 @@ public sealed class SlackDestination : IMessageDestination {
     /// <inheritdoc />
     public MessageCapabilities Capabilities => IsWebhook
         ? MessageCapabilities.Send
-        : MessageCapabilities.Send | MessageCapabilities.Reply | MessageCapabilities.Update | MessageCapabilities.Delete;
+        : MessageCapabilities.Send | MessageCapabilities.Reply | MessageCapabilities.Update |
+            MessageCapabilities.Delete | MessageCapabilities.UploadFile;
 
     /// <inheritdoc />
     public async Task<MessageDeliveryResult> SendAsync(MessageCard card, CancellationToken cancellationToken = default) =>
-        await _client.SendAsync(card.ToSlackMessage(), _target, cancellationToken).ConfigureAwait(false);
+        await SendAsync(card, _target, threadTimestamp: null, cancellationToken).ConfigureAwait(false);
 
     /// <inheritdoc />
     public async Task<MessageDeliveryResult> ReplyAsync(
         MessageCard card, MessageReference reference, CancellationToken cancellationToken = default) {
         Require(reference, MessageCapabilities.Reply);
-        var message = card.ToSlackMessage();
-        message.ThreadTimestamp = reference.ThreadId ?? reference.MessageId;
-        return await _client.SendAsync(
-            message,
+        return await SendAsync(
+            card,
             SlackMessageTarget.ForConversation(reference.ConversationId!, Name),
+            reference.ThreadId ?? reference.MessageId,
             cancellationToken).ConfigureAwait(false);
     }
 
@@ -49,7 +49,12 @@ public sealed class SlackDestination : IMessageDestination {
     public async Task<MessageDeliveryResult> UpdateAsync(
         MessageCard card, MessageReference reference, CancellationToken cancellationToken = default) {
         Require(reference, MessageCapabilities.Update);
-        var message = card.ToSlackMessage();
+        if (card?.Files.Count > 0) {
+            throw new MessageDeliveryException(
+                "Files can be added when a message is sent or replied to, but not when it is updated.",
+                MessageErrorKind.Unsupported);
+        }
+        var message = card!.ToSlackMessage();
         // Slack accepts link preview options only when a message is sent.
         message.UnfurlLinks = null;
         message.UnfurlMedia = null;
@@ -65,6 +70,46 @@ public sealed class SlackDestination : IMessageDestination {
 
     /// <inheritdoc />
     public override string ToString() => Name;
+
+    private async Task<MessageDeliveryResult> SendAsync(
+        MessageCard card, SlackMessageTarget target, string? threadTimestamp, CancellationToken cancellationToken) {
+        var prepared = (card ?? throw new ArgumentNullException(nameof(card))).Prepare();
+        var message = SlackCardRenderer.Render(prepared, uploadsFiles: !IsWebhook);
+        message.ThreadTimestamp = threadTimestamp;
+        var result = await _client.SendAsync(message, target, cancellationToken).ConfigureAwait(false);
+        if (IsWebhook || !result.IsSuccess) {
+            return result;
+        }
+        foreach (var file in prepared.Files) {
+            var failure = await UploadAsync(file, result, threadTimestamp ?? result.TimestampId, cancellationToken)
+                .ConfigureAwait(false);
+            if (failure is not null && result.IsSuccess) {
+                // The reference stays available, so the caller can still update or delete the delivered card.
+                result.IsSuccess = false;
+                result.ErrorKind = failure.Value.Kind;
+                result.ErrorMessage = $"The message was delivered, but the file '{file.Name}' was not. {failure.Value.Message}";
+            }
+        }
+        return result;
+    }
+
+    private async Task<(MessageErrorKind Kind, string? Message)?> UploadAsync(
+        MessageCardFile file, SlackDeliveryResult sent, string? threadTimestamp, CancellationToken cancellationToken) {
+        using var content = new MemoryStream(file.ToArray(), writable: false);
+        try {
+            var upload = await _client.UploadFileAsync(new SlackFileUploadRequest {
+                Content = content,
+                Length = file.Length,
+                FileName = file.Name,
+                AlternativeText = file.Description,
+                ConversationId = sent.ConversationId,
+                ThreadTimestamp = threadTimestamp
+            }, cancellationToken).ConfigureAwait(false);
+            return upload.IsSuccess ? null : (upload.ErrorKind, upload.ErrorMessage);
+        } catch (MessageDeliveryException exception) {
+            return (exception.Kind, exception.Message);
+        }
+    }
 
     private bool IsWebhook => _target.DeliveryMethod == SlackDeliveryMethod.IncomingWebhook;
 

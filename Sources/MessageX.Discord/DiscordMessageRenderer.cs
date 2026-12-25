@@ -1,11 +1,17 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 
 namespace MessageX.Discord;
 
 internal static class DiscordMessageRenderer {
+    // The default encoder writes every non-Latin letter as six characters, which can double or triple a payload.
+    private static readonly JsonSerializerOptions Options = new() {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
     public static string Render(DiscordMessageRequest message, DiscordMessageTarget target) {
         DiscordMessageValidator.Validate(message, target);
-        return JsonSerializer.Serialize(CreatePayload(message, target));
+        return JsonSerializer.Serialize(CreatePayload(message, target), Options);
     }
 
     public static string RenderUpdate(DiscordMessageRequest message, DiscordMessageTarget target) {
@@ -39,7 +45,7 @@ internal static class DiscordMessageRenderer {
         payload.Remove("message_reference");
         payload.Remove("username");
         payload.Remove("avatar_url");
-        return JsonSerializer.Serialize(payload);
+        return JsonSerializer.Serialize(payload, Options);
     }
 
     public static Dictionary<string, object?> CreatePayload(
@@ -94,6 +100,32 @@ internal static class DiscordMessageRenderer {
         }).ToArray();
     }
 
+    internal static object[] RenderInputs(IEnumerable<DiscordTextInput> inputs) {
+        return inputs.Select(input => {
+            var label = new Dictionary<string, object?> {
+                ["type"] = 18,
+                ["label"] = input.Label,
+                ["component"] = RenderTextInput(input)
+            };
+            AddOptional(label, "description", input.Description);
+            return (object)label;
+        }).ToArray();
+    }
+
+    private static Dictionary<string, object?> RenderTextInput(DiscordTextInput textInput) {
+        var payload = new Dictionary<string, object?> {
+            ["type"] = textInput.Type,
+            ["custom_id"] = textInput.CustomId,
+            ["style"] = (int)textInput.Style,
+            ["required"] = textInput.Required
+        };
+        AddOptional(payload, "min_length", textInput.MinimumLength);
+        AddOptional(payload, "max_length", textInput.MaximumLength);
+        AddOptional(payload, "value", textInput.Value);
+        AddOptional(payload, "placeholder", textInput.Placeholder);
+        return payload;
+    }
+
     private static Dictionary<string, object?> RenderComponent(DiscordInteractiveComponent component) {
         if (component is DiscordButton button) {
             var payload = new Dictionary<string, object?> {
@@ -124,20 +156,6 @@ internal static class DiscordMessageRenderer {
                 ["disabled"] = select.Disabled
             };
             AddOptional(payload, "placeholder", select.Placeholder);
-            return payload;
-        }
-        if (component is DiscordTextInput textInput) {
-            var payload = new Dictionary<string, object?> {
-                ["type"] = textInput.Type,
-                ["custom_id"] = textInput.CustomId,
-                ["style"] = (int)textInput.Style,
-                ["label"] = textInput.Label,
-                ["required"] = textInput.Required
-            };
-            AddOptional(payload, "min_length", textInput.MinimumLength);
-            AddOptional(payload, "max_length", textInput.MaximumLength);
-            AddOptional(payload, "value", textInput.Value);
-            AddOptional(payload, "placeholder", textInput.Placeholder);
             return payload;
         }
         throw new ArgumentException($"Unsupported Discord component type '{component.GetType().Name}'.", nameof(component));

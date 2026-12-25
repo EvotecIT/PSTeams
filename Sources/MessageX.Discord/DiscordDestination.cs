@@ -27,6 +27,7 @@ public sealed class DiscordDestination : IMessageDestination {
     /// <inheritdoc />
     public MessageCapabilities Capabilities =>
         MessageCapabilities.Send | MessageCapabilities.Update | MessageCapabilities.Delete |
+        MessageCapabilities.UploadFile |
         (IsWebhook ? MessageCapabilities.None : MessageCapabilities.Reply);
 
     /// <inheritdoc />
@@ -58,7 +59,12 @@ public sealed class DiscordDestination : IMessageDestination {
     /// <inheritdoc />
     public async Task<MessageDeliveryResult> UpdateAsync(
         MessageCard card, MessageReference reference, CancellationToken cancellationToken = default) {
-        var message = card.ToDiscordMessage();
+        if (card?.Files.Count > 0) {
+            throw new MessageDeliveryException(
+                "Files can be added when a message is sent or replied to, but not when it is updated.",
+                MessageErrorKind.Unsupported);
+        }
+        var message = card!.ToDiscordMessage();
         return IsWebhook
             ? await _client.UpdateAsync(message, reference, _target, cancellationToken).ConfigureAwait(false)
             : await _client.UpdateAsync(message, reference, cancellationToken).ConfigureAwait(false);

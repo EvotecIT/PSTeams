@@ -10,7 +10,7 @@ namespace MessageX.PowerShell;
 [Cmdlet(VerbsCommon.New, "DiscordActionRow")]
 [OutputType(typeof(DiscordActionRow))]
 public sealed class CmdletNewDiscordActionRow : PSCmdlet {
-    /// <summary>Compatible buttons, one select menu, or one modal text input.</summary>
+    /// <summary>One to five buttons, or one select menu.</summary>
     [Parameter(Mandatory = true, Position = 0)]
     [ValidateCount(1, 5)]
     public DiscordInteractiveComponent[] Components { get; set; } = Array.Empty<DiscordInteractiveComponent>();

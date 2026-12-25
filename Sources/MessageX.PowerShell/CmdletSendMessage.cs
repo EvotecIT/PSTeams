@@ -30,6 +30,7 @@ public sealed class CmdletSendMessage : MessageCardCmdletBase {
         var destinations = To.Select(Resolve).Distinct().ToArray()
             .Where(destination => ShouldProcess($"{destination.Name} ({destination.Provider})", "Send message"))
             .ToArray();
+        WarnAboutFiles(card, destinations);
         WriteResults(await MessageBroadcaster.SendAsync(card, destinations, CancelToken));
     }
 

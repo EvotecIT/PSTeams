@@ -11,7 +11,7 @@ Creates a card that looks right in Teams, Slack, and Discord.
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-MessageCard [[-Title] <string>] [[-Text] <string>] [-Severity <MessageSeverity>] [-Facts <IDictionary>] [-Links <Object>] [-ImageUrl <uri>] [-ImageDescription <string>] [-Footer <string>] [-Timestamp <DateTimeOffset>] [<CommonParameters>]
+New-MessageCard [[-Title] <string>] [[-Text] <string>] [-Severity <MessageSeverity>] [-Table <Object[]>] [-ImageUrl <uri>] [-ImageDescription <string>] [-Footer <string>] [-Timestamp <DateTimeOffset>] [-Facts <IDictionary>] [-Links <Object>] [-Mentions <MessageCardMention[]>] [-Files <Object[]>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -25,6 +25,12 @@ New-MessageCard -Title 'Build 42 failed' -Severity Error -Facts ([ordered] @{ Br
 ```
 
 
+### EXAMPLE 2
+```powershell
+$services = Get-Service | Where-Object Status -eq 'Stopped' | Select-Object Name, Status; $services | Export-Csv ./services.csv; New-MessageCard -Title 'Stopped services' -Severity Warning -Table $services -Files ./services.csv
+```
+
+
 ## PARAMETERS
 
 ### -Facts
@@ -32,6 +38,22 @@ Labels and values. Use an [ordered] dictionary to control the order.
 
 ```yaml
 Type: IDictionary
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Files
+File paths to send with the card. Discord and Slack bots deliver files. Webhooks for Teams and Slack only name them.
+
+```yaml
+Type: Object[]
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values:
@@ -107,6 +129,22 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
+### -Mentions
+People and groups to notify, created with New-MessageMention.
+
+```yaml
+Type: MessageCardMention[]
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -Severity
 Severity that sets the accent color and title symbol.
 
@@ -115,6 +153,22 @@ Type: MessageSeverity
 Parameter Sets: __AllParameterSets
 Aliases: None
 Possible values: None, Information, Success, Warning, Error, Critical, Resolved
+
+Required: False
+Position: named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Table
+Objects to show as a table, with up to 6 properties. Choose them with Select-Object.
+
+```yaml
+Type: Object[]
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
 
 Required: False
 Position: named

@@ -5,7 +5,7 @@ namespace MessageX.PowerShell;
 /// <summary>Creates a Discord modal for an immediate interaction response.</summary>
 /// <example>
 /// <summary>Create a modal with one reason input</summary>
-/// <code>$input = New-DiscordTextInput -CustomId 'reason' -Label 'Reason'; $row = New-DiscordActionRow -Components $input; New-DiscordModal -CustomId 'approval' -Title 'Approval' -Components $row</code>
+/// <code>New-DiscordModal -CustomId 'approval' -Title 'Approval' -Inputs (New-DiscordTextInput -CustomId 'reason' -Label 'Reason')</code>
 /// </example>
 [Cmdlet(VerbsCommon.New, "DiscordModal")]
 [OutputType(typeof(DiscordModalRequest))]
@@ -18,10 +18,10 @@ public sealed class CmdletNewDiscordModal : PSCmdlet {
     [Parameter(Mandatory = true, Position = 1)]
     public string Title { get; set; } = string.Empty;
 
-    /// <summary>Action rows containing one text input each.</summary>
+    /// <summary>One to five text inputs, from top to bottom.</summary>
     [Parameter(Mandatory = true, Position = 2)]
     [ValidateCount(1, 5)]
-    public DiscordActionRow[] Components { get; set; } = Array.Empty<DiscordActionRow>();
+    public DiscordTextInput[] Inputs { get; set; } = Array.Empty<DiscordTextInput>();
 
     /// <inheritdoc />
     protected override void ProcessRecord() {
@@ -29,9 +29,9 @@ public sealed class CmdletNewDiscordModal : PSCmdlet {
             CustomId = CustomId,
             Title = Title
         };
-        foreach (var row in Components) {
-            if (row is not null) {
-                modal.Components.Add(row);
+        foreach (var input in Inputs) {
+            if (input is not null) {
+                modal.Inputs.Add(input);
             }
         }
         WriteObject(modal);

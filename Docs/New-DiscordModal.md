@@ -11,7 +11,7 @@ Creates a Discord modal for an immediate interaction response.
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-DiscordModal [-CustomId] <string> [-Title] <string> [-Components] <DiscordActionRow[]> [<CommonParameters>]
+New-DiscordModal [-CustomId] <string> [-Title] <string> [-Inputs] <DiscordTextInput[]> [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -21,27 +21,11 @@ Creates a Discord modal for an immediate interaction response.
 
 ### EXAMPLE 1
 ```powershell
-$input = New-DiscordTextInput -CustomId 'reason' -Label 'Reason'; $row = New-DiscordActionRow -Components $input; New-DiscordModal -CustomId 'approval' -Title 'Approval' -Components $row
+New-DiscordModal -CustomId 'approval' -Title 'Approval' -Inputs (New-DiscordTextInput -CustomId 'reason' -Label 'Reason')
 ```
 
 
 ## PARAMETERS
-
-### -Components
-Action rows containing one text input each.
-
-```yaml
-Type: DiscordActionRow[]
-Parameter Sets: __AllParameterSets
-Aliases: None
-Possible values:
-
-Required: True
-Position: 2
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
 
 ### -CustomId
 Application-defined modal identifier.
@@ -54,6 +38,22 @@ Possible values:
 
 Required: True
 Position: 0
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -Inputs
+One to five text inputs, from top to bottom.
+
+```yaml
+Type: DiscordTextInput[]
+Parameter Sets: __AllParameterSets
+Aliases: None
+Possible values:
+
+Required: True
+Position: 2
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False

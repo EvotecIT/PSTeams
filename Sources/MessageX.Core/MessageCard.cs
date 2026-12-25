@@ -3,7 +3,8 @@ using System.Text;
 namespace MessageX.Core;
 
 /// <summary>
-/// A simple card that every provider can render: a title, text, facts, an image, links, and a footer.
+/// A simple card that every provider can render: a title, mentions, text, facts, a table,
+/// an image, files, links, and a footer.
 /// All text is literal. Providers escape their own markup, so names such as <c>app_pool_01</c> stay intact.
 /// Use the provider-native message types when a card needs layout or interaction beyond this.
 /// </summary>
@@ -17,6 +18,15 @@ public sealed class MessageCard {
     /// <summary>Maximum length of the image address, and of all link addresses together.</summary>
     public const int MaximumUrlLength = 2048;
 
+    /// <summary>Maximum number of mentions on one card.</summary>
+    public const int MaximumMentions = 10;
+
+    /// <summary>Maximum number of files on one card.</summary>
+    public const int MaximumFiles = 10;
+
+    /// <summary>Maximum size of all files together, in bytes.</summary>
+    public const int MaximumFilesLength = 20 * 1024 * 1024;
+
     private const int MaximumTitleLength = 140;
     private const int MaximumTextLength = 3000;
     private const int MaximumFooterLength = 200;
@@ -25,6 +35,7 @@ public sealed class MessageCard {
     private const int MaximumValuesLength = 2400;
     private const int MaximumLinkTitleLength = 75;
     private const int MaximumCardLength = 5900;
+    private const int MaximumMentionLength = 80;
 
     /// <summary>Severity used for the accent color and title symbol.</summary>
     public MessageSeverity Severity { get; set; }
@@ -32,11 +43,25 @@ public sealed class MessageCard {
     /// <summary>Single-line title.</summary>
     public string? Title { get; set; }
 
+    /// <summary>People and groups to notify.</summary>
+    public IList<MessageCardMention> Mentions { get; } = new List<MessageCardMention>();
+
     /// <summary>Main text. Line breaks are preserved.</summary>
     public string? Text { get; set; }
 
     /// <summary>Rows of labels and values, in display order.</summary>
     public IList<MessageCardFact> Facts { get; } = new List<MessageCardFact>();
+
+    /// <summary>Optional table shown below the facts.</summary>
+    public MessageCardTable? Table { get; set; }
+
+    /// <summary>Files sent with the card, for destinations with the <see cref="MessageCapabilities.UploadFile"/> capability.</summary>
+    public IList<MessageCardFile> Files { get; } = new List<MessageCardFile>();
+
+    /// <summary>Text for destinations that cannot carry files, naming what is missing.</summary>
+    public string? FilesNotice => Files.Count == 0
+        ? null
+        : Shorten("Not attached here: " + string.Join(", ", Files.Select(static file => file.Name)), 300);
 
     /// <summary>Link buttons, in display order.</summary>
     public IList<MessageCardLink> Links { get; } = new List<MessageCardLink>();
@@ -76,7 +101,7 @@ public sealed class MessageCard {
     /// Validates the card and returns a copy that fits every supported provider.
     /// Overlong text is shortened with an ellipsis, so an alert is still delivered.
     /// </summary>
-    /// <exception cref="ArgumentException">The card is empty, has too many facts or links, or has addresses that are too long.</exception>
+    /// <exception cref="ArgumentException">The card is empty, has too many items, or has addresses that are too long.</exception>
     public MessageCard Prepare() {
         if (!Enum.IsDefined(typeof(MessageSeverity), Severity)) {
             throw new ArgumentException("The message card severity is not supported.", nameof(Severity));
@@ -96,6 +121,15 @@ public sealed class MessageCard {
         if (ImageUrl is { IsAbsoluteUri: true } && ImageUrl.AbsoluteUri.Length > MaximumUrlLength) {
             throw new ArgumentException($"The message card image address supports up to {MaximumUrlLength} characters.", nameof(ImageUrl));
         }
+        if (Files.Count > MaximumFiles || Files.Any(static file => file is null)) {
+            throw new ArgumentException($"A message card supports up to {MaximumFiles} non-null files.", nameof(Files));
+        }
+        if (Files.Sum(static file => (long)file.Length) > MaximumFilesLength) {
+            throw new ArgumentException($"Message card files support up to {MaximumFilesLength / (1024 * 1024)} MB in total.", nameof(Files));
+        }
+        if (Files.Select(static file => file.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != Files.Count) {
+            throw new ArgumentException("Files on a message card need different names.", nameof(Files));
+        }
 
         var title = Shorten(SingleLine(Title), MaximumTitleLength);
         var card = new MessageCard {
@@ -104,8 +138,13 @@ public sealed class MessageCard {
             ImageUrl = ImageUrl is null ? null : RequireHttps(ImageUrl, nameof(ImageUrl)),
             ImageDescription = Shorten(SingleLine(ImageDescription), MaximumTitleLength) ?? title ?? "Image",
             Footer = Shorten(SingleLine(Footer), MaximumFooterLength),
-            Timestamp = Timestamp
+            Timestamp = Timestamp,
+            Table = Table?.Prepare()
         };
+        AddMentions(card);
+        foreach (var file in Files) {
+            card.Files.Add(file);
+        }
         var valueLimit = Facts.Sum(static fact => fact.Value.Length) > MaximumValuesLength
             ? Math.Min(MaximumValueLength, MaximumValuesLength / Facts.Count)
             : MaximumValueLength;
@@ -124,12 +163,32 @@ public sealed class MessageCard {
         return card;
     }
 
+    private void AddMentions(MessageCard card) {
+        if (Mentions.Count > MaximumMentions || Mentions.Any(static mention => mention is null)) {
+            throw new ArgumentException($"A message card supports up to {MaximumMentions} non-null mentions.", nameof(Mentions));
+        }
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var mention in Mentions) {
+            var name = Shorten(SingleLine(mention.Name)?.TrimStart('@').Trim(), MaximumMentionLength);
+            // Teams finds the person by the name in the text, so two mentions cannot share one.
+            if (string.IsNullOrEmpty(name) || !names.Add(name!)) {
+                throw new ArgumentException("Mentions on a message card need different names.", nameof(Mentions));
+            }
+            card.Mentions.Add(mention.Prepare(name!));
+        }
+    }
+
     /// <summary>Returns a plain-text version for notification previews and clients without card support.</summary>
     public string ToPlainText() {
         var card = Prepare();
         var builder = new StringBuilder();
-        foreach (var line in new[] { card.DisplayTitle, card.Text }
+        foreach (var line in new[] {
+                card.DisplayTitle,
+                card.Mentions.Count == 0 ? null : string.Join(" ", card.Mentions.Select(static mention => "@" + mention.Name)),
+                card.Text
+            }
             .Concat(card.Facts.Select(static fact => $"{fact.Label}: {fact.Value}"))
+            .Concat(TableLines(card.Table))
             .Concat(card.Links.Select(static link => $"{link.Title}: {link.Url.AbsoluteUri}"))
             .Concat(new[] { card.Footer })) {
             if (line is null) {
@@ -142,6 +201,12 @@ public sealed class MessageCard {
         }
         return builder.ToString();
     }
+
+    private static IEnumerable<string?> TableLines(MessageCardTable? table) => table is null
+        ? Array.Empty<string?>()
+        : new[] { table.Columns }.Concat(table.Rows)
+            .Select(static row => string.Join(" | ", row))
+            .Concat(new[] { table.OmittedRowsNotice });
 
     /// <summary>Shortens text to a maximum length with an ellipsis, without splitting a surrogate pair.</summary>
     public static string? Shorten(string? text, int maximumLength) {
@@ -163,7 +228,7 @@ public sealed class MessageCard {
             ? uri
             : throw new ArgumentException("Message card addresses must be absolute HTTPS URLs.", parameterName);
 
-    private static string? SingleLine(string? text) => string.IsNullOrWhiteSpace(text)
+    internal static string? SingleLine(string? text) => string.IsNullOrWhiteSpace(text)
         ? null
         : new string(text!.Replace("\r\n", " ").Select(static c => char.IsControl(c) ? ' ' : c).ToArray()).Trim();
 
